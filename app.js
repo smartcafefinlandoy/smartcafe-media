@@ -73,7 +73,7 @@
     });
     var lumi = store.theme === "pink" ? A.lumiPink : A.lumi;
     $("lumiFab").src = lumi;
-    $("lumiDialogAvatar").src = lumi;
+    $("lumiDialogAvatar").src = "icons/lumi-main.png"; /* SCA-84 paper-cup Lumi */
     $("prepPhoto").src = A.prep;
     $("handoffPhoto").src = A.handoff;
     renderPetals();

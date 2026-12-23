@@ -33,10 +33,9 @@
   }
 
   function lumiSrc(theme){
-    var file = theme === "turquoise" ? "lumi-mascot-cut.webp" : "lumi-mascot-pink-cut.webp";
-    if (window.SCX_IMG && window.SCX_IMG[file]) return window.SCX_IMG[file];
-    var base = window.SCX_BASE || "https://smartcafefinlandoy.github.io/smartcafe-media/assets/lower/";
-    return base + file;
+    /* SCA-84: approved paper-cup Lumi (icons/lumi-main.png) */
+    if (document.getElementById("lumiPanel")) return "icons/lumi-main.png";
+    return "https://smartcafe.fi/icons/lumi-main.png";
   }
 
   function setSpeakingState(on){

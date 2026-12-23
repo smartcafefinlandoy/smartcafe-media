@@ -292,3 +292,228 @@
 @media(prefers-reduced-motion:reduce){
   .scv9-lumi-body,.scv9-lumi-shadow,.scv9-voice-rings span,.scv9-lumi-blink{animation:none!important}
 }
+
+/* ===== SCA-84: Lumi modal Liquid Glass (iOS 26 style) + paper-cup Lumi avatar ===== */
+#lumiPanel button,#lumiPanel input,.scv9-drawer button,.scv9-drawer input,.sc-chat button,.sc-chat input,.sc-fab{
+  -webkit-appearance:none!important;appearance:none!important;
+  -webkit-tap-highlight-color:transparent;
+  font-family:inherit;
+}
+/* Modal container: deep translucent Liquid Glass */
+#lumiPanel .panel-card,
+.scv9-drawer .scv9-drawer-card,
+.sc-chat{
+  background:linear-gradient(160deg,rgba(255,255,255,0.10),rgba(255,255,255,0.02)),rgba(34,18,28,0.52)!important;
+  backdrop-filter:blur(28px) saturate(180%)!important;
+  -webkit-backdrop-filter:blur(28px) saturate(180%)!important;
+  border:1px solid rgba(255,255,255,0.22)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.28),inset 0 -1px 0 rgba(255,255,255,0.08),0 24px 60px rgba(0,0,0,0.45),0 0 40px rgba(255,107,157,0.14)!important;
+  color:#FFF5F8!important;
+}
+html[data-theme="turquoise"] #lumiPanel .panel-card,
+[data-theme="turquoise"] .scv9-drawer .scv9-drawer-card,
+.scv9-drawer.scv9-turq .scv9-drawer-card,
+.sc-root[data-sc-theme="turquoise"] .sc-chat{
+  background:linear-gradient(160deg,rgba(255,255,255,0.10),rgba(255,255,255,0.02)),rgba(18,28,34,0.52)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.28),inset 0 -1px 0 rgba(255,255,255,0.08),0 24px 60px rgba(0,0,0,0.45),0 0 40px rgba(0,201,210,0.16)!important;
+  color:#F2F7FA!important;
+}
+#lumiPanel .panel-card h2,.scv9-drawer-head h3,.sc-chat .sc-chd b{color:#ffffff!important}
+#lumiPanel .panel-card .meta,.scv9-drawer-head p,.sc-chat .sc-chd-l span{color:rgba(255,255,255,0.74)!important}
+
+/* Paper-cup Lumi avatar in modal header */
+#lumiPanel .lumi-head img,#scv9DrawerAvatar,.sc-chat .sc-av-img{
+  width:54px!important;height:54px!important;border-radius:50%!important;
+  object-fit:cover!important;object-position:center center!important;
+  background:rgba(8,14,20,0.6)!important;
+  border:1px solid rgba(255,255,255,0.28)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.30),0 0 0 2px rgba(255,107,157,0.30),0 6px 18px rgba(0,0,0,0.40)!important;
+}
+html[data-theme="turquoise"] #lumiPanel .lumi-head img,
+[data-theme="turquoise"] #scv9DrawerAvatar,.scv9-drawer.scv9-turq #scv9DrawerAvatar,
+.sc-root[data-sc-theme="turquoise"] .sc-chat .sc-av-img{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.30),0 0 0 2px rgba(0,201,210,0.34),0 6px 18px rgba(0,0,0,0.40)!important;
+}
+
+/* Quick-reply topic pills: frosted Liquid Glass, crisp soft-white text (no iOS blue) */
+#lumiPanel .topic,
+.scv9-drawer .scv9-pill:not(.scv9-pill-primary),
+.sc-chat .sc-chip{
+  -webkit-appearance:none!important;appearance:none!important;
+  background:rgba(255,255,255,0.10)!important;
+  backdrop-filter:blur(16px) saturate(160%)!important;
+  -webkit-backdrop-filter:blur(16px) saturate(160%)!important;
+  border:1px solid rgba(255,107,157,0.38)!important;
+  color:#FFF5F8!important;-webkit-text-fill-color:#FFF5F8!important;
+  border-radius:999px!important;
+  font-weight:650!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.24),inset 0 -1px 0 rgba(255,255,255,0.06),0 4px 14px rgba(0,0,0,0.22)!important;
+  transition:background .18s ease,box-shadow .18s ease,transform .14s ease,border-color .18s ease;
+}
+html[data-theme="turquoise"] #lumiPanel .topic,
+[data-theme="turquoise"] .scv9-drawer .scv9-pill:not(.scv9-pill-primary),
+.scv9-drawer.scv9-turq .scv9-pill:not(.scv9-pill-primary),
+.sc-root[data-sc-theme="turquoise"] .sc-chat .sc-chip{
+  border-color:rgba(0,201,210,0.35)!important;
+  color:#F2F7FA!important;-webkit-text-fill-color:#F2F7FA!important;
+}
+#lumiPanel .topic:hover,#lumiPanel .topic:focus-visible,#lumiPanel .topic:active,
+.scv9-drawer .scv9-pill:not(.scv9-pill-primary):hover,.scv9-drawer .scv9-pill:not(.scv9-pill-primary):active,
+.sc-chat .sc-chip:hover,.sc-chat .sc-chip:active{
+  background:rgba(255,107,157,0.24)!important;
+  border-color:rgba(255,143,184,0.70)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.32),0 0 18px rgba(255,107,157,0.42)!important;
+}
+html[data-theme="turquoise"] #lumiPanel .topic:hover,html[data-theme="turquoise"] #lumiPanel .topic:focus-visible,html[data-theme="turquoise"] #lumiPanel .topic:active,
+[data-theme="turquoise"] .scv9-drawer .scv9-pill:not(.scv9-pill-primary):hover,
+.scv9-drawer.scv9-turq .scv9-pill:not(.scv9-pill-primary):hover,
+.sc-root[data-sc-theme="turquoise"] .sc-chat .sc-chip:hover,.sc-root[data-sc-theme="turquoise"] .sc-chat .sc-chip:active{
+  background:rgba(0,201,210,0.22)!important;
+  border-color:rgba(94,234,240,0.70)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.32),0 0 18px rgba(0,201,210,0.45)!important;
+}
+
+/* Primary buttons: Hear Lumi & Send — glowing translucent theme glass */
+#lumiPanel #scv9HearLumiBtn,
+#lumiPanel .lumi-form .solid-btn,
+#lumiPanel .solid-btn,
+.scv9-drawer .scv9-pill-primary,
+.sc-chat .sc-cform button{
+  -webkit-appearance:none!important;appearance:none!important;
+  background:linear-gradient(135deg,rgba(255,107,157,0.92),rgba(217,72,126,0.88))!important;
+  border:1px solid rgba(255,255,255,0.30)!important;
+  color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;
+  border-radius:999px!important;
+  font-weight:700!important;
+  backdrop-filter:blur(16px) saturate(160%)!important;
+  -webkit-backdrop-filter:blur(16px) saturate(160%)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.42),inset 0 -1px 0 rgba(0,0,0,0.12),0 8px 24px rgba(255,107,157,0.38),0 0 22px rgba(255,107,157,0.26)!important;
+  text-shadow:0 1px 2px rgba(0,0,0,0.25);
+}
+html[data-theme="turquoise"] #lumiPanel #scv9HearLumiBtn,
+html[data-theme="turquoise"] #lumiPanel .lumi-form .solid-btn,
+html[data-theme="turquoise"] #lumiPanel .solid-btn,
+[data-theme="turquoise"] .scv9-drawer .scv9-pill-primary,
+.scv9-drawer.scv9-turq .scv9-pill-primary,
+.sc-root[data-sc-theme="turquoise"] .sc-chat .sc-cform button{
+  background:linear-gradient(135deg,rgba(0,201,210,0.92),rgba(0,143,163,0.88))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.42),inset 0 -1px 0 rgba(0,0,0,0.12),0 8px 24px rgba(0,201,210,0.38),0 0 22px rgba(0,201,210,0.26)!important;
+}
+
+/* FI/EN toggle, Voice off, Close: sleek dark Liquid Glass */
+#lumiPanel .seg,.sc-chat .sc-chd-r{
+  background:rgba(255,255,255,0.06)!important;
+  border:1px solid rgba(255,255,255,0.18)!important;
+  backdrop-filter:blur(16px)!important;-webkit-backdrop-filter:blur(16px)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.18)!important;
+}
+#lumiPanel .seg{border-radius:999px!important}
+#lumiPanel .seg button{
+  -webkit-appearance:none!important;appearance:none!important;
+  background:transparent!important;
+  color:rgba(255,255,255,0.82)!important;-webkit-text-fill-color:rgba(255,255,255,0.82)!important;
+}
+#lumiPanel .seg button[aria-pressed="true"]{
+  background:rgba(255,107,157,0.34)!important;
+  color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.36),inset 0 0 0 1px rgba(255,143,184,0.55),0 0 14px rgba(255,107,157,0.38)!important;
+}
+html[data-theme="turquoise"] #lumiPanel .seg button[aria-pressed="true"]{
+  background:rgba(0,201,210,0.32)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.36),inset 0 0 0 1px rgba(94,234,240,0.55),0 0 14px rgba(0,201,210,0.40)!important;
+}
+#lumiPanel .ghost-btn,
+.scv9-drawer [data-scv9-close],
+.sc-chat .sc-tbtn,.sc-chat .sc-xbtn{
+  -webkit-appearance:none!important;appearance:none!important;
+  background:rgba(255,255,255,0.08)!important;
+  border:1px solid rgba(255,255,255,0.18)!important;
+  color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;
+  border-radius:999px!important;
+  backdrop-filter:blur(16px) saturate(160%)!important;
+  -webkit-backdrop-filter:blur(16px) saturate(160%)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.22),0 4px 14px rgba(0,0,0,0.22)!important;
+}
+#lumiPanel .ghost-btn:hover,#lumiPanel .ghost-btn:active,
+.sc-chat .sc-tbtn:hover,.sc-chat .sc-xbtn:hover{
+  background:rgba(255,255,255,0.14)!important;
+  border-color:rgba(255,143,184,0.50)!important;
+}
+html[data-theme="turquoise"] #lumiPanel .ghost-btn:hover,html[data-theme="turquoise"] #lumiPanel .ghost-btn:active,
+.sc-root[data-sc-theme="turquoise"] .sc-chat .sc-tbtn:hover{
+  border-color:rgba(94,234,240,0.50)!important;
+}
+.sc-chat .sc-tbtn.on{
+  background:rgba(255,107,157,0.34)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;
+  border-color:rgba(255,143,184,0.55)!important;
+}
+.sc-root[data-sc-theme="turquoise"] .sc-chat .sc-tbtn.on{
+  background:rgba(0,201,210,0.32)!important;border-color:rgba(94,234,240,0.55)!important;
+}
+/* Zoner chat header: glass instead of flat colour bar */
+.sc-chat .sc-chd{
+  background:rgba(255,255,255,0.06)!important;
+  border-bottom:1px solid rgba(255,255,255,0.14)!important;
+  color:#fff!important;
+}
+.sc-chat .sc-chips,.sc-chat .sc-cform{background:rgba(255,255,255,0.04)!important;border-color:rgba(255,255,255,0.12)!important}
+.sc-chat .sc-cbody{background:transparent!important}
+
+/* Input field & chat bubbles */
+#lumiPanel .lumi-form input,
+.scv9-drawer input,
+.sc-chat .sc-cform input{
+  -webkit-appearance:none!important;appearance:none!important;
+  background:rgba(255,255,255,0.07)!important;
+  border:1px solid rgba(255,255,255,0.20)!important;
+  color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;
+  border-radius:999px!important;
+  backdrop-filter:blur(16px)!important;-webkit-backdrop-filter:blur(16px)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.14),inset 0 2px 6px rgba(0,0,0,0.18)!important;
+}
+#lumiPanel .lumi-form input::placeholder,.sc-chat .sc-cform input::placeholder{color:rgba(255,255,255,0.55)!important;-webkit-text-fill-color:rgba(255,255,255,0.55)!important;opacity:1}
+#lumiPanel .lumi-form input:focus,.sc-chat .sc-cform input:focus{
+  outline:none!important;
+  border-color:rgba(255,107,157,0.60)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.18),0 0 0 3px rgba(255,107,157,0.18),0 0 18px rgba(255,107,157,0.25)!important;
+}
+html[data-theme="turquoise"] #lumiPanel .lumi-form input:focus,
+.sc-root[data-sc-theme="turquoise"] .sc-chat .sc-cform input:focus{
+  border-color:rgba(0,201,210,0.60)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.18),0 0 0 3px rgba(0,201,210,0.18),0 0 18px rgba(0,201,210,0.25)!important;
+}
+#lumiPanel .bubble,.scv9-drawer .scv9-drawer-msg,.sc-chat .sc-msg.b{
+  background:rgba(255,255,255,0.09)!important;
+  border:1px solid rgba(255,255,255,0.16)!important;
+  color:#ffffff!important;
+  backdrop-filter:blur(16px) saturate(160%)!important;
+  -webkit-backdrop-filter:blur(16px) saturate(160%)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.20),0 6px 18px rgba(0,0,0,0.20)!important;
+}
+#lumiPanel .bubble.me,.sc-chat .sc-msg.u{
+  background:rgba(255,107,157,0.26)!important;
+  border-color:rgba(255,143,184,0.45)!important;
+  color:#ffffff!important;
+}
+html[data-theme="turquoise"] #lumiPanel .bubble.me,
+.sc-root[data-sc-theme="turquoise"] .sc-chat .sc-msg.u{
+  background:rgba(0,201,210,0.24)!important;
+  border-color:rgba(94,234,240,0.45)!important;
+}
+
+/* Site-wide Liquid Glass cards & panels */
+.card,.stat,.card.specs,.sheet-card,.wa-band,.scx-card,
+.sc-root .sc-drink,.sc-root .sc-lumi-card,.sc-root .sc-kcard,.sc-root .sc-loc,.sc-root .scx-card{
+  background:linear-gradient(160deg,rgba(255,255,255,0.10),rgba(255,255,255,0.02)),rgba(34,18,28,0.46)!important;
+  backdrop-filter:blur(28px) saturate(180%)!important;
+  -webkit-backdrop-filter:blur(28px) saturate(180%)!important;
+  border:1px solid rgba(255,255,255,0.22)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.28),inset 0 -1px 0 rgba(255,255,255,0.08),0 24px 60px rgba(0,0,0,0.40)!important;
+}
+html[data-theme="turquoise"] .card,html[data-theme="turquoise"] .stat,html[data-theme="turquoise"] .sheet-card,html[data-theme="turquoise"] .wa-band,html[data-theme="turquoise"] .scx-card,
+.sc-root[data-sc-theme="turquoise"] .sc-drink,.sc-root[data-sc-theme="turquoise"] .sc-lumi-card,.sc-root[data-sc-theme="turquoise"] .sc-kcard,.sc-root[data-sc-theme="turquoise"] .sc-loc,.sc-root[data-sc-theme="turquoise"] .scx-card{
+  background:linear-gradient(160deg,rgba(255,255,255,0.10),rgba(255,255,255,0.02)),rgba(18,28,34,0.46)!important;
+}
+.scx-card:hover,.scx-card:active{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.36),inset 0 -1px 0 rgba(255,255,255,0.10),0 26px 54px rgba(0,0,0,0.40),0 0 46px color-mix(in srgb,var(--g) 38%,transparent)!important;
+}
