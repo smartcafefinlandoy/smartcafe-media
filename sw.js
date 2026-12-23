@@ -1,4 +1,4 @@
-const CACHE = "smart-cafe-v10-eyes-foam";
+const CACHE = "smart-cafe-v11-ambient-music";
 const SHELL = [
   "./",
   "./index.html",
@@ -14,9 +14,11 @@ const SHELL = [
   "./showcase.js",
   "./v9-globe.js",
   "./v9-lumi.js",
+  "./ambient-music.js",
   "./data.js",
   "./manifest.webmanifest",
   "./assets/foam-print-lumi.webp",
+  "./assets/smart-cafe-ambient.mp3",
   "./assets/smart-cafe-logo-round.svg",
   "./assets/smart-cafe-logo-vector.svg",
   "./assets/verse/gsap.min.js",
