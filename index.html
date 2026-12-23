@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="turquoise">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Smart Café Finland Oy · Worldwide coffee from Finland</title>
+  <meta name="description" content="Smart Café Finland Oy — 30 planned coffee, matcha and specialty drinks from Finland. Pre-launch preview. First pilot coming to Uusimaa.">
+  <meta name="theme-color" content="#00C9D2">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Smart Café">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="application-name" content="Smart Café">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+  <div class="petals" id="petals" aria-hidden="true"></div>
+  <div class="preview-bar" data-i18n="previewBanner">Pre-launch preview · 0 open locations yet · First pilot coming to Uusimaa</div>
+
+  <header class="site-header">
+    <a class="brand" href="#top" id="top">
+      <img class="logo-round" src="assets/smart-cafe-logo-round.svg" alt="">
+      <img class="logo-pill" src="assets/smart-cafe-logo-vector.svg" alt="Smart Café Finland Oy">
+      <span class="brand-text">
+        <strong>Smart Café</strong>
+        <span>Finland Oy</span>
+      </span>
+    </a>
+    <nav class="nav-desktop" aria-label="Primary">
+      <a href="#menu" data-i18n="navMenu">Menu</a>
+      <a href="#lumi" data-i18n="navLumi">Lumi</a>
+      <a href="#host" data-i18n="navHost">Host a Smart Café</a>
+      <a href="#contact" data-i18n="navContact">Contact</a>
+    </nav>
+    <div class="header-tools">
+      <div class="seg" role="group" aria-label="Language">
+        <button type="button" data-lang="fi" aria-pressed="false">FI</button>
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      </div>
+      <div class="seg" role="group" aria-label="Theme">
+        <button type="button" data-theme-set="turquoise" aria-pressed="true" data-i18n="themeTurq">Turquoise</button>
+        <button type="button" data-theme-set="pink" aria-pressed="false" data-i18n="themePink">Pink</button>
+      </div>
+      <button class="ghost-btn header-lumi" type="button" id="headerBag"><span data-i18n="navBag">Bag</span> · <span id="headerBagCount">0</span></button>
+      <button class="ghost-btn header-lumi" type="button" data-open-lumi data-i18n="ctaLumi">Ask Lumi</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero wrap" id="home">
+      <div class="hero-copy">
+        <div class="kicker" data-i18n="heroKicker">From the happiest country in the world, Finland</div>
+        <h1 data-i18n="heroTitle">Smart coffee. Ready for you.</h1>
+        <p class="lead" data-i18n="heroLead">Smart Café Finland Oy is bringing the Smart Café Barista robotic café to Finland and guests worldwide: 30 freshly made coffee, matcha and specialty drinks, 24/7. Our first Uusimaa pilot is in preparation.</p>
+        <div class="hero-actions">
+          <a class="solid-btn" href="#menu" data-i18n="ctaMenu">See the 30-drink menu</a>
+          <a class="ghost-btn" href="#contact" data-i18n="ctaContact">Contact us</a>
+          <button class="ghost-btn" type="button" data-open-lumi data-i18n="ctaLumi">Ask Lumi</button>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <img class="hero-photo" id="heroPhoto" alt="Smart Café Barista kiosk with mixed cups and Lumi" width="1152" height="864">
+        <img class="hero-lumi" id="heroLumi" alt="Lumi" width="92" height="92">
+      </div>
+    </section>
+
+    <div class="wrap stats" id="stats"></div>
+
+    <section class="wrap">
+      <h2 class="section-title" data-i18n="aboutTitle">About Smart Café Finland Oy</h2>
+      <p class="section-lead" data-i18n="aboutBody"></p>
+      <div class="media-row">
+        <img id="cupsPhoto" alt="Smart Café Finland Oy branded cups">
+        <img id="matchaPhoto" alt="Smart Café matcha collection">
+      </div>
+      <img id="posterPhoto" alt="Smart Café Barista and Lumi in Helsinki" style="width:100%;margin-top:14px;border-radius:22px;box-shadow:var(--shadow);background:#fff">
+    </section>
+
+    <section class="wrap" id="kiosks">
+      <h2 class="section-title" data-i18n="kioskTitle">Smart Café Barista kiosks</h2>
+      <p class="section-lead" data-i18n="kioskLead"></p>
+      <div class="kiosks">
+        <button class="card kiosk" type="button" data-theme-set="turquoise">
+          <img id="kioskTurq" alt="Turquoise Smart Café Barista kiosk with mixed cups and Lumi">
+          <div class="pad">
+            <h3 data-i18n="kioskTurqTitle">Turquoise Edition</h3>
+            <p data-i18n="kioskTurqBody"></p>
+          </div>
+        </button>
+        <button class="card kiosk pink-kiosk" type="button" data-theme-set="pink" id="pinkBarista">
+          <img id="kioskPink" alt="Pink Smart Café Barista kiosk with mixed cups and Lumi">
+          <div class="pad">
+            <h3 data-i18n="kioskPinkTitle">Pink Edition</h3>
+            <p data-i18n="kioskPinkBody"></p>
+            <p><strong data-i18n="kioskPinkCta">Switch to Sakura Pink</strong></p>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <section class="wrap">
+      <h2 class="section-title" data-i18n="whyTitle"></h2>
+      <div class="grid-4" id="whyGrid"></div>
+    </section>
+
+    <section class="wrap">
+      <h2 class="section-title" data-i18n="specsTitle"></h2>
+      <div class="card specs" id="specs"></div>
+      <p class="section-lead" data-i18n="specsNote"></p>
+      <div class="media-row">
+        <img id="prepPhoto" alt="Smart Café Barista preparation behind glass">
+        <img id="handoffPhoto" alt="Smart Café Barista handing over a drink">
+      </div>
+    </section>
+
+    <section class="wrap">
+      <h2 class="section-title" data-i18n="hygieneTitle"></h2>
+      <div class="grid-4" id="hygieneGrid"></div>
+    </section>
+
+    <section class="wrap" id="location">
+      <h2 class="section-title" data-i18n="locTitle"></h2>
+      <p class="section-lead" data-i18n="locLead"></p>
+      <img id="mapPhoto" alt="Upcoming Uusimaa pilot map" style="width:100%;border-radius:22px;box-shadow:var(--shadow)">
+      <p style="margin-top:14px"><a class="solid-btn" href="#host" data-i18n="locCta">Suggest a pilot venue</a></p>
+    </section>
+
+    <section class="wrap" id="menu">
+      <h2 class="section-title" data-i18n="menuTitle"></h2>
+      <p class="section-lead" data-i18n="menuLead"></p>
+      <div class="toolbar">
+        <input class="search" id="search" type="search" autocomplete="off">
+        <div class="chips" id="filters"></div>
+      </div>
+      <div class="menu-grid" id="menuGrid"></div>
+    </section>
+
+    <section class="wrap" id="lumi">
+      <h2 class="section-title" data-i18n="lumiTitle">Meet Lumi</h2>
+      <p class="section-lead" data-i18n="lumiLead"></p>
+      <div class="card">
+        <div class="lumi-head">
+          <img id="lumiSectionAvatar" alt="Lumi">
+          <div>
+            <strong>Lumi · Smart Café</strong>
+            <div class="meta" data-i18n="lumiRole"></div>
+          </div>
+        </div>
+        <p id="lumiSectionIntro"></p>
+        <button class="solid-btn" type="button" data-open-lumi data-i18n="ctaLumi">Ask Lumi</button>
+      </div>
+    </section>
+
+    <section class="wrap" id="host">
+      <h2 class="section-title" data-i18n="hostTitle">Host a Smart Café</h2>
+      <p class="section-lead" data-i18n="hostLead"></p>
+      <div class="host-grid" id="hostGrid"></div>
+      <div class="hero-actions">
+        <a class="solid-btn" href="mailto:info@smartcafe.fi" data-i18n="hostCtaFi">Partner in Finland</a>
+        <a class="ghost-btn" href="mailto:info@smartcafe.com" data-i18n="hostCtaWorld">Worldwide partnerships</a>
+      </div>
+    </section>
+
+    <section class="wrap" id="contact">
+      <h2 class="section-title" data-i18n="contactTitle">Contact</h2>
+      <p class="section-lead" data-i18n="contactLead"></p>
+      <div class="card contact-list">
+        <div><span class="meta" data-i18n="labelFi">Finland</span><br><a href="mailto:info@smartcafe.fi">info@smartcafe.fi</a></div>
+        <div><span class="meta" data-i18n="labelWorld">Worldwide</span><br><a href="mailto:info@smartcafe.com">info@smartcafe.com</a></div>
+        <div><span class="meta" data-i18n="labelPhone">Phone</span><br><a href="tel:+358413127330">+358 41 312 7330</a></div>
+        <div><span class="meta" data-i18n="labelCompany">Company</span><br><span data-i18n="companyLine"></span></div>
+        <div><span class="meta" data-i18n="labelAddress">Address</span><br><span data-i18n="addressLine"></span></div>
+        <div>
+          <a href="https://whatsapp.com/channel/0029Vb9SXZ25vKABP9jiG93D" rel="noopener" target="_blank" data-i18n="wa">WhatsApp Channel</a>
+          ·
+          <a href="https://x.com/Smartcafefin" rel="noopener" target="_blank">X @Smartcafefin</a>
+          ·
+          <a href="https://www.instagram.com/smartcafefinlandoy" rel="noopener" target="_blank">Instagram @smartcafefinlandoy</a>
+        </div>
+        <p class="meta" data-i18n="installHint"></p>
+      </div>
+    </section>
+  </main>
+
+  <aside class="end-banner" id="endBanner">
+    <div class="wrap">
+      <h2 data-i18n="bannerTitle">Smart Café Finland Oy</h2>
+      <p data-i18n="bannerLead"></p>
+      <p data-i18n="companyLine"></p>
+      <p data-i18n="addressLine"></p>
+      <div class="banner-links">
+        <a href="mailto:info@smartcafe.fi">info@smartcafe.fi</a>
+        <a href="mailto:info@smartcafe.com">info@smartcafe.com</a>
+        <a href="tel:+358413127330">+358 41 312 7330</a>
+        <a href="https://whatsapp.com/channel/0029Vb9SXZ25vKABP9jiG93D" rel="noopener" target="_blank" data-i18n="wa">WhatsApp Channel</a>
+        <a href="https://x.com/Smartcafefin" rel="noopener" target="_blank">X @Smartcafefin</a>
+        <a href="https://www.instagram.com/smartcafefinlandoy" rel="noopener" target="_blank">Instagram @smartcafefinlandoy</a>
+        <a href="#host" data-i18n="navHost">Host a Smart Café</a>
+      </div>
+    </div>
+  </aside>
+
+  <footer class="site-footer wrap">
+    <p data-i18n="footerLegal"></p>
+    <p>© <span data-i18n="companyLine">Smart Café Finland Oy · Business ID 3657319-3</span></p>
+  </footer>
+
+  <nav class="dock" aria-label="App">
+    <a href="#home" data-i18n="navHome">Home</a>
+    <a href="#menu" data-i18n="navMenu">Menu</a>
+    <button type="button" data-open-lumi data-i18n="navLumi">Lumi</button>
+    <button type="button" id="openBag"><span data-i18n="navBag">Bag</span> <span class="bag-count" id="bagCount">0</span></button>
+    <a href="#contact" data-i18n="navContact">Contact</a>
+  </nav>
+
+  <button class="lumi-fab" type="button" data-open-lumi aria-label="Ask Lumi">
+    <img id="lumiFab" alt="">
+  </button>
+
+  <div class="sheet" id="customizer" hidden>
+    <div class="sheet-backdrop" data-close-sheet></div>
+    <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="customTitle">
+      <h2 id="customTitle"></h2>
+      <p class="meta" id="customPrice"></p>
+      <div class="opt" id="tempOpt"></div>
+      <div class="opt" id="sugarOpt"></div>
+      <div class="opt" id="milkOpt"></div>
+      <div class="opt" id="syrupOpt"></div>
+      <div class="hero-actions">
+        <button class="solid-btn" type="button" id="addBag" data-i18n="addPreview">Add to preview bag</button>
+        <button class="ghost-btn" type="button" data-close-sheet data-i18n="close">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet" id="bagSheet" hidden>
+    <div class="sheet-backdrop" data-close-bag></div>
+    <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="bagTitle">
+      <h2 id="bagTitle" data-i18n="bagTitle">Preview bag</h2>
+      <p class="meta" data-i18n="bagNote"></p>
+      <div id="bagList"></div>
+      <p><strong data-i18n="bagTotal"></strong> <span id="bagTotal"></span></p>
+      <div class="hero-actions">
+        <button class="ghost-btn" type="button" id="clearBag" data-i18n="bagClear">Clear bag</button>
+        <button class="solid-btn" type="button" data-close-bag data-i18n="close">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" id="lumiPanel" hidden>
+    <div class="panel-backdrop" data-close-lumi></div>
+    <div class="panel-card" role="dialog" aria-modal="true" aria-labelledby="lumiDialogTitle">
+      <div class="lumi-head">
+        <img id="lumiDialogAvatar" alt="Lumi">
+        <div>
+          <h2 id="lumiDialogTitle">Lumi · Smart Café</h2>
+          <div class="meta" data-i18n="lumiRole"></div>
+        </div>
+      </div>
+      <div class="hero-actions">
+        <div class="seg" role="group" aria-label="Language">
+          <button type="button" data-lang="fi" aria-pressed="false">FI</button>
+          <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        </div>
+        <button class="ghost-btn" type="button" id="voiceToggle"></button>
+        <button class="ghost-btn" type="button" data-close-lumi data-i18n="close">Close</button>
+      </div>
+      <div class="topics" id="topics"></div>
+      <div class="lumi-log" id="lumiLog" aria-live="polite"></div>
+      <form class="lumi-form" id="lumiForm">
+        <input id="lumiInput" type="text" maxlength="240" autocomplete="off">
+        <button class="solid-btn" type="submit" data-i18n="lumiSend">Send</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
