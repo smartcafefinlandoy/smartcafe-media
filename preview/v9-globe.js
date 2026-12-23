@@ -549,43 +549,101 @@
 /* Finland aurora journey map */
 (function(){"use strict";if(window.__scMapArt)return;window.__scMapArt=1;
 var P="M94.0,695.6L162.4,708.4L238.0,682.8L310.0,663.6L367.6,657.2L410.8,612.4L464.8,529.2L472.0,471.6L418.0,439.6L421.6,369.2L403.6,324.4L418.0,286.0L385.6,222.0L418.0,170.8L374.8,119.6L378.4,68.4L331.6,50.5L274.0,68.4L241.6,119.6L194.8,132.4L144.4,138.8L94.0,113.2L79.6,119.6L140.8,158.0L187.6,190.0L198.4,260.4L202.0,324.4L248.8,356.4L238.0,407.6L184.0,446.0L137.2,490.8L108.4,535.6L112.0,606.0L108.4,644.4L94.0,695.6Z",HX=235.8,HY=684.7;
-var T={en:{sub:"FROM PERU TO FINLAND",tag:"ONE JOURNEY, ONE COFFEE",peru:"PERU · origin",hel:"HELSINKI",addr:"Erottajankatu 2, 00120 Helsinki",peruInfo:"Peru — single-origin highland beans, where every cup begins.",helInfo:"Smart Café · Erottajankatu 2, 00120 Helsinki, Finland",foot:"SMALL BATCH · PREMIUM COFFEE",hint:"Drag to tilt · tap a pin"},
-fi:{sub:"PERUSTA SUOMEEN",tag:"YKSI MATKA, YKSI KAHVI",peru:"PERU · alkuperä",hel:"HELSINKI",addr:"Erottajankatu 2, 00120 Helsinki",peruInfo:"Peru — yhden alkuperän ylängön pavut, joista jokainen kuppi alkaa.",helInfo:"Smart Café · Erottajankatu 2, 00120 Helsinki, Suomi",foot:"PIENERÄ · PREMIUM-KAHVI",hint:"Kallista vetämällä · napauta merkkiä"}};
+var T={en:{sub:"FROM PERU TO FINLAND",tag:"ONE JOURNEY, ONE COFFEE",peru:"PERU · origin",hel:"HELSINKI",addr:"Erottajankatu 2, 00120 Helsinki",peruInfo:"Peru — single-origin highland beans, where every cup begins.",helInfo:"Smart Café · Erottajankatu 2, 00120 Helsinki, Finland",foot:"SMALL BATCH · PREMIUM COFFEE",hint:"Drag to tilt · tap a pin",rov:"ROVANIEMI, LAPLAND",rovSub:"Arctic Circle · Planned expansion",rovInfo:"Rovaniemi, Lapland — Arctic Circle & Christmas Spirit (Planned Expansion)"},
+fi:{sub:"PERUSTA SUOMEEN",tag:"YKSI MATKA, YKSI KAHVI",peru:"PERU · alkuperä",hel:"HELSINKI",addr:"Erottajankatu 2, 00120 Helsinki",peruInfo:"Peru — yhden alkuperän ylängön pavut, joista jokainen kuppi alkaa.",helInfo:"Smart Café · Erottajankatu 2, 00120 Helsinki, Suomi",foot:"PIENERÄ · PREMIUM-KAHVI",hint:"Kallista vetämällä · napauta merkkiä",rov:"ROVANIEMI, LAPPI",rovSub:"Napapiiri · Suunniteltu laajennus",rovInfo:"Rovaniemi, Lappi — Napapiiri & Joulun taika (Suunniteltu laajennus)"}};
 function bean(x,y,r){return '<g transform="translate('+x+' '+y+') rotate('+r+')"><ellipse rx="7" ry="10" class="scm-ln"/><path d="M0,-9C-3,-3 3,3 0,9" class="scm-ln"/></g>';}
 function flake(x,y,s){var g='<g transform="translate('+x+' '+y+') scale('+s+')" class="scm-ln">';for(var a=0;a<180;a+=60)g+='<line x1="0" y1="-9" x2="0" y2="9" transform="rotate('+a+')"/>';return g+'</g>';}
-function svg(){var aur='';for(var i=0;i<5;i++)aur+='<path class="scm-aur a'+i+'" d="M'+(130+i*55)+',40 C'+(90+i*60)+',120 '+(190+i*50)+',170 '+(150+i*45)+',260"/>';
+/* sc-lapland-rovaniemi v1 */
+var LAP=(function(){
+var RX=265.4,RY=278.4;
+function pine(x,y,s){return '<g transform="translate('+x+' '+y+') scale('+s+')" class="scm-pine"><path d="M0,-20 L5,-12 L3,-12 L8,-4 L5,-4 L10,4 L-10,4 L-5,-4 L-8,-4 L-3,-12 L-5,-12 Z"/><rect x="-1.2" y="4" width="2.4" height="4"/></g>';}
+function snowdot(x,y,r,o){return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#fff" opacity="'+o+'" class="scm-snowdot"/>';}
+function star4(x,y,s,c){return '<path transform="translate('+x+' '+y+') scale('+s+')" d="M0,-6 Q.8,-.8 6,0 Q.8,.8 0,6 Q-.8,.8 -6,0 Q-.8,-.8 0,-6Z" fill="'+c+'" class="scm-spark"/>';}
+function aurora(){
+ var g='<g class="scm-lap-aur" clip-path="url(#scmFi)">';
+ g+='<ellipse class="scm-aurglow" cx="292" cy="118" rx="150" ry="70" fill="url(#scmLapGlow)"/>';
+ g+='<path class="scm-rib rb1" d="M150,150 C200,92 236,168 286,104 S360,70 424,128 L424,160 C366,104 330,118 290,138 S206,128 150,182 Z" fill="url(#scmRibA)"/>';
+ g+='<path class="scm-rib rb2" d="M176,112 C214,60 262,128 300,70 S372,52 414,96 L414,120 C372,80 334,86 302,104 S222,96 176,142 Z" fill="url(#scmRibB)"/>';
+ g+='<path class="scm-rib rb3" d="M196,176 C236,132 268,190 312,146 S372,124 420,166 L420,186 C374,148 344,160 314,174 S242,164 196,204 Z" fill="url(#scmRibC)"/>';
+ g+='<path class="scm-crest cr1" d="M150,150 C200,92 236,168 286,104 S360,70 424,128"/>';
+ g+='<path class="scm-crest cr2" d="M176,112 C214,60 262,128 300,70 S372,52 414,96"/>';
+ g+='<path class="scm-crest cr3" d="M196,176 C236,132 268,190 312,146 S372,124 420,166"/>';
+ g+='</g>';
+ return g;}
+function north(){
+ var g='<g class="scm-lap-north" clip-path="url(#scmFi)">';
+ var pts=[[214,70],[236,96],[262,62],[300,92],[338,66],[366,104],[392,80],[226,128],[352,140],[276,150],[318,128],[206,104],[404,146],[246,170],[330,172]];
+ for(var i=0;i<pts.length;i++)g+=snowdot(pts[i][0],pts[i][1],i%3?0.9:1.5,i%2?.7:.95);
+ g+=star4(232,84,.7,'#fff')+star4(372,90,.85,'#eafffb')+star4(300,60,.6,'#ffd6e6');
+ g+='<path class="scm-ridge" d="M196,214 C226,196 250,206 276,194 C300,184 330,196 352,188 C372,182 392,190 410,184 L410,226 L196,226 Z"/>';
+ g+=pine(214,212,.62)+pine(228,216,.86)+pine(243,211,.7)+pine(318,206,.8)+pine(333,210,1)+pine(348,205,.72)+pine(362,210,.9)+pine(377,206,.6);
+ var sn=[[210,160],[236,186],[258,150],[284,196],[306,170],[340,160],[366,186],[388,164],[222,236],[346,238],[296,232],[270,214]];
+ for(var j=0;j<sn.length;j++)g+=snowdot(sn[j][0],sn[j][1],j%2?1.1:1.6,.8);
+ g+='</g>';
+ return g;}
+function journey(){
+ var g='<g class="scm-journey" clip-path="url(#scmFi)">';
+ g+='<path class="scm-jglow" d="M'+HX+','+HY+' C206,664 160,676 142.2,666.8 C150,640 172,616 195.9,599.7 C214,540 236,440 255.3,375.3 C262,340 252,306 '+RX+','+RY+'"/>';
+ g+='<path class="scm-jline" d="M'+HX+','+HY+' C206,664 160,676 142.2,666.8 C150,640 172,616 195.9,599.7 C214,540 236,440 255.3,375.3 C262,340 252,306 '+RX+','+RY+'"/>';
+ var wp=[[142.2,666.8],[195.9,599.7],[255.3,375.3]];
+ for(var i=0;i<wp.length;i++)g+='<circle class="scm-jwp" cx="'+wp[i][0]+'" cy="'+wp[i][1]+'" r="3.2"/>';
+ g+='</g>';
+ return g;}
+function pin(){
+ var g='<g class="scm-rovwrap">';
+ g+='<ellipse class="scm-arctic" cx="'+RX+'" cy="'+RY+'" rx="46" ry="15" transform="rotate(-8 '+RX+' '+RY+')"/>';
+ g+='</g>';
+ g+='<g class="scm-pin scm-rov" data-pin="rov" transform="translate('+RX+' '+RY+')" tabindex="0" role="button" aria-label="Rovaniemi, Lapland">';
+ g+='<circle r="24" class="scm-rovhalo"/>';
+ g+='<circle r="16" class="scm-pulse scm-rovpulse"/>';
+ g+='<path class="scm-rovstar" transform="translate(0 -19)" d="M0,-7 Q1,-1 7,0 Q1,1 0,7 Q-1,1 -7,0 Q-1,-1 0,-7Z"/>';
+ g+='<circle r="7" class="scm-rovdot"/>';
+ g+='<circle r="2.6" fill="#fff"/>';
+ g+='</g>';
+ return g;}
+return {aurora:aurora,north:north,journey:journey,pin:pin};
+})();
+function svg(){var aur='<g class="scm-aurv">';for(var i=0;i<7;i++)aur+='<path class="scm-aur a'+i+'" d="M'+(196+i*30)+',44 C'+(170+i*33)+',110 '+(222+i*27)+',160 '+(190+i*30)+',236"/>';aur+='</g>'+LAP.aurora();
 var stars='';for(var k=0;k<40;k++){stars+='<circle cx="'+(150+((k*73)%260))+'" cy="'+(40+((k*41)%240))+'" r="'+(k%3?0.9:1.6)+'" class="scm-star"/>';}
-return '<svg viewBox="0 0 520 720" class="scm-svg" role="img" aria-label="Smart Café journey map: Peru to Helsinki"><defs>'+
+return '<svg viewBox="0 0 520 720" class="scm-svg" role="img" aria-label="Smart Café journey map: Peru to Helsinki and Rovaniemi, Lapland under the Lapland Aurora"><defs>'+
 '<clipPath id="scmFi"><path d="'+P+'"/></clipPath>'+
 '<linearGradient id="scmFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05141c"/><stop offset=".45" stop-color="var(--scm-a)" stop-opacity=".55"/><stop offset="1" stop-color="var(--scm-a)" stop-opacity=".85"/></linearGradient>'+
 '<linearGradient id="scmAur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7dffd6" stop-opacity="0"/><stop offset=".4" stop-color="#7dffd6"/><stop offset="1" stop-color="var(--scm-b)" stop-opacity="0"/></linearGradient>'+
-'<filter id="scmGlow"><feGaussianBlur stdDeviation="6"/></filter></defs>'+
+'<filter id="scmGlow"><feGaussianBlur stdDeviation="6"/></filter>'+
+'<linearGradient id="scmRibA" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#00C9D2" stop-opacity="0"/><stop offset=".3" stop-color="#7dffd6" stop-opacity=".8"/><stop offset=".62" stop-color="#00C9D2" stop-opacity=".72"/><stop offset="1" stop-color="#9fffe6" stop-opacity="0"/></linearGradient>'+
+'<linearGradient id="scmRibB" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#00C9D2" stop-opacity="0"/><stop offset=".45" stop-color="#8dffd0" stop-opacity=".85"/><stop offset="1" stop-color="#e8fff8" stop-opacity=".25"/></linearGradient>'+
+'<linearGradient id="scmRibC" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FF6FA5" stop-opacity="0"/><stop offset=".35" stop-color="#FF9CC2" stop-opacity=".55"/><stop offset=".7" stop-color="#C9A6FF" stop-opacity=".5"/><stop offset="1" stop-color="#00C9D2" stop-opacity="0"/></linearGradient>'+
+'<radialGradient id="scmLapGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#7dffd6" stop-opacity=".48"/><stop offset=".6" stop-color="#00C9D2" stop-opacity=".16"/><stop offset="1" stop-color="#00C9D2" stop-opacity="0"/></radialGradient>'+
+'<filter id="scmSoft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.6"/></filter>'+
+'<filter id="scmSoft2" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6"/></filter></defs>'+
 '<path d="'+P+'" fill="none" stroke="var(--scm-a)" stroke-width="14" opacity=".35" filter="url(#scmGlow)"/>'+
 '<path d="'+P+'" fill="url(#scmFill)" stroke="rgba(255,255,255,.75)" stroke-width="2.2"/>'+
 '<g clip-path="url(#scmFi)">'+aur+stars+
 '<path d="M120,330 l8,-16 8,16z M300,320 l7,-15 7,15z M330,322 l6,-12 6,12z" fill="rgba(255,255,255,.7)"/>'+
+LAP.north()+
 
 bean(150,480,-30)+bean(250,520,20)+bean(320,470,-10)+bean(110,600,40)+flake(380,520,1)+flake(150,640,.8)+
 '<g class="scm-ln" transform="translate(395 590)"><path d="M0,0 l14,-10 14,10 M0,0 v-6 M28,0 v-6"/><path d="M-6,0 h40 M-6,8 h40" stroke-dasharray="4 3"/></g>'+
 '</g>'+
-'<path class="scm-route" d="M40,690 C110,560 120,470 210,430 S300,560 '+HX+','+HY+'"/>'+'<g class="scm-ln" transform="translate(78 470)"><circle r="24"/><path d="M0,-30 L5,0 0,30 -5,0Z M-30,0 L0,5 30,0 0,-5Z" fill="rgba(255,255,255,.85)"/></g>'+
+'<path class="scm-route" d="M40,690 C110,560 120,470 210,430 S300,560 '+HX+','+HY+'"/>'+LAP.journey()+'<g class="scm-ln" transform="translate(78 470)"><circle r="24"/><path d="M0,-30 L5,0 0,30 -5,0Z M-30,0 L0,5 30,0 0,-5Z" fill="rgba(255,255,255,.85)"/></g>'+
 '<g class="scm-cath" transform="translate('+(HX-80)+' '+(HY-10)+')"><path d="M0,40 V18 h10 V8 l6,-6 6,6 V18 h28 V8 l10,-8 10,8 V18 h10 V40Z" fill="rgba(255,255,255,.9)"/><circle cx="50" cy="-4" r="3" fill="#fff"/><rect x="47" y="-20" width="6" height="14" rx="3" fill="#fff"/></g>'+
 '<g class="scm-bot" transform="translate('+(+HX+18)+' '+(HY-56)+')"><rect x="0" y="0" width="30" height="24" rx="8" fill="#fff"/><circle cx="10" cy="12" r="3" fill="var(--scm-a)"/><circle cx="20" cy="12" r="3" fill="var(--scm-a)"/><line x1="15" y1="0" x2="15" y2="-8" stroke="#fff" stroke-width="2"/><circle cx="15" cy="-9" r="3" fill="var(--scm-b)"/><rect x="3" y="27" width="24" height="22" rx="6" fill="#fff"/>'+
 '<g transform="translate(30 30)"><path d="M0,0 h14 l-2,18 h-10z" fill="#fff" stroke="var(--scm-a)" stroke-width="1.5"/><rect x="-1" y="-4" width="16" height="4" rx="1.5" fill="var(--scm-b)"/><rect x="2" y="6" width="10" height="5" fill="var(--scm-a)" opacity=".7"/><path d="M4,-8 q2,-4 0,-7 M9,-8 q2,-4 0,-7" stroke="#fff" fill="none" stroke-width="1.2"/></g></g>'+
 '<path d="M470,40 l10,12 -10,12 10,12 -10,12 10,12 -10,12" class="scm-geo"/><path d="M12,250 l14,10 -14,10 14,10 -14,10 14,10" class="scm-geo2"/>'+
 '<g class="scm-pin" data-pin="peru" transform="translate(40 690)" tabindex="0"><circle r="16" class="scm-pulse"/><circle r="7" fill="var(--scm-b)" stroke="#fff" stroke-width="2"/></g>'+
 '<g class="scm-pin" data-pin="hel" transform="translate('+HX+' '+HY+')" tabindex="0"><circle r="18" class="scm-pulse"/><circle r="8" fill="var(--scm-a)" stroke="#fff" stroke-width="2.5"/></g>'+
+LAP.pin()+
 '</svg>';}
 function mount(el){el.classList.add("scm-wrap");var lang=document.documentElement.lang&&document.documentElement.lang.indexOf("fi")==0?"fi":"en";
 el.innerHTML='<div class="scm-glass"><div class="scm-bokeh"></div><div class="scm-bar"><button data-l="en">EN</button><button data-l="fi">FI</button><span class="scm-sep"></span><button data-t="turquoise" aria-label="Nordic Turquoise">●</button><button data-t="pink" aria-label="Sakura Pink">●</button></div>'+
-'<div class="scm-stage"><div class="scm-card">'+svg()+'<div class="scm-title"><h3>SMART CAFÉ</h3><p class="scm-sub"></p><p class="scm-tag"></p></div><span class="scm-lbl scm-lp"></span><span class="scm-lbl scm-lh"></span><p class="scm-foot"></p></div></div>'+
+'<div class="scm-stage"><div class="scm-card">'+svg()+'<div class="scm-title"><h3>SMART CAFÉ</h3><p class="scm-sub"></p><p class="scm-tag"></p></div><span class="scm-lbl scm-lp"></span><span class="scm-lbl scm-lh"></span><span class="scm-lbl scm-lr"></span><p class="scm-foot"></p></div></div>'+
 '<div class="scm-info" role="status"></div><p class="scm-hint"></p></div>';
 var card=el.querySelector(".scm-card"),info=el.querySelector(".scm-info"),cur=null;
-function setLang(l){lang=l;var t=T[l];el.querySelector(".scm-sub").textContent=t.sub;el.querySelector(".scm-tag").textContent=t.tag;el.querySelector(".scm-lp").textContent=t.peru;el.querySelector(".scm-lh").innerHTML=t.hel+"<small>"+t.addr+"</small>";el.querySelector(".scm-foot").textContent=t.foot;el.querySelector(".scm-hint").textContent=t.hint;info.textContent=cur?t[cur+"Info"]:t.helInfo;el.querySelectorAll("[data-l]").forEach(function(b){b.classList.toggle("on",b.dataset.l==l)});}
+function setLang(l){lang=l;var t=T[l];el.querySelector(".scm-sub").textContent=t.sub;el.querySelector(".scm-tag").textContent=t.tag;el.querySelector(".scm-lp").textContent=t.peru;el.querySelector(".scm-lh").innerHTML=t.hel+"<small>"+t.addr+"</small>";el.querySelector(".scm-lr").innerHTML=t.rov+"<small>"+t.rovSub+"</small>";el.querySelector(".scm-foot").textContent=t.foot;el.querySelector(".scm-hint").textContent=t.hint;info.textContent=cur?t[cur+"Info"]:t.helInfo;el.querySelectorAll("[data-l]").forEach(function(b){b.classList.toggle("on",b.dataset.l==l)});}
 function setTheme(th){el.dataset.theme=th;el.querySelectorAll("[data-t]").forEach(function(b){b.classList.toggle("on",b.dataset.t==th)});}
 el.querySelectorAll("[data-l]").forEach(function(b){b.onclick=function(){setLang(b.dataset.l)}});
 el.querySelectorAll("[data-t]").forEach(function(b){b.onclick=function(){setTheme(b.dataset.t)}});
-el.querySelectorAll(".scm-pin").forEach(function(p){p.onclick=p.onkeydown=function(e){if(e.type=="keydown"&&e.key!="Enter")return;cur=p.dataset.pin==="peru"?"peru":"hel";info.textContent=T[lang][cur+"Info"];info.classList.remove("pop");void info.offsetWidth;info.classList.add("pop");}});
+el.querySelectorAll(".scm-pin").forEach(function(p){p.onmouseenter=p.onfocus=function(){show(p)};p.onclick=p.onkeydown=function(e){if(e.type=="keydown"&&e.key!="Enter"&&e.key!=" ")return;if(e.type=="keydown")e.preventDefault();show(p);};function show(p){cur=(p.dataset.pin==="peru"||p.dataset.pin==="rov")?p.dataset.pin:"hel";info.textContent=T[lang][cur+"Info"];info.classList.remove("pop");void info.offsetWidth;info.classList.add("pop");}});
 var stage=el.querySelector(".scm-stage");function tilt(x,y){card.style.transform="rotateY("+x*14+"deg) rotateX("+(-y*12)+"deg)";}
 stage.addEventListener("pointermove",function(e){var r=stage.getBoundingClientRect();tilt((e.clientX-r.left)/r.width-.5,(e.clientY-r.top)/r.height-.5)});
 stage.addEventListener("pointerleave",function(){tilt(-.15,.08)});tilt(-.15,.08);
@@ -599,3 +657,133 @@ function go(){var g=document.getElementById("scv9-globe-mount");if(!g){if(n++<40
 if(document.getElementById("scv9-map-art-mount"))return;var m=document.createElement("div");m.id="scv9-map-art-mount";m.dataset.theme=theme();g.parentNode.insertBefore(m,g);window.SCMapArt.mount(m);
 new MutationObserver(function(){m.scMap.setLang(lang());m.scMap.setTheme(theme());}).observe(document.documentElement,{attributes:true,attributeFilter:["lang","data-theme"]});m.scMap.setLang(lang());}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();})();
+
+/* sc-nordic-snow v1 */
+(function(){"use strict";if(window.__scNordicSnow)return;window.__scNordicSnow=1;
+function boot(){
+ if(document.getElementById("sc-nordic-snow"))return;
+ var host=document.body||document.documentElement;if(!host)return;
+ var c=document.createElement("canvas");c.id="sc-nordic-snow";c.setAttribute("aria-hidden","true");
+ c.style.cssText="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20;";
+ host.appendChild(c);
+ var ctx=c.getContext("2d");if(!ctx)return;
+ var mq=window.matchMedia?window.matchMedia("(prefers-reduced-motion: reduce)"):null;
+ var W=0,H=0,D=1,fl=[],raf=0,last=0;
+ function size(){D=Math.min(1.5,window.devicePixelRatio||1);W=window.innerWidth;H=window.innerHeight;c.width=Math.round(W*D);c.height=Math.round(H*D);ctx.setTransform(D,0,0,D,0,0);
+  var n=Math.round(Math.min(70,Math.max(26,W*H/22000)));fl=[];for(var i=0;i<n;i++)fl.push(mk(true));}
+ function mk(any){var depth=Math.random();return {x:Math.random()*W,y:any?Math.random()*H:-10,r:0.8+depth*2.4,v:8+depth*22,sw:6+Math.random()*16,ph:Math.random()*6.28,sp:0.3+Math.random()*0.6,o:0.18+depth*0.42,bokeh:depth>0.82};}
+ function draw(){ctx.clearRect(0,0,W,H);for(var i=0;i<fl.length;i++){var f=fl[i];var x=f.x+Math.sin(f.ph)*f.sw;
+  if(f.bokeh){var g=ctx.createRadialGradient(x,f.y,0,x,f.y,f.r*2.6);g.addColorStop(0,"rgba(255,255,255,"+(f.o*0.9)+")");g.addColorStop(0.5,"rgba(220,245,255,"+(f.o*0.35)+")");g.addColorStop(1,"rgba(255,255,255,0)");ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,f.y,f.r*2.6,0,Math.PI*2);ctx.fill();}
+  else{ctx.fillStyle="rgba(255,255,255,"+f.o+")";ctx.beginPath();ctx.arc(x,f.y,f.r,0,Math.PI*2);ctx.fill();}}}
+ function step(t){raf=0;if(document.hidden)return;var dt=last?Math.min(0.05,(t-last)/1000):0.016;last=t;
+  for(var i=0;i<fl.length;i++){var f=fl[i];f.y+=f.v*dt;f.ph+=f.sp*dt;if(f.y-f.r*3>H){fl[i]=mk(false);}}
+  draw();raf=requestAnimationFrame(step);}
+ function start(){if(mq&&mq.matches){draw();return;}if(!raf&&!document.hidden){last=0;raf=requestAnimationFrame(step);}}
+ function stop(){if(raf)cancelAnimationFrame(raf);raf=0;}
+ size();start();
+ var rt;window.addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(function(){size();draw();},150);},{passive:true});
+ document.addEventListener("visibilitychange",function(){if(document.hidden)stop();else start();});
+ if(mq){var ch=function(){stop();start();};if(mq.addEventListener)mq.addEventListener("change",ch);else if(mq.addListener)mq.addListener(ch);}
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})();
+/* sc-finland-map-3d v1 */
+(function(){"use strict";if(window.__scMap3D)return;window.__scMap3D=1;
+var SRC="assets/finland-map-3d.webp",FB="assets/finland-map-3d.webp";
+var CITIES=[
+ {id:"rovaniemi",x:59.3,y:30.6,kind:"lapland",en:"Rovaniemi, Lapland",fi:"Rovaniemi, Lappi",
+  dEn:"Rovaniemi, Lapland — Arctic Circle & Christmas Spirit (Planned Expansion)",
+  dFi:"Rovaniemi, Lappi — Napapiiri & Joulun taika (Suunniteltu laajennus)"},
+ {id:"oulu",x:52.3,y:37.2,en:"Oulu",fi:"Oulu",
+  dEn:"Oulu — Planned · Vote for your city (Northern Ostrobothnia).",
+  dFi:"Oulu — Suunnitteilla · Äänestä kaupunkiasi (Pohjois-Pohjanmaa)."},
+ {id:"tampere",x:58.4,y:64.1,en:"Tampere",fi:"Tampere",
+  dEn:"Planned · Vote for your city (Pirkanmaa growth hub).",
+  dFi:"Suunnitteilla · Äänestä kaupunkiasi (Pirkanmaan keskus)."},
+ {id:"vantaa",x:63.4,y:67.9,en:"Vantaa",fi:"Vantaa",
+  dEn:"Planned · Vote for your city (airport & transit corridor).",
+  dFi:"Suunnitteilla · Äänestä kaupunkiasi (lentoasema & liikenne)."},
+ {id:"turku",x:32.9,y:83.2,en:"Turku",fi:"Turku",
+  dEn:"Planned · Vote for your city (Southwest Finland).",
+  dFi:"Suunnitteilla · Äänestä kaupunkiasi (Varsinais-Suomi)."},
+ {id:"espoo",x:34.7,y:74.5,en:"Espoo",fi:"Espoo",
+  dEn:"Planned · Vote for your city (Uusimaa metro expansion).",
+  dFi:"Suunnitteilla · Äänestä kaupunkiasi (Uudenmaan laajennus)."},
+ {id:"helsinki",x:61.1,y:73.6,kind:"pilot",en:"Helsinki · Uusimaa",fi:"Helsinki · Uusimaa",
+  dEn:"Locations — Announcing Soon. Our first Smart Café Barista locations in Finland will be announced soon.",
+  dFi:"Sijainnit — Julkaistaan pian. Ensimmäiset Smart Café Barista -sijaintimme Suomessa julkaistaan pian."}
+];
+var T={en:{list:"Planned cities · tap a pin",hint:"Move or tilt to sway the 3D map",soon:"Coming soon"},
+       fi:{list:"Suunnitellut kaupungit · napauta merkkiä",hint:"Liikuta tai kallista 3D-karttaa",soon:"Tulossa pian"}};
+function lang(){var l=(document.documentElement.getAttribute("lang")||"").toLowerCase();if(l.indexOf("fi")===0)return "fi";if(l.indexOf("en")===0)return "en";
+ try{return localStorage.getItem("sc-lang")==="fi"?"fi":"en";}catch(e){return "en";}}
+function rnd(a,b){return a+Math.random()*(b-a);}
+function flakes(n,cls){var h='<div class="sc3d-flakes '+cls+'" aria-hidden="true">';for(var i=0;i<n;i++){
+ h+='<i style="--x:'+rnd(2,98).toFixed(1)+'%;--s:'+rnd(3,cls==="front"?9:6).toFixed(1)+'px;--d:'+rnd(9,18).toFixed(1)+'s;--dl:-'+rnd(0,18).toFixed(1)+'s;--sw:'+rnd(-24,24).toFixed(0)+'px;--o:'+rnd(.35,.85).toFixed(2)+'"></i>';}
+ return h+'</div>';}
+function sparks(){var p=[[8,12],[22,5],[36,18],[68,8],[90,14],[94,36],[6,42],[12,70],[92,62],[85,88],[18,90],[50,96],[74,30],[28,33]];var h='<div class="sc3d-sparks" aria-hidden="true">';
+ for(var i=0;i<p.length;i++)h+='<b style="left:'+p[i][0]+'%;top:'+p[i][1]+'%;--dl:-'+rnd(0,4).toFixed(1)+'s;--d:'+rnd(2.4,4.6).toFixed(1)+'s"></b>';return h+'</div>';}
+function build(host,opts){
+ if(!host||host.getAttribute("data-sc3d"))return;
+ host.setAttribute("data-sc3d","1");
+ var pins='',chips='';
+ for(var i=0;i<CITIES.length;i++){var c=CITIES[i];
+  pins+='<button type="button" class="sc3d-pin'+(c.kind?" "+c.kind:"")+'" data-city="'+c.id+'" style="left:'+c.x+'%;top:'+c.y+'%" aria-label="'+c.en+'"><span class="ring"></span><span class="dot"></span>'+(c.kind==="lapland"?'<span class="star" aria-hidden="true"></span>':'')+'</button>';
+  chips+='<button type="button" class="sc3d-chip'+(c.kind?" "+c.kind:"")+'" data-city="'+c.id+'"><i></i><span></span></button>';}
+ host.classList.add("sc3d");
+ host.innerHTML='<div class="sc3d-glass"'+(opts&&opts.toggles===false?' data-notoggles':'')+'><div class="sc3d-bokeh" aria-hidden="true"></div>'+
+  '<div class="sc3d-bar"><button type="button" data-l="en">EN</button><button type="button" data-l="fi">FI</button></div>'+
+  '<div class="sc3d-stage"><div class="sc3d-tilt"><div class="sc3d-float">'+flakes(14,"back")+
+   '<div class="sc3d-imgwrap"><img class="sc3d-img" src="'+SRC+'" onerror="if(this.src!==\''+FB+'\')this.src=\''+FB+'\'" alt="Smart Café — From Peru to Finland, 3D Liquid Glass Finland map with the Lapland Aurora" width="864" height="1152" decoding="async">'+
+   '<div class="sc3d-aurora" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i></div>'+pins+'</div>'+
+   flakes(10,"front")+sparks()+'</div></div></div>'+
+  '<div class="sc3d-info" role="status" aria-live="polite"></div>'+
+  '<div class="sc3d-listlabel"></div><div class="sc3d-chips">'+chips+'</div><p class="sc3d-hint"></p></div>';
+ var cur="helsinki", L=lang();
+ function city(id){for(var k=0;k<CITIES.length;k++)if(CITIES[k].id===id)return CITIES[k];return CITIES[6];}
+ function render(pop){var c=city(cur);var info=host.querySelector(".sc3d-info");
+  info.textContent=L==="fi"?c.dFi:c.dEn;info.classList.toggle("lapland",c.kind==="lapland");
+  if(pop){info.classList.remove("pop");void info.offsetWidth;info.classList.add("pop");}
+  host.querySelectorAll("[data-city]").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-city")===cur);b.setAttribute("aria-pressed",b.getAttribute("data-city")===cur?"true":"false");});
+  host.querySelectorAll(".sc3d-chip").forEach(function(b){b.querySelector("span").textContent=L==="fi"?city(b.getAttribute("data-city")).fi:city(b.getAttribute("data-city")).en;});
+  host.querySelectorAll(".sc3d-pin").forEach(function(b){b.setAttribute("aria-label",L==="fi"?city(b.getAttribute("data-city")).fi:city(b.getAttribute("data-city")).en);});
+  host.querySelector(".sc3d-listlabel").textContent=T[L].list;host.querySelector(".sc3d-hint").textContent=T[L].hint;
+  host.querySelectorAll("[data-l]").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-l")===L);});
+ }
+ function select(id){cur=id;render(true);}
+ host.querySelectorAll("[data-city]").forEach(function(b){b.addEventListener("click",function(){select(b.getAttribute("data-city"));});});
+ host.querySelectorAll("[data-l]").forEach(function(b){b.addEventListener("click",function(){L=b.getAttribute("data-l");render(false);});});
+ new MutationObserver(function(){var l=lang();if(l!==L){L=l;render(false);}}).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+ render(false);
+ /* interactive tilt */
+ var stage=host.querySelector(".sc3d-stage"),tilt=host.querySelector(".sc3d-tilt"),raf=0,tx=0,ty=0;
+ function apply(){raf=0;tilt.style.setProperty("--ry",(tx*10).toFixed(2)+"deg");tilt.style.setProperty("--rx",(-ty*8).toFixed(2)+"deg");}
+ function move(e){var r=stage.getBoundingClientRect();tx=Math.max(-.5,Math.min(.5,(e.clientX-r.left)/r.width-.5));ty=Math.max(-.5,Math.min(.5,(e.clientY-r.top)/r.height-.5));if(!raf)raf=requestAnimationFrame(apply);}
+ function reset(){tx=0;ty=0;if(!raf)raf=requestAnimationFrame(apply);}
+ stage.addEventListener("pointermove",move,{passive:true});
+ stage.addEventListener("pointerleave",reset,{passive:true});
+ stage.addEventListener("pointerup",function(e){if(e.pointerType!=="mouse")reset();},{passive:true});
+ stage.addEventListener("pointercancel",reset,{passive:true});
+ host.sc3d={select:select,setLang:function(l){L=l;render(false);}};
+}
+function hideOldArt(){document.querySelectorAll("#scv9-map-art-mount").forEach(function(m){if(!m.classList.contains("sc3d")){m.classList.add("sc3d-replaced");m.setAttribute("aria-hidden","true");}});}
+function init(){
+ hideOldArt();
+ var old=document.getElementById("scv9-map-art-mount");
+ var g=document.getElementById("scv9-globe-mount");
+ var m=document.getElementById("sc3d-map-mount");
+ if(!m&&(old||g)){
+  m=document.createElement("div");m.id="sc3d-map-mount";
+  var loc=(old||g).closest?((old||g).closest(".sc-loc")||(old||g).closest("#location")):null;
+  if(loc&&loc.parentNode){loc.parentNode.insertBefore(m,loc.nextSibling);}
+  else{var ref=old||g;ref.parentNode.insertBefore(m,ref);}
+ }
+ if(m)build(m);
+ document.querySelectorAll("[data-sc-map-3d]").forEach(function(e){build(e);});
+ document.querySelectorAll("img[src*='upcoming-location-map']").forEach(function(img){var box=img.parentNode;if(!box||box.getAttribute("data-sc3d-done"))return;box.setAttribute("data-sc3d-done","1");
+  var d=document.createElement("div");d.className="sc3d-inline";box.replaceChild(d,img);build(d,{toggles:false});});
+}
+var tries=0;function boot(){init();if(!document.getElementById("sc3d-map-mount")&&!document.querySelector(".sc3d-inline")&&tries++<40)setTimeout(boot,250);}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+window.SCMap3D={build:build,init:init};
+})();
