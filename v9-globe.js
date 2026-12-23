@@ -55,8 +55,8 @@
 
   var CITIES = [
     { id:"uusimaa", name:"Uusimaa / Helsinki", fi:"Uusimaa / Helsinki", lat:60.17, lon:24.94, kind:"pilot",
-      descEn:"First Pilot · Coming Soon (0 open locations yet). 24/7 Self-Automated Barista launch region.",
-      descFi:"Ensimmäinen pilotti · Tulossa pian (0 avointa pistettä vielä). 24/7-automaattibaristan julkaisualue." },
+      descEn:"Locations — Announcing Soon. Our first Smart Café Barista locations in Finland will be announced soon.",
+      descFi:"Sijainnit — Julkaistaan pian. Ensimmäiset Smart Café Barista -sijaintimme Suomessa julkaistaan pian." },
     { id:"espoo", name:"Espoo", fi:"Espoo", lat:60.20, lon:24.65, kind:"planned",
       descEn:"Planned · Vote for your city (Uusimaa metro expansion).",
       descFi:"Suunnitteilla · Äänestä kaupunkiasi (Uudenmaan laajennus)." },

@@ -517,3 +517,67 @@ html[data-theme="turquoise"] .card,html[data-theme="turquoise"] .stat,html[data-
 .scx-card:hover,.scx-card:active{
   box-shadow:inset 0 1px 0 rgba(255,255,255,0.36),inset 0 -1px 0 rgba(255,255,255,0.10),0 26px 54px rgba(0,0,0,0.40),0 0 46px color-mix(in srgb,var(--g) 38%,transparent)!important;
 }
+
+/* ===== SCA-85: Barista highlights + 3D edible foam printing feature (Liquid Glass) ===== */
+.sca85-foam.card{
+  margin-top:16px;padding:22px 22px 20px;position:relative;overflow:hidden;
+  border:1px solid rgba(255,182,213,0.55)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.34),inset 0 -1px 0 rgba(255,255,255,0.08),0 24px 60px rgba(0,0,0,0.40),0 0 46px rgba(255,107,169,0.28)!important;
+}
+.sca85-foam.card::before{
+  content:"";position:absolute;inset:-40% -20% auto auto;width:260px;height:260px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,143,191,0.38),rgba(255,143,191,0) 68%);pointer-events:none;
+}
+html[data-theme="turquoise"] .sca85-foam.card{
+  border-color:rgba(94,234,240,0.55)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.34),inset 0 -1px 0 rgba(255,255,255,0.08),0 24px 60px rgba(0,0,0,0.40),0 0 46px rgba(0,201,210,0.28)!important;
+}
+html[data-theme="turquoise"] .sca85-foam.card::before{background:radial-gradient(circle,rgba(0,201,210,0.34),rgba(0,201,210,0) 68%);}
+.sca85-kicker{
+  display:inline-block;position:relative;font-size:0.74rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;
+  padding:5px 12px;border-radius:999px;color:#fff;
+  background:linear-gradient(135deg,rgba(255,143,191,0.42),rgba(255,255,255,0.10));
+  border:1px solid rgba(255,255,255,0.34);box-shadow:inset 0 1px 0 rgba(255,255,255,0.35);
+}
+html[data-theme="turquoise"] .sca85-kicker{background:linear-gradient(135deg,rgba(0,201,210,0.42),rgba(255,255,255,0.10));}
+.sca85-foam h3{position:relative;margin:12px 0 8px;font-size:1.45rem;line-height:1.2;color:#fff;letter-spacing:-0.01em;}
+.sca85-foam p{position:relative;margin:0;color:rgba(255,255,255,0.88);font-size:1rem;line-height:1.55;}
+.sca85-hl{display:grid;gap:14px;margin-top:14px;}
+@media(min-width:760px){.sca85-hl{grid-template-columns:repeat(2,1fr);}}
+.spec.sca85-foam-row{
+  border-radius:14px;padding:12px 14px;margin:4px 0;
+  background:linear-gradient(135deg,rgba(255,143,191,0.22),rgba(255,255,255,0.05));
+  border:1px solid rgba(255,182,213,0.45);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.25);
+}
+html[data-theme="turquoise"] .spec.sca85-foam-row{
+  background:linear-gradient(135deg,rgba(0,201,210,0.22),rgba(255,255,255,0.05));
+  border-color:rgba(94,234,240,0.45);
+}
+.spec.sca85-foam-row b{color:#fff!important;}
+
+/* ===== SCA-85b: 3D edible foam printing on the Menu (Liquid Glass) ===== */
+.sca85-menu-foam{display:flex;align-items:center;gap:16px;margin:18px auto 6px;padding:12px 18px 12px 12px;border-radius:22px;max-width:760px;
+  background:linear-gradient(160deg,rgba(255,255,255,0.12),rgba(255,255,255,0.03)),rgba(34,18,28,0.46);
+  backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);
+  border:1px solid rgba(255,182,213,0.50);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.32),inset 0 -1px 0 rgba(255,255,255,0.08),0 18px 44px rgba(0,0,0,0.36),0 0 36px rgba(255,107,169,0.20);}
+html[data-theme="turquoise"] .sca85-menu-foam,.sc-root[data-sc-theme="turquoise"] .sca85-menu-foam{background:linear-gradient(160deg,rgba(255,255,255,0.12),rgba(255,255,255,0.03)),rgba(18,28,34,0.46);border-color:rgba(94,234,240,0.50);box-shadow:inset 0 1px 0 rgba(255,255,255,0.32),inset 0 -1px 0 rgba(255,255,255,0.08),0 18px 44px rgba(0,0,0,0.36),0 0 36px rgba(0,201,210,0.22);}
+.sca85-menu-foam img{flex:0 0 auto;width:104px;height:88px;object-fit:cover;border-radius:16px;border:1px solid rgba(255,255,255,0.28);box-shadow:0 8px 22px rgba(0,0,0,0.35);display:block;}
+.sca85-menu-foam .sca85-mf-txt{display:flex;flex-direction:column;gap:6px;min-width:0;text-align:left;}
+.sca85-menu-foam .sca85-mf-pill,.sca85-foam-badge{display:inline-flex;align-items:center;gap:5px;align-self:flex-start;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;line-height:1;padding:5px 10px;border-radius:999px;color:#fff;
+  background:linear-gradient(135deg,rgba(255,143,191,0.40),rgba(255,255,255,0.10));border:1px solid rgba(255,255,255,0.34);box-shadow:inset 0 1px 0 rgba(255,255,255,0.35);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);}
+html[data-theme="turquoise"] .sca85-menu-foam .sca85-mf-pill,html[data-theme="turquoise"] .sca85-foam-badge,.sc-root[data-sc-theme="turquoise"] .sca85-mf-pill,.sc-root[data-sc-theme="turquoise"] .sca85-foam-badge{background:linear-gradient(135deg,rgba(0,201,210,0.40),rgba(255,255,255,0.10));}
+.sca85-menu-foam p{margin:0;color:rgba(255,255,255,0.92);font-size:14.5px;line-height:1.45;}
+.sca85-foam-badge{margin:7px 0 2px;font-size:10px;padding:4px 9px;letter-spacing:0.07em;}
+.sc-drink .sca85-foam-badge{margin:6px 0 4px;}
+.scx-card .sca85-foam-badge{margin:7px 0 0;}
+.scx-card .sca85-foam-badge + .srv{padding-top:0;}
+@media(max-width:520px){.sca85-menu-foam{gap:12px;padding:10px 14px 10px 10px;border-radius:20px;margin:14px 4px 4px;}.sca85-menu-foam img{width:84px;height:72px;border-radius:14px;}.sca85-menu-foam p{font-size:13.5px;}}
+/* SCA-85b v2: feature image large inside the highlight card */
+.sca85-menu-foam{flex-direction:column;align-items:stretch;gap:12px;padding:10px 10px 16px;max-width:560px;border-radius:26px;}
+.sca85-menu-foam img{width:100%;height:auto;aspect-ratio:640/540;object-fit:cover;border-radius:18px;}
+.sca85-menu-foam .sca85-mf-txt{align-items:center;text-align:center;padding:0 8px;gap:8px;}
+.sca85-menu-foam .sca85-mf-pill{align-self:center;}
+.sca85-menu-foam p{font-size:15px;}
+@media(max-width:520px){.sca85-menu-foam{gap:10px;padding:8px 8px 14px;border-radius:22px;margin:14px 2px 6px;}.sca85-menu-foam img{width:100%;height:auto;border-radius:16px;}.sca85-menu-foam p{font-size:14px;}}

@@ -7,7 +7,7 @@ function u(n){return (window.SCX_IMG&&SCX_IMG[n])||BASE+n}
 var calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
 var GLOW={pk:"#F9A8D4","01":"#D9924A","02":"#A8623A","03":"#E3B98A","04":"#E2BC8F","05":"#D39A63","06":"#DB9A5A","07":"#D9C4B0","08":"#DE9F63","09":"#DB9A5A","10":"#C99462","11":"#E8963A","12":"#E8BE94","13":"#C98B55","14":"#E59A4C","15":"#8B5CF6","16":"#F0912B","17":"#C97C46","18":"#B9684A","19":"#7DBB4B","20":"#8CC152","21":"#34D399","22":"#FB5C7C","23":"#FFB020","24":"#B4D98A","25":"#7ED88B","26":"#C9A227","27":"#E6C7A5","28":"#B8643C","29":"#C08058","30":"#B9744D"};
 var ORDER=["pk","21","16","06","22","15","09","23","01","26","11","19","10","03","18","30","12","02","20","17","14","25","08","05","24","04","28","13","07","27","29"];
-var HOTPIC=["01","03","04","06","07","08","09","17","19","27","29","30"],MATCHA=["19","20","21","22","23","24","25","26"];
+var FOAM=["03","04","05","06","07","08","09","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30"];var HOTPIC=["01","03","04","06","07","08","09","17","19","27","29","30"],MATCHA=["19","20","21","22","23","24","25","26"];
 var T={
 en:{word:"Barista",barH:"One Barista. Two colours.",barP:"Every cup is made behind glass, in full view.",
  pink:"Sakura Pink",turquoise:"Nordic Turquoise",both:"Side by side",edition:"Barista edition",
@@ -55,6 +55,7 @@ if(bar){bar.className="scx scx-bar";bar.innerHTML=
 }
 if(dr){dr.className="scx scx-dr";dr.innerHTML=
  '<div class="scx-w scx-head"><h2 data-x="drH"></h2><p data-x="drP"></p></div>'+
+ '<div class="scx-w sca85-menu-foam"><img src="assets/foam-print-lumi.webp" alt="Lumi 3D Foam Print on a Smart Café paper cup" width="640" height="540" loading="lazy" draggable="false"><div class="sca85-mf-txt"><span class="sca85-mf-pill">'+(lang==="fi"?"3D-vaahtoprintti":"3D Foam Print")+'</span><p>'+(lang==="fi"?"3D-vaahtoprintti saatavilla kuumiin maitovaahtojuomiin — lisää Lumi, oma logo tai kuva.":"3D Edible Foam Printing available on hot foam drinks — add Lumi, your logo, or a custom photo.")+'</p></div></div>'+
  '<div class="scx-w scx-tools"><div class="scx-seg" role="group">'+["all","iced","hot","matcha"].map(function(f){return '<button type="button" data-f="'+f+'"></button>'}).join("")+'</div><input type="search" autocomplete="off"></div>'+
  '<div class="scx-w scx-grid"></div><div class="scx-w scx-more"><button type="button" class="scx-btn"></button><p class="fine" data-x="fine"></p></div><dialog class="scx-dlg"></dialog>';
  dlg=q(dr,"dialog");document.body.appendChild(dlg);dlg.addEventListener("click",function(e){if(e.target===dlg||e.target.closest(".x,[data-customise]"))dlg.close()});
@@ -68,7 +69,7 @@ function grid(anim){
  var n=open||query?ids.length:Math.min(8,ids.length),g=q(dr,".scx-grid");
  g.innerHTML=ids.slice(0,n).map(function(id){var d=by[id],hot=HOTPIC.indexOf(id)>-1,nm=esc(d[lang]);
   return '<article class="scx-card'+(hot?" hot":"")+'" style="--g:'+GLOW[id]+'"><div class="cup"><img src="'+u("d-"+id+".webp")+'" alt="'+nm+'" loading="lazy" draggable="false"></div>'+
-  '<h3>'+nm+'</h3><p class="srv">'+(id==="pk"?L.iced:d.multi?L.multi:L.hot)+'</p><p class="pr">'+(d.price?'<b>'+money(d.price)+'</b> <span>'+(lang==="fi"?L.op+" "+money(d.open):money(d.open)+" "+L.op)+'</span>':'<b class="txt">'+L.tbc+'</b>')+'</p>'+
+  '<h3>'+nm+'</h3>'+(FOAM.indexOf(id)>-1?'<span class="sca85-foam-badge">'+(lang==="fi"?"3D-vaahtoprintti":"3D Foam Print")+'</span>':'')+'<p class="srv">'+(id==="pk"?L.iced:d.multi?L.multi:L.hot)+'</p><p class="pr">'+(d.price?'<b>'+money(d.price)+'</b> <span>'+(lang==="fi"?L.op+" "+money(d.open):money(d.open)+" "+L.op)+'</span>':'<b class="txt">'+L.tbc+'</b>')+'</p>'+
   '<button type="button" class="cz" data-d="'+id+'" aria-label="'+nm+'"></button>'+'</article>'}).join("")||'<p class="none">'+L.none+'</p>';
  qa(dr,"[data-f]").forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-f")===filter?"true":"false")});
  var m=q(dr,".scx-more .scx-btn");m.style.display=(ids.length>8&&!query)?"":"none";m.textContent=open?L.less:L.more;
@@ -87,6 +88,10 @@ function sync(){var l=pageLang(),t=pageTheme(),lc=!sync.on||l!==lang,tc=!sync.on
   if(dr){qa(dr,"[data-f]").forEach(function(b){b.textContent=T[lang].f[b.getAttribute("data-f")]});q(dr,".scx-tools .scx-seg").setAttribute("aria-label",T[lang].filter);var i=q(dr,"input");i.placeholder=T[lang].search;i.setAttribute("aria-label",T[lang].search);grid(false)}}
 }
 sync();
+function foamLang(){var l=pageLang(),fi=l==="fi";document.querySelectorAll(".sca85-mf-pill,.sca85-foam-badge").forEach(function(e){e.textContent=fi?"3D-vaahtoprintti":"3D Foam Print"});document.querySelectorAll(".sca85-menu-foam p").forEach(function(e){e.textContent=fi?"3D-vaahtoprintti saatavilla kuumiin maitovaahtojuomiin — lisää Lumi, oma logo tai kuva.":"3D Edible Foam Printing available on hot foam drinks — add Lumi, your logo, or a custom photo."})}
+foamLang();new MutationObserver(foamLang).observe(html,{attributes:true,attributeFilter:["lang"]});if(zr)new MutationObserver(foamLang).observe(zr,{attributes:true,attributeFilter:["lang"]});
+document.addEventListener("click",function(e){if(e.target.closest("[data-lang],[data-sc-ql],.sc-lang,[data-sc-lang]"))setTimeout(foamLang,60)});
+if(dr)new MutationObserver(function(){var b=dr.querySelector(".sca85-foam-badge,.sca85-mf-pill");if(b){var fi=pageLang()==="fi",want=fi?"3D-vaahtoprintti":"3D Foam Print";if(b.textContent!==want)foamLang()}}).observe(dr,{childList:true,subtree:true});
 new MutationObserver(sync).observe(html,{attributes:true,attributeFilter:["lang","data-theme"]});
 if(zr)new MutationObserver(sync).observe(zr,{attributes:true,attributeFilter:["lang","data-sc-theme"]});
 })();

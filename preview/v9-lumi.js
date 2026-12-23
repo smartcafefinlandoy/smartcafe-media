@@ -309,3 +309,158 @@
 
   syncThemeAndLang();
 })();
+
+/* SCA-88: Lumi choreographed eye movement (9s seamless loop). Lumi stays fixed bottom-right. */
+(function(){
+  "use strict";
+  if (window.__scv9LumiEyes) return;
+  window.__scv9LumiEyes = true;
+  var FUR = "data:image/webp;base64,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";
+  var CSS = ""
+  + ".scv9-eye-host{position:relative;display:inline-block;line-height:0;vertical-align:middle;flex:0 0 auto}"
+  + ".scv9-lumi-body>.scv9-eye-host{display:block;width:100%}"
+  + ".scv9-eye-host>img{display:block}"
+  + "#lumiDialogAvatar.scv9-eye-img,#scv9DrawerAvatar.scv9-eye-img,.sc-chat .sc-av-img.scv9-eye-img,.scv9-eye-host>img.scv9-eye-img{width:54px!important;height:54px!important;border-radius:50%!important;object-fit:cover!important}"
+  + ".scv9-eye-host>.scv9-eyes{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:2}"
+  + ".scv9-lumi-blink{display:none!important}"
+  + "";
+  var st = document.createElement("style");
+  st.id = "scv9LumiEyesCss";
+  st.textContent = CSS;
+  (document.head || document.documentElement).appendChild(st);
+
+  var uid = 0;
+  function svgMarkup(id){
+    function eye(cx, cy, rx, ry){
+      return '<g class="eo-open">'
+        + '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '" fill="url(#' + id + 'eb)"/>'
+        + '<g class="eo-gaze">'
+        + '<ellipse cx="' + (cx + 0.5) + '" cy="' + (cy + ry * 0.55) + '" rx="' + (rx * 0.62) + '" ry="' + (ry * 0.26) + '" fill="#4b5872" opacity=".55"/>'
+        + '<path d="M' + (cx - rx * 0.62) + ' ' + (cy + ry * 0.05) + ' A' + (rx * 0.66) + ' ' + (ry * 0.66) + ' 0 0 1 ' + (cx - rx * 0.02) + ' ' + (cy - ry * 0.66) + '" fill="none" stroke="#e9eef2" stroke-width="' + (rx * 0.13) + '" stroke-linecap="round" opacity=".9"/>'
+        + '<circle cx="' + (cx + rx * 0.40) + '" cy="' + (cy - ry * 0.12) + '" r="' + (rx * 0.11) + '" fill="#ffffff" opacity=".85"/>'
+        + '</g></g>';
+    }
+    function happy(cx, cy, rx){
+      return '<path d="M' + (cx - rx * 0.92) + ' ' + (cy + 4.5) + ' Q' + cx + ' ' + (cy - 12) + ' ' + (cx + rx * 0.92) + ' ' + (cy + 4.5) + '" fill="none" stroke="#0b0c12" stroke-width="6.2" stroke-linecap="round"/>';
+    }
+    return '<svg class="scv9-eyes" viewBox="0 0 512 512" aria-hidden="true" focusable="false">'
+      + '<defs><radialGradient id="' + id + 'eb" cx="50%" cy="42%" r="62%">'
+      + '<stop offset="0" stop-color="#1a1d27"/><stop offset=".7" stop-color="#0a0b10"/><stop offset="1" stop-color="#05060a"/></radialGradient>'
+      + '<clipPath id="' + id + 'cl"><ellipse cx="213.5" cy="208.5" rx="18.6" ry="18.6"/></clipPath>'
+      + '<clipPath id="' + id + 'cr"><ellipse cx="307" cy="204" rx="18.2" ry="19.2"/></clipPath></defs>'
+      + '<image href="' + FUR + '" x="180" y="172" width="160" height="68" preserveAspectRatio="none"/>'
+      + '<g clip-path="url(#' + id + 'cl)">' + eye(213.5, 208.5, 18.6, 18.6) + '</g>'
+      + '<g clip-path="url(#' + id + 'cr)">' + eye(307, 204, 18.2, 19.2) + '</g>'
+      + '<g class="eo-happy" opacity="0">' + happy(213.5, 208.5, 18.6) + happy(307, 204, 18.2) + '</g>'
+      + '<g class="eo-blush" opacity="0"><ellipse cx="176" cy="236" rx="17" ry="9" fill="#ff8fae"/><ellipse cx="343" cy="231" rx="17" ry="9" fill="#ff8fae"/></g>'
+      + '</svg>';
+  }
+
+
+  var svgs = [];
+  var forced = null;
+  var T0 = performance.now();
+  /* stepped helpers */
+  function seg(t, a, b, from, to){ if (t <= a) return from; if (t >= b) return to; return from + (to - from) * (t - a) / (b - a); }
+  function stateAt(t){
+    var gx = 0, sy = 1, happy = 0;
+    var D = 9.5; /* dart distance in 512px image units (~half eye-width of visible pupil shift) */
+    /* 0.0-1.0 dart right */
+    if (t >= 0.10 && t < 0.18) gx = seg(t, 0.10, 0.18, 0, D);
+    else if (t >= 0.18 && t < 0.74) gx = D;
+    else if (t >= 0.74 && t < 0.82) gx = seg(t, 0.74, 0.82, D, 0);
+    /* 2.0-2.8 dart left */
+    if (t >= 2.00 && t < 2.08) gx = seg(t, 2.00, 2.08, 0, -D);
+    else if (t >= 2.08 && t < 2.62) gx = -D;
+    else if (t >= 2.62 && t < 2.70) gx = seg(t, 2.62, 2.70, -D, 0);
+    /* 7.5 dart left, snap center */
+    if (t >= 7.50 && t < 7.58) gx = seg(t, 7.50, 7.58, 0, -D);
+    else if (t >= 7.58 && t < 7.98) gx = -D;
+    else if (t >= 7.98 && t < 8.06) gx = seg(t, 7.98, 8.06, -D, 0);
+    function blink(t, s){
+      var e = s + 0.13;
+      if (t < s || t > e) return 1;
+      var m = s + 0.06;
+      if (t < m) return seg(t, s, m, 1, 0.06);
+      return seg(t, m, e, 0.06, 1);
+    }
+    sy = Math.min(blink(t, 1.10), blink(t, 4.90), blink(t, 8.12));
+    if (t >= 3.00 && t < 4.62) happy = 1;
+    if (t >= 6.00 && t < 7.22) happy = 1;
+    return { gx: gx, sy: sy, happy: happy };
+  }
+  function apply(svg, st){
+    var eyes = svg.__eo;
+    if (!eyes) {
+      eyes = svg.__eo = {
+        gaze: svg.querySelectorAll(".eo-gaze"),
+        open: svg.querySelectorAll(".eo-open"),
+        happy: svg.querySelector(".eo-happy"),
+        blush: svg.querySelector(".eo-blush")
+      };
+    }
+    for (var i = 0; i < eyes.gaze.length; i++) eyes.gaze[i].setAttribute("transform", "translate(" + st.gx.toFixed(2) + " 0)");
+    var cs = [[213.5, 208.5], [307, 204]];
+    for (var j = 0; j < eyes.open.length; j++) {
+      var c = cs[j];
+      eyes.open[j].setAttribute("transform", "translate(" + c[0] + " " + c[1] + ") scale(1 " + st.sy.toFixed(3) + ") translate(" + (-c[0]) + " " + (-c[1]) + ")");
+      eyes.open[j].setAttribute("opacity", st.happy ? "0" : "1");
+    }
+    eyes.happy.setAttribute("opacity", st.happy ? "1" : "0");
+    eyes.blush.setAttribute("opacity", st.happy ? "0.38" : "0");
+  }
+  function tick(){
+    var t = forced !== null ? forced : ((performance.now() - T0) / 1000) % 9;
+    var st = stateAt(t);
+    for (var i = svgs.length - 1; i >= 0; i--) {
+      if (!svgs[i].isConnected) { svgs.splice(i, 1); continue; }
+      apply(svgs[i], st);
+    }
+    if (forced === null) requestAnimationFrame(tick);
+  }
+  window.__scv9EyesSetTime = function(t){ forced = (t === null ? null : t); tick(); if (forced === null) requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+
+  function isLumi(img){
+    var s = img.getAttribute("src") || "";
+    return /lumi-main\.png|lumi-profile-pic\.png/.test(s) || img.id === "scv9LumiImg" || img.id === "lumiDialogAvatar" || img.id === "scv9DrawerAvatar";
+  }
+  var SEL = "#scv9LumiImg,#lumiDialogAvatar,#scv9DrawerAvatar,.sc-chat .sc-av-img,.sc-chat [data-sc-av] img,.sc-fab [data-sc-av] img";
+
+  
+
+  function attach(img){
+    if (!img || img.nodeType !== 1 || img.__eoEyes) return;
+    if (!isLumi(img)) return;
+    var p = img.parentNode;
+    if (!p) return;
+    img.__eoEyes = true;
+    var host = p;
+    if (!(p.classList && p.classList.contains("scv9-eye-host"))) {
+      host = document.createElement("span");
+      host.className = "scv9-eye-host";
+      p.insertBefore(host, img);
+      host.appendChild(img);
+    }
+    img.classList.add("scv9-eye-img");
+    if (img.id === "scv9LumiImg") img.classList.remove("scv9-eye-img"), img.classList.add("scv9-eye-corner");
+    if (!host.querySelector(":scope > .scv9-eyes")) {
+      uid++;
+      var tmp = document.createElement("div");
+      tmp.innerHTML = svgMarkup("eo" + uid + "_");
+      var svg = tmp.firstChild;
+      host.appendChild(svg);
+      svgs.push(svg);
+    }
+  }
+  function scan(){
+    var list = document.querySelectorAll(SEL);
+    for (var i = 0; i < list.length; i++) attach(list[i]);
+  }
+  function start(){
+    scan();
+    new MutationObserver(function(){ scan(); }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["src"] });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
+})();

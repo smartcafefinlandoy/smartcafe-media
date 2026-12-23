@@ -113,13 +113,19 @@
       ["specFoot", "specFootV"], ["specDim", "specDimV"], ["specWeight", "specWeightV"],
       ["specPrep", "specPrepV"], ["specCap", "specCapV"], ["specHours", "specHoursV"],
       ["specBeans", "specBeansV"], ["specDrinks", "specDrinksV"], ["specMilk", "specMilkV"],
-      ["specSyrup", "specSyrupV"], ["specPay", "specPayV"], ["specHygiene", "specHygieneV"]
+      ["specSyrup", "specSyrupV"], ["specPay", "specPayV"], ["specHygiene", "specHygieneV"],
+      ["specX1", "specX1V"], ["specX2", "specX2V"], ["specX3", "specX3V"], ["specX4", "specX4V"],
+      ["specX5", "specX5V"], ["specX6", "specX6V"], ["specX7", "specX7V"], ["specX8", "specX8V"]
     ];
     $("specs").innerHTML = specs.map(function (pair) {
-      return '<div class="spec"><b>' + t(pair[0]) + "</b><span>" + t(pair[1]) + "</span></div>";
+      return '<div class="spec' + (pair[0] === "specX3" ? " sca85-foam-row" : "") + '"><b>' + t(pair[0]) + "</b><span>" + t(pair[1]) + "</span></div>";
+    }).join("");
+    if ($("foamFeature")) $("foamFeature").innerHTML = '<span class="sca85-kicker">' + t("hlFoamKicker") + "</span><h3>" + t("hlFoamT") + "</h3><p>" + t("hlFoamB") + "</p>";
+    if ($("baristaHighlights")) $("baristaHighlights").innerHTML = [1, 2, 3, 4].map(function (n) {
+      return '<article class="card"><h3>' + t("hl" + n + "t") + "</h3><p>" + t("hl" + n + "b") + "</p></article>";
     }).join("");
 
-    $("hygieneGrid").innerHTML = [1, 2, 3, 4].map(function (n) {
+    $("hygieneGrid").innerHTML = [1, 2, 3, 4, 5, 6, 7].map(function (n) {
       return '<article class="card"><h3>' + t("hy" + n + "t") + "</h3><p>" + t("hy" + n + "b") + "</p></article>";
     }).join("");
 
