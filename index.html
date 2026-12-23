@@ -16,6 +16,11 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="verse.css">
+  <link rel="stylesheet" href="showcase.css">
+  <link rel="stylesheet" href="site-dark.css">
+  <link rel="stylesheet" href="v9-vision.css?v=94">
+  <link rel="stylesheet" href="v9-globe.css?v=94">
+  <link rel="stylesheet" href="v9-lumi.css?v=94">
 </head>
 <body>
   <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
@@ -86,55 +91,21 @@
         </div>
       </dialog>
     </section>
-    <section class="hero wrap" id="home">
-      <div class="hero-copy">
+    <section id="kiosks"><div id="scx-barista"></div></section>
+    <section id="menu"><div id="scx-drinks"></div></section>
+
+    <section class="wrap about" id="home">
         <div class="kicker" data-i18n="heroKicker">From the happiest country in the world, Finland</div>
-        <h1 data-i18n="heroTitle">Smart coffee. Ready for you.</h1>
+        <h2 data-i18n="heroTitle">Smart coffee. Ready for you.</h2>
         <p class="lead" data-i18n="heroLead">Smart Café Finland Oy is bringing the Smart Café Barista robotic café to Finland and guests worldwide: 30 freshly made coffee, matcha and specialty drinks, 24/7. Our first Uusimaa pilot is in preparation.</p>
         <div class="hero-actions">
           <a class="solid-btn" href="#menu" data-i18n="ctaMenu">See the 30-drink menu</a>
           <a class="ghost-btn" href="#contact" data-i18n="ctaContact">Contact us</a>
           <button class="ghost-btn" type="button" data-open-lumi data-i18n="ctaLumi">Ask Lumi</button>
         </div>
-      </div>
-      <div class="hero-visual">
-        <img class="hero-photo" id="heroPhoto" alt="Smart Café Barista kiosk with mixed cups and Lumi" width="1152" height="864">
-        <img class="hero-lumi" id="heroLumi" alt="Lumi" width="92" height="92">
-      </div>
-    </section>
-
-    <div class="wrap stats" id="stats"></div>
-
-    <section class="wrap">
-      <h2 class="section-title" data-i18n="aboutTitle">About Smart Café Finland Oy</h2>
-      <p class="section-lead" data-i18n="aboutBody"></p>
-      <div class="media-row">
-        <img id="cupsPhoto" alt="Smart Café Finland Oy branded cups">
-        <img id="matchaPhoto" alt="Smart Café matcha collection">
-      </div>
-      <img id="posterPhoto" alt="Smart Café Barista and Lumi in Helsinki" style="width:100%;margin-top:14px;border-radius:22px;box-shadow:var(--shadow);background:#fff">
-    </section>
-
-    <section class="wrap" id="kiosks">
-      <h2 class="section-title" data-i18n="kioskTitle">Smart Café Barista kiosks</h2>
-      <p class="section-lead" data-i18n="kioskLead"></p>
-      <div class="kiosks">
-        <button class="card kiosk" type="button" data-theme-set="turquoise">
-          <img id="kioskTurq" alt="Turquoise Smart Café Barista kiosk with mixed cups and Lumi">
-          <div class="pad">
-            <h3 data-i18n="kioskTurqTitle">Turquoise Edition</h3>
-            <p data-i18n="kioskTurqBody"></p>
-          </div>
-        </button>
-        <button class="card kiosk pink-kiosk" type="button" data-theme-set="pink" id="pinkBarista">
-          <img id="kioskPink" alt="Pink Smart Café Barista kiosk with mixed cups and Lumi">
-          <div class="pad">
-            <h3 data-i18n="kioskPinkTitle">Pink Edition</h3>
-            <p data-i18n="kioskPinkBody"></p>
-            <p><strong data-i18n="kioskPinkCta">Switch to Sakura Pink</strong></p>
-          </div>
-        </button>
-      </div>
+      
+      <div class="stats" id="stats"></div>
+      <p class="lead" data-i18n="aboutBody"></p>
     </section>
 
     <section class="wrap">
@@ -160,34 +131,7 @@
     <section class="wrap" id="location">
       <h2 class="section-title" data-i18n="locTitle"></h2>
       <p class="section-lead" data-i18n="locLead"></p>
-      <img id="mapPhoto" alt="Upcoming Uusimaa pilot map" style="width:100%;border-radius:22px;box-shadow:var(--shadow)">
-      <p style="margin-top:14px"><a class="solid-btn" href="#host" data-i18n="locCta">Suggest a pilot venue</a></p>
-    </section>
-
-    <section class="wrap" id="menu">
-      <h2 class="section-title" data-i18n="menuTitle"></h2>
-      <p class="section-lead" data-i18n="menuLead"></p>
-      <div class="toolbar">
-        <input class="search" id="search" type="search" autocomplete="off">
-        <div class="chips" id="filters"></div>
-      </div>
-      <div class="menu-grid" id="menuGrid"></div>
-    </section>
-
-    <section class="wrap" id="lumi">
-      <h2 class="section-title" data-i18n="lumiTitle">Meet Lumi</h2>
-      <p class="section-lead" data-i18n="lumiLead"></p>
-      <div class="card">
-        <div class="lumi-head">
-          <img id="lumiSectionAvatar" alt="Lumi">
-          <div>
-            <strong>Lumi · Smart Café</strong>
-            <div class="meta" data-i18n="lumiRole"></div>
-          </div>
-        </div>
-        <p id="lumiSectionIntro"></p>
-        <button class="solid-btn" type="button" data-open-lumi data-i18n="ctaLumi">Ask Lumi</button>
-      </div>
+      <div id="scv9-globe-mount"></div>
     </section>
 
     <section class="wrap" id="host">
@@ -199,6 +143,8 @@
         <a class="ghost-btn" href="mailto:info@smartcafe.com" data-i18n="hostCtaWorld">Worldwide partnerships</a>
       </div>
     </section>
+
+    <section class="wrap"><div class="wa-band"><div><h2 data-i18n="waTitle"></h2><p data-i18n="waLead"></p></div><a class="solid-btn" href="https://whatsapp.com/channel/0029Vb9SXZ25vKABP9jiG93D" target="_blank" rel="noopener" data-i18n="waJoin"></a></div></section>
 
     <section class="wrap" id="contact">
       <h2 class="section-title" data-i18n="contactTitle">Contact</h2>
@@ -318,6 +264,9 @@
   <script src="assets/verse/gsap.min.js"></script>
   <script src="data.js"></script>
   <script src="verse.js"></script>
-  <script src="app.js"></script>
+  <script src="showcase.js"></script>
+  <script src="v9-globe.js?v=94"></script>
+  <script src="v9-lumi.js?v=94"></script>
+  <script src="app.js?v=94"></script>
 </body>
 </html>

@@ -33,9 +33,7 @@
     document.querySelectorAll("[data-i18n]").forEach(function (el) {
       el.textContent = t(el.getAttribute("data-i18n"));
     });
-    $("search").placeholder = t("searchPh");
     $("lumiInput").placeholder = t("lumiPlaceholder");
-    $("lumiSectionIntro").textContent = t("lumiIntro");
     $("voiceToggle").textContent = store.voice ? t("lumiVoiceOn") : t("lumiVoiceOff");
     document.querySelectorAll("[data-lang]").forEach(function (btn) {
       btn.setAttribute("aria-pressed", btn.getAttribute("data-lang") === store.lang ? "true" : "false");
@@ -74,19 +72,10 @@
       btn.setAttribute("aria-pressed", btn.getAttribute("data-theme-set") === store.theme ? "true" : "false");
     });
     var lumi = store.theme === "pink" ? A.lumiPink : A.lumi;
-    $("heroPhoto").src = store.theme === "pink" ? A.kioskPink : A.kioskTurquoise;
-    if ($("posterPhoto")) $("posterPhoto").src = A.hero;
-    $("heroLumi").src = lumi;
-    $("kioskTurq").src = A.kioskTurquoise;
-    $("kioskPink").src = A.kioskPink;
     $("lumiFab").src = lumi;
-    $("lumiSectionAvatar").src = lumi;
     $("lumiDialogAvatar").src = lumi;
-    $("cupsPhoto").src = A.cups;
-    $("matchaPhoto").src = A.matcha;
     $("prepPhoto").src = A.prep;
     $("handoffPhoto").src = A.handoff;
-    $("mapPhoto").src = A.map;
     renderPetals();
     renderMenu();
   }
@@ -142,7 +131,7 @@
     SC.CATEGORIES.forEach(function (cat) {
       chips += '<button class="chip" type="button" data-filter="' + cat.id + '" aria-pressed="' + (filter === cat.id) + '">' + cat[store.lang] + "</button>";
     });
-    $("filters").innerHTML = chips;
+    
   }
 
   function drinkImg(drink) {
@@ -156,6 +145,7 @@
   }
 
   function renderMenu() {
+    if (!$("menuGrid")) return;
     var q = query.trim().toLowerCase();
     var items = SC.MENU.filter(function (d) {
       var copy = d[store.lang];
@@ -310,8 +300,10 @@
     return (femaleish[0] || ranked[0] || {}).v || null;
   }
 
-  function speak(text) {
-    if (!store.voice || !window.speechSynthesis) return;
+  function speak(text, clipHint) {
+    if (!store.voice) return;
+    if (window.SCLumiVoice && window.SCLumiVoice.play(clipHint || text, text)) return;
+    if (!window.speechSynthesis) return;
     window.speechSynthesis.cancel();
     var u = new SpeechSynthesisUtterance(text);
     u.rate = 0.95;
@@ -367,6 +359,7 @@
   function closeLumi() {
     $("lumiPanel").classList.remove("open");
     $("lumiPanel").hidden = true;
+    if (window.SCLumiVoice) window.SCLumiVoice.stop();
     if (window.speechSynthesis) window.speechSynthesis.cancel();
   }
 
@@ -401,9 +394,10 @@
     }
     var topic = e.target.closest("[data-topic]");
     if (topic) {
-      var reply = t(topic.getAttribute("data-topic"));
+      var tkey = topic.getAttribute("data-topic");
+      var reply = t(tkey);
       addBubble(reply, false);
-      speak(reply);
+      speak(reply, tkey);
     }
     var remove = e.target.closest("[data-remove]");
     if (remove) {
@@ -411,11 +405,6 @@
       saveBag();
       renderBag();
     }
-  });
-
-  $("search").addEventListener("input", function (e) {
-    query = e.target.value;
-    renderMenu();
   });
 
   $("addBag").addEventListener("click", function () {
@@ -442,6 +431,7 @@
     store.voice = !store.voice;
     localStorage.setItem("sc-voice", store.voice ? "1" : "0");
     $("voiceToggle").textContent = store.voice ? t("lumiVoiceOn") : t("lumiVoiceOff");
+    if (window.SCLumiVoice) window.SCLumiVoice.setMuted(!store.voice);
     if (!store.voice && window.speechSynthesis) window.speechSynthesis.cancel();
   });
 

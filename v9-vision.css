@@ -1,0 +1,116 @@
+/* Smart Cafe Verse v9 — Apple visionOS Spatial Glassmorphism & Soft-Focus Bokeh Atmosphere */
+html,body{
+  background:#180a16!important;
+  color:#ffffff;
+}
+html[data-theme="turquoise"],html[data-theme="turquoise"] body{
+  background:#07131e!important;
+}
+/* Full-viewport animated soft-focus bokeh atmosphere */
+.scv9-bokeh-bg{
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  overflow:hidden;
+  background:radial-gradient(ellipse 110% 90% at 20% 10%,#2d112b 0%,#1a0a1a 52%,#0f0612 100%);
+  transition:background .6s ease;
+}
+[data-theme="turquoise"] .scv9-bokeh-bg{
+  background:radial-gradient(ellipse 110% 90% at 20% 10%,#0d2a3d 0%,#081726 52%,#050b14 100%);
+}
+.scv9-bokeh-orb{
+  position:absolute;
+  border-radius:50%;
+  filter:blur(56px);
+  opacity:.58;
+  will-change:transform;
+}
+.scv9-orb-1{
+  width:46vmax;height:46vmax;top:-14vmax;left:-10vmax;
+  background:radial-gradient(circle,rgba(255,107,169,0.72) 0%,rgba(255,107,169,0) 70%);
+  animation:scv9BokehA 18s ease-in-out infinite alternate;
+}
+.scv9-orb-2{
+  width:40vmax;height:40vmax;top:16vmax;right:-10vmax;
+  background:radial-gradient(circle,rgba(255,179,209,0.58) 0%,rgba(255,179,209,0) 70%);
+  animation:scv9BokehB 22s ease-in-out infinite alternate;
+}
+.scv9-orb-3{
+  width:38vmax;height:38vmax;bottom:-12vmax;left:18vmax;
+  background:radial-gradient(circle,rgba(184,140,255,0.48) 0%,rgba(184,140,255,0) 70%);
+  animation:scv9BokehC 20s ease-in-out infinite alternate;
+}
+.scv9-orb-4{
+  width:30vmax;height:30vmax;top:46vmax;left:-8vmax;
+  background:radial-gradient(circle,rgba(255,148,194,0.45) 0%,rgba(255,148,194,0) 70%);
+  animation:scv9BokehB 24s ease-in-out infinite alternate-reverse;
+}
+.scv9-orb-5{
+  width:26vmax;height:26vmax;bottom:14vmax;right:14vmax;
+  background:radial-gradient(circle,rgba(255,204,178,0.34) 0%,rgba(255,204,178,0) 70%);
+  animation:scv9BokehA 16s ease-in-out infinite alternate-reverse;
+}
+/* Seamless shift to Aurora Turquoise + Glacier Blue + Warm Gold in Turquoise mode */
+[data-theme="turquoise"] .scv9-orb-1{
+  background:radial-gradient(circle,rgba(0,201,210,0.72) 0%,rgba(0,201,210,0) 70%);
+}
+[data-theme="turquoise"] .scv9-orb-2{
+  background:radial-gradient(circle,rgba(86,180,255,0.58) 0%,rgba(86,180,255,0) 70%);
+}
+[data-theme="turquoise"] .scv9-orb-3{
+  background:radial-gradient(circle,rgba(0,229,212,0.46) 0%,rgba(0,229,212,0) 70%);
+}
+[data-theme="turquoise"] .scv9-orb-4{
+  background:radial-gradient(circle,rgba(245,201,123,0.36) 0%,rgba(245,201,123,0) 70%);
+}
+[data-theme="turquoise"] .scv9-orb-5{
+  background:radial-gradient(circle,rgba(104,230,242,0.42) 0%,rgba(104,230,242,0) 70%);
+}
+@keyframes scv9BokehA{
+  0%{transform:translate3d(0,0,0) scale(1)}
+  100%{transform:translate3d(5vmax,4vmax,0) scale(1.12)}
+}
+@keyframes scv9BokehB{
+  0%{transform:translate3d(0,0,0) scale(1.04)}
+  100%{transform:translate3d(-5vmax,3.5vmax,0) scale(.94)}
+}
+@keyframes scv9BokehC{
+  0%{transform:translate3d(0,0,0) scale(.96)}
+  100%{transform:translate3d(4vmax,-5vmax,0) scale(1.1)}
+}
+
+/* Keep page content cleanly above the fixed bokeh backdrop */
+main,header,aside,footer,.sc-root{position:relative;z-index:2}
+
+/* visionOS Spatial Frosted Glass Panels, Nav, Cards, Drawer & Bubble */
+.site-header{
+  background:rgba(255,255,255,0.08)!important;
+  backdrop-filter:blur(26px) saturate(165%)!important;
+  -webkit-backdrop-filter:blur(26px) saturate(165%)!important;
+  border-bottom:1px solid rgba(255,255,255,0.18)!important;
+  box-shadow:0 12px 36px rgba(0,0,0,0.28)!important;
+}
+.card,.wa-band,.panel-card,.sheet-card,.scx-stage,.scx-card,.scv9-bubble,.scv9-drawer-card{
+  background:rgba(255,255,255,0.085)!important;
+  backdrop-filter:blur(26px) saturate(165%)!important;
+  -webkit-backdrop-filter:blur(26px) saturate(165%)!important;
+  border-top:1px solid rgba(255,255,255,0.34)!important;
+  border-left:1px solid rgba(255,255,255,0.24)!important;
+  border-right:1px solid rgba(255,255,255,0.09)!important;
+  border-bottom:1px solid rgba(255,255,255,0.09)!important;
+  border-radius:28px!important;
+  box-shadow:0 24px 60px rgba(0,0,0,0.38),inset 0 1px 0 rgba(255,255,255,0.16)!important;
+}
+.scv9-bubble{border-radius:24px!important}
+.dock{
+  background:rgba(24,18,32,0.58)!important;
+  backdrop-filter:blur(28px) saturate(170%)!important;
+  -webkit-backdrop-filter:blur(28px) saturate(170%)!important;
+  border-top:1px solid rgba(255,255,255,0.28)!important;
+  box-shadow:0 -12px 38px rgba(0,0,0,0.4)!important;
+}
+.scx-wrap,.sc-root{background:transparent!important}
+#scx-barista,#scx-drinks{background:transparent!important}
+.section-lead,.meta,p.lead{color:rgba(255,255,255,0.68)!important}
+h1,h2,h3,h4,.section-title{color:#ffffff!important}
