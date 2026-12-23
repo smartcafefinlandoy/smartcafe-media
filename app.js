@@ -5,7 +5,7 @@
   var A = SC.ASSETS;
   var store = {
     lang: localStorage.getItem("sc-lang") || ((navigator.language || "").toLowerCase().indexOf("fi") === 0 ? "fi" : "en"),
-    theme: localStorage.getItem("sc-theme") || "turquoise",
+    theme: localStorage.getItem("sc-theme-v5") || "pink",
     voice: localStorage.getItem("sc-voice") === "1",
     bag: []
   };
@@ -67,7 +67,7 @@
 
   function setTheme(theme) {
     store.theme = theme === "pink" ? "pink" : "turquoise";
-    localStorage.setItem("sc-theme", store.theme);
+    localStorage.setItem("sc-theme-v5", store.theme);
     document.documentElement.setAttribute("data-theme", store.theme);
     document.querySelector('meta[name="theme-color"]').setAttribute("content", store.theme === "pink" ? "#db2777" : "#00C9D2");
     document.querySelectorAll("[data-theme-set]").forEach(function (btn) {
