@@ -20,6 +20,9 @@
   }
 
   function getTheme(){
+    var scRoot = document.querySelector(".sc-root");
+    var zt = scRoot && scRoot.getAttribute("data-sc-theme");
+    if (zt === "turquoise" || zt === "pink") return zt;
     var t = document.documentElement.getAttribute("data-theme");
     if (t === "turquoise" || t === "pink") return t;
     try {
@@ -32,7 +35,7 @@
   function lumiSrc(theme){
     var file = theme === "turquoise" ? "lumi-mascot-cut.webp" : "lumi-mascot-pink-cut.webp";
     if (window.SCX_IMG && window.SCX_IMG[file]) return window.SCX_IMG[file];
-    var base = window.SCX_BASE || "assets/lower/";
+    var base = window.SCX_BASE || "https://smartcafefinlandoy.github.io/smartcafe-media/assets/lower/";
     return base + file;
   }
 
@@ -297,6 +300,13 @@
     attributes: true,
     attributeFilter: ["data-theme", "lang"]
   });
+  var scRootEl = document.querySelector(".sc-root");
+  if (scRootEl) {
+    new MutationObserver(syncThemeAndLang).observe(scRootEl, {
+      attributes: true,
+      attributeFilter: ["data-sc-theme"]
+    });
+  }
 
   syncThemeAndLang();
 })();

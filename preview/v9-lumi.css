@@ -1,5 +1,5 @@
 /* Smart Cafe Verse v9 — Fixed Bottom-Right Clickable Corner Lumi & Human Voice */
-.lumi-fab{display:none!important}
+.lumi-fab,#lumiFab,.sc-fab,.sc-root .sc-fab{display:none!important;visibility:hidden!important;pointer-events:none!important}
 
 /* Fixed bottom-right corner button — ZERO horizontal movement */
 .scv9-lumi-corner{
