@@ -2,7 +2,7 @@
 (function (global) {
   "use strict";
 
-  var CDN = "https://cdn.jsdelivr.net/gh/smartcafefinlandoy/smartcafe-media@37cb5564b43a4069570bcb0ae54ed655dd480357/assets/";
+  var CDN = "https://cdn.jsdelivr.net/gh/smartcafefinlandoy/smartcafe-media@a945747ed9a4e116193532e0ef5226ff8833dd3d/assets/";
 
   var ASSETS = {
     cdn: CDN,
