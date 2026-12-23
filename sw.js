@@ -1,4 +1,4 @@
-const CACHE = "smart-cafe-v9-aurora";
+const CACHE = "smart-cafe-v9-icons";
 const SHELL = [
   "./",
   "./index.html",
