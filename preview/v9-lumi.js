@@ -38,13 +38,7 @@
 
   function setSpeakingState(on){
     speaking = !!on;
-    if (actor) actor.setAttribute("data-speaking", speaking ? "true" : "false");
-    if (voiceBtn) {
-      var fi = getLang() === "fi";
-      voiceBtn.textContent = speaking
-        ? (fi ? "⏹ Pysäytä" : "⏹ Stop")
-        : (muted ? (fi ? "🔇 Ääni pois" : "🔇 Muted") : (fi ? "🔊 Kuuntele Lumi" : "🔊 Hear Lumi"));
-    }
+    if (cornerBtn) cornerBtn.setAttribute("data-speaking", speaking ? "true" : "false");
   }
 
   function stopVoice(){
@@ -86,7 +80,6 @@
         }
         player.src = src;
         setSpeakingState(true);
-        popReaction("✨");
         var p = player.play();
         if (p && p.catch) p.catch(function(){ setSpeakingState(false); });
         return true;
@@ -117,222 +110,116 @@
       return playClip("intro_" + getLang(), "");
     },
     stop: stopVoice,
-    setMuted: function(m){ muted = !!m; if (muted) stopVoice(); setSpeakingState(speaking); },
+    setMuted: function(m){ muted = !!m; if (muted) stopVoice(); },
     isMuted: function(){ return muted; },
     hasClips: function(){ return Object.keys(AUDIO_MAP).length > 0; }
   };
 
-  /* Contextual speech lines per section (EN & FI) */
-  var LINES = {
-    hero: {
-      en: "Hi, we're Lumi from Smart Café. From the happiest country in the world, Finland.",
-      fi: "Hei, me olemme Lumi Smart Cafesta, maailman onnellisimmasta maasta, Suomesta.",
-      clip: "intro",
-      emoji: "💖"
-    },
-    barista: {
-      en: "Meet our Sakura Pink & Nordic Turquoise Baristas — 30 specialty drinks in ~55 seconds!",
-      fi: "Tapaa Sakura Pink ja Nordic Turquoise Baristamme — 30 erikoisjuomaa noin 55 sekunnissa!",
-      clip: "order",
-      emoji: "✨"
-    },
-    menu: {
-      en: "30 hot & iced drinks crafted fresh to order. Tap any cup to customize milk & syrup!",
-      fi: "30 kuumaa ja jäistä juomaa tuoreena tilauksesta. Napauta kuppia muokataksesi!",
-      clip: "menu",
-      emoji: "☕"
-    },
-    location: {
-      en: "0 open locations yet — our first 24/7 pilot is coming soon to Uusimaa, Finland! Spin our 3D globe.",
-      fi: "0 avointa pistettä vielä — ensimmäinen 24/7-pilottimme tulee pian Uudellemaalle! Pyöritä 3D-karttaa.",
-      clip: "pilot",
-      emoji: "🌍"
-    },
-    host: {
-      en: "Want Smart Café in your mall, campus, or hub? Tap below to suggest a venue!",
-      fi: "Haluatko Smart Cafén kauppakeskukseen tai kampukselle? Ehdota sijaintia alta!",
-      clip: "pilot",
-      emoji: "👍"
-    }
-  };
-
-  /* Build DOM */
-  var actor = document.createElement("div");
-  actor.className = "scv9-lumi-actor";
-  actor.setAttribute("data-state", "idle");
-  actor.setAttribute("data-dir", "1");
-  actor.setAttribute("data-speaking", "false");
-  actor.innerHTML =
-    '<div class="scv9-bubble" id="scv9Bubble">' +
-      '<div class="scv9-bubble-head">' +
-        '<span class="scv9-bubble-name"><span class="scv9-live-dot"></span>Lumi · Smart Café</span>' +
-        '<button class="scv9-bubble-close" type="button" id="scv9BubbleClose" aria-label="Hide message">×</button>' +
-      '</div>' +
-      '<p class="scv9-bubble-text" id="scv9BubbleText"></p>' +
-      '<div class="scv9-bubble-actions">' +
-        '<button class="scv9-pill scv9-pill-primary" type="button" id="scv9VoiceBtn">🔊 Hear Lumi</button>' +
-        '<button class="scv9-pill" type="button" id="scv9WalkBtn">⏸ Pause</button>' +
-        '<button class="scv9-pill" type="button" id="scv9ChatBtn">💬 Ask</button>' +
-      '</div>' +
-    '</div>' +
-    '<button class="scv9-lumi-hit" type="button" id="scv9LumiHit" aria-label="Talk to Lumi">' +
+  /* Fixed bottom-right clickable Lumi corner button (NO auto-bubbles, NO horizontal walking) */
+  var cornerBtn = document.createElement("button");
+  cornerBtn.type = "button";
+  cornerBtn.className = "scv9-lumi-corner";
+  cornerBtn.id = "scv9LumiCorner";
+  cornerBtn.setAttribute("aria-label", "Ask Lumi");
+  cornerBtn.setAttribute("data-state", "idle");
+  cornerBtn.setAttribute("data-speaking", "false");
+  cornerBtn.innerHTML =
+    '<div class="scv9-corner-wrap">' +
       '<div class="scv9-react-layer" id="scv9ReactLayer"></div>' +
       '<div class="scv9-lumi-body">' +
         '<div class="scv9-lumi-aura"></div>' +
         '<div class="scv9-voice-rings"><span></span><span></span><span></span></div>' +
-        '<span class="scv9-lumi-flip">' +
-          '<img class="scv9-lumi-img" id="scv9LumiImg" alt="Lumi">' +
-          '<span class="scv9-lumi-blink" aria-hidden="true"></span>' +
-        '</span>' +
+        '<img class="scv9-lumi-img" id="scv9LumiImg" alt="Lumi">' +
+        '<span class="scv9-lumi-blink" aria-hidden="true"></span>' +
       '</div>' +
       '<div class="scv9-lumi-shadow"></div>' +
-    '</button>';
+      '<span class="scv9-corner-tag"><span class="scv9-live-dot"></span><span id="scv9CornerLabel">Ask Lumi</span></span>' +
+    '</div>';
 
-  document.body.appendChild(actor);
+  document.body.appendChild(cornerBtn);
 
-  var bubble = actor.querySelector("#scv9Bubble");
-  var bubbleText = actor.querySelector("#scv9BubbleText");
-  var bubbleClose = actor.querySelector("#scv9BubbleClose");
-  var voiceBtn = actor.querySelector("#scv9VoiceBtn");
-  var walkBtn = actor.querySelector("#scv9WalkBtn");
-  var chatBtn = actor.querySelector("#scv9ChatBtn");
-  var lumiHit = actor.querySelector("#scv9LumiHit");
-  var lumiImg = actor.querySelector("#scv9LumiImg");
-  var reactLayer = actor.querySelector("#scv9ReactLayer");
-
-  var currentSection = "hero";
-  var bubbleDismissed = false;
+  var lumiImg = cornerBtn.querySelector("#scv9LumiImg");
+  var cornerLabel = cornerBtn.querySelector("#scv9CornerLabel");
+  var reactLayer = cornerBtn.querySelector("#scv9ReactLayer");
 
   function popReaction(emoji){
     if (!reactLayer) return;
     var el = document.createElement("span");
     el.className = "scv9-react-pop";
     el.textContent = emoji || "✨";
-    var jitter = Math.round((Math.random() - 0.5) * 28);
-    el.style.marginLeft = jitter + "px";
     reactLayer.appendChild(el);
-    setTimeout(function(){ if (el.parentNode) el.parentNode.removeChild(el); }, 2000);
+    setTimeout(function(){ if (el.parentNode) el.parentNode.removeChild(el); }, 1850);
+  }
+
+  function triggerHop(emoji){
+    cornerBtn.setAttribute("data-state", "hop");
+    if (emoji) popReaction(emoji);
+    setTimeout(function(){ cornerBtn.setAttribute("data-state", "idle"); }, 740);
   }
 
   function syncThemeAndLang(){
     var th = getTheme();
     var fi = getLang() === "fi";
-    actor.classList.toggle("scv9-turq", th === "turquoise");
+    cornerBtn.classList.toggle("scv9-turq", th === "turquoise");
     lumiImg.src = lumiSrc(th);
-    var line = LINES[currentSection] || LINES.hero;
-    bubbleText.textContent = fi ? line.fi : line.en;
-    walkBtn.textContent = walkingPaused ? (fi ? "▶ Kävele" : "▶ Walk") : (fi ? "⏸ Tauko" : "⏸ Pause");
-    chatBtn.textContent = fi ? "💬 Kysy" : "💬 Ask";
-    setSpeakingState(speaking);
+    cornerLabel.textContent = fi ? "Kysy Lumilta" : "Ask Lumi";
+    cornerBtn.setAttribute("aria-label", fi ? "Kysy Lumilta" : "Ask Lumi");
+    var dialogAvatar = document.getElementById("lumiDialogAvatar");
+    if (dialogAvatar) dialogAvatar.src = lumiSrc(th);
   }
 
-  /* Autonomous plush walking physics across the bottom viewport edge */
-  var posX = 24;
-  var targetX = 24;
-  var walkingPaused = false;
-  var state = "idle";
-  var waitUntil = performance.now() + 1800;
-  var lastTime = performance.now();
-
-  function maxWalkX(){
-    var w = actor.offsetWidth || 88;
-    return Math.max(20, window.innerWidth - w - 18);
-  }
-
-  function updateBubbleAlign(){
-    var maxW = window.innerWidth;
-    bubble.classList.remove("scv9-align-left", "scv9-align-right");
-    if (posX < 130) bubble.classList.add("scv9-align-left");
-    else if (posX > maxW - 210) bubble.classList.add("scv9-align-right");
-  }
-
-  function pickNextTarget(){
-    var maxX = maxWalkX();
-    var minDist = Math.min(120, maxX * 0.35);
-    var next = 20 + Math.random() * (maxX - 20);
-    if (Math.abs(next - posX) < minDist) {
-      next = posX > maxX / 2 ? 22 + Math.random() * (maxX * 0.35) : maxX - 22 - Math.random() * (maxX * 0.35);
+  /* Quick responses for standalone Zoner drawer */
+  var LINES = {
+    intro: {
+      en: "Hi, we're Lumi from Smart Café. From the happiest country in the world, Finland.",
+      fi: "Hei, me olemme Lumi Smart Cafesta, maailman onnellisimmasta maasta, Suomesta."
+    },
+    menu: {
+      en: "We serve 30 specialty hot and iced drinks, freshly brewed in about 55 seconds.",
+      fi: "Tarjoamme 30 kuumaa ja jäistä erikoisjuomaa, tuoreena noin 55 sekunnissa."
+    },
+    pilot: {
+      en: "Zero open locations yet. Our first 24/7 pilot is coming soon to Uusimaa, Finland.",
+      fi: "Ei vielä avoimia pisteitä. Ensimmäinen 24/7-pilottimme saapuu pian Uudellemaalle."
+    },
+    order: {
+      en: "Pick your drink, milk, and syrup on the Barista screen, and enjoy your fresh cup.",
+      fi: "Valitse juoma, maito ja siirappi Baristan näytöltä, ja nauti tuoreesta kupista."
     }
-    targetX = Math.max(16, Math.min(maxX, next));
-    actor.setAttribute("data-dir", targetX >= posX ? "1" : "-1");
-    state = "walk";
-    actor.setAttribute("data-state", "walk");
-  }
+  };
 
-  function triggerWave(emoji){
-    state = "wave";
-    actor.setAttribute("data-state", "wave");
-    if (emoji) popReaction(emoji);
-    waitUntil = performance.now() + 3400;
-    setTimeout(function(){
-      if (state === "wave") {
-        state = "idle";
-        actor.setAttribute("data-state", "idle");
-      }
-    }, 880);
-  }
-
-  function tick(now){
-    var dt = Math.min(0.05, (now - lastTime) / 1000);
-    lastTime = now;
-
-    if (!walkingPaused && !speaking) {
-      if (state === "walk") {
-        var speed = window.innerWidth < 760 ? 54 : 74;
-        var dx = targetX - posX;
-        if (Math.abs(dx) <= speed * dt + 1) {
-          posX = targetX;
-          triggerWave(Math.random() > 0.45 ? "✨" : "☕");
-        } else {
-          posX += (dx > 0 ? 1 : -1) * speed * dt;
-        }
-      } else if (state === "idle" && now >= waitUntil) {
-        pickNextTarget();
-      }
-    }
-    var maxX = maxWalkX();
-    if (posX > maxX) posX = maxX;
-    actor.style.transform = "translate3d(" + posX.toFixed(1) + "px,0,0)";
-    updateBubbleAlign();
-    requestAnimationFrame(tick);
-  }
-
-  /* Section scroll awareness */
-  function detectSection(){
-    var y = window.scrollY + window.innerHeight * 0.45;
-    var map = [
-      ["host", "#host"],
-      ["location", "#location, .sc-loc, #scv9-globe-root"],
-      ["menu", "#menu, #scx-drinks"],
-      ["barista", "#kiosks, #scx-barista"]
-    ];
-    var found = "hero";
-    for (var i = 0; i < map.length; i++) {
-      var el = document.querySelector(map[i][1]);
-      if (el) {
-        var top = el.getBoundingClientRect().top + window.scrollY;
-        if (y >= top) { found = map[i][0]; break; }
-      }
-    }
-    if (found !== currentSection) {
-      currentSection = found;
-      syncThemeAndLang();
-      if (!bubbleDismissed) {
-        bubble.classList.remove("scv9-hidden");
-        popReaction((LINES[found] && LINES[found].emoji) || "✨");
-      }
-    }
-  }
-
-  /* Standalone mini drawer fallback (used on Zoner where #lumiPanel isn't present) */
-  var miniDrawer = null;
-  function openLumiDrawer(){
-    var existingBtn = document.querySelector("[data-open-lumi]:not(#scv9LumiHit)");
+  /* Ensure main site #lumiPanel has a "Hear Lumi" replay button inside its header actions */
+  function enhanceMainPanel(){
     var panel = document.getElementById("lumiPanel");
-    if (panel && existingBtn) {
-      existingBtn.click();
+    if (!panel || panel.querySelector("#scv9HearLumiBtn")) return;
+    var actions = panel.querySelector(".hero-actions");
+    if (!actions) return;
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "scv9HearLumiBtn";
+    btn.className = "scv9-pill scv9-pill-primary";
+    btn.textContent = getLang() === "fi" ? "🔊 Kuuntele Lumi" : "🔊 Hear Lumi";
+    btn.addEventListener("click", function(){
+      var fi = getLang() === "fi";
+      muted = false;
+      window.SCLumiVoice.play("intro", fi ? LINES.intro.fi : LINES.intro.en);
+    });
+    actions.insertBefore(btn, actions.firstChild);
+  }
+
+  var miniDrawer = null;
+  function openLumiAssistant(){
+    triggerHop("💖");
+    enhanceMainPanel();
+    var panel = document.getElementById("lumiPanel");
+    var mainTrigger = document.querySelector("[data-open-lumi]:not(#scv9LumiCorner)");
+    if (panel && mainTrigger) {
+      mainTrigger.click();
+      var hearBtn = panel.querySelector("#scv9HearLumiBtn");
+      if (hearBtn) hearBtn.textContent = getLang() === "fi" ? "🔊 Kuuntele Lumi" : "🔊 Hear Lumi";
       return;
     }
+    /* Standalone frosted-glass drawer for Zoner */
     if (!miniDrawer) {
       miniDrawer = document.createElement("div");
       miniDrawer.className = "scv9-drawer";
@@ -365,104 +252,54 @@
           m.textContent = txt;
           log.appendChild(m);
           log.scrollTop = log.scrollHeight;
-          window.SCLumiVoice.play(LINES[k] ? LINES[k].clip : "intro", txt);
+          muted = false;
+          window.SCLumiVoice.play(k, txt);
         }
       });
     }
     var fi = getLang() === "fi";
+    miniDrawer.classList.toggle("scv9-turq", getTheme() === "turquoise");
     miniDrawer.querySelector("#scv9DrawerAvatar").src = lumiSrc(getTheme());
     miniDrawer.querySelector("#scv9DrawerSub").textContent = fi
-      ? "Smart Café Finland Oy · Luonnollinen ääni"
+      ? "Smart Café Finland Oy · Luonnollinen ihmisääni"
       : "Smart Café Finland Oy · Natural human voice";
     miniDrawer.querySelector("#scv9DrawerTopics").innerHTML = [
-      ["hero", fi ? "👋 Esittely" : "👋 Intro"],
-      ["menu", fi ? "☕ 30 juomaa" : "☕ 30 Drinks"],
-      ["location", fi ? "🌍 Uusimaa-pilotti" : "🌍 Uusimaa Pilot"],
-      ["barista", fi ? "✨ Barista" : "✨ Ordering"]
+      ["intro", fi ? "🔊 Kuuntele Lumi" : "🔊 Hear Lumi", true],
+      ["menu", fi ? "☕ 30 juomaa" : "☕ 30 Drinks", false],
+      ["pilot", fi ? "🌍 Uusimaa-pilotti" : "🌍 Uusimaa Pilot", false],
+      ["order", fi ? "✨ Barista" : "✨ Ordering", false]
     ].map(function(p){
-      return '<button class="scv9-pill" type="button" data-scv9-topic="' + p[0] + '">' + p[1] + '</button>';
+      return '<button class="scv9-pill' + (p[2] ? ' scv9-pill-primary' : '') + '" type="button" data-scv9-topic="' + p[0] + '">' + p[1] + '</button>';
     }).join("");
     var log = miniDrawer.querySelector("#scv9DrawerLog");
     if (!log.children.length) {
       var m = document.createElement("div");
       m.className = "scv9-drawer-msg";
-      m.textContent = fi ? LINES.hero.fi : LINES.hero.en;
+      m.textContent = fi ? LINES.intro.fi : LINES.intro.en;
       log.appendChild(m);
     }
     miniDrawer.hidden = false;
-    window.SCLumiVoice.play("intro", fi ? LINES.hero.fi : LINES.hero.en);
+    muted = false;
+    window.SCLumiVoice.play("intro", fi ? LINES.intro.fi : LINES.intro.en);
   }
 
-  /* Interactions */
-  voiceBtn.addEventListener("click", function(e){
-    e.stopPropagation();
-    if (speaking) {
-      stopVoice();
-      return;
-    }
-    muted = false;
-    var line = LINES[currentSection] || LINES.hero;
-    var fi = getLang() === "fi";
-    triggerWave("💖");
-    window.SCLumiVoice.play(line.clip, fi ? line.fi : line.en);
+  cornerBtn.addEventListener("click", function(){
+    openLumiAssistant();
   });
 
-  walkBtn.addEventListener("click", function(e){
-    e.stopPropagation();
-    walkingPaused = !walkingPaused;
-    if (walkingPaused) {
-      state = "idle";
-      actor.setAttribute("data-state", "idle");
-      popReaction("👍");
-    } else {
-      pickNextTarget();
-      popReaction("✨");
-    }
-    syncThemeAndLang();
-  });
-
-  chatBtn.addEventListener("click", function(e){
-    e.stopPropagation();
-    triggerWave("💬");
-    openLumiDrawer();
-  });
-
-  lumiHit.addEventListener("click", function(){
-    if (bubbleDismissed) {
-      bubbleDismissed = false;
-      bubble.classList.remove("scv9-hidden");
-      triggerWave("💖");
-    } else {
-      triggerWave("✨");
-      openLumiDrawer();
-    }
-  });
-
-  bubbleClose.addEventListener("click", function(e){
-    e.stopPropagation();
-    bubbleDismissed = true;
-    bubble.classList.add("scv9-hidden");
-  });
-
-  /* React playfully when visitor taps any drink card or theme button */
+  /* Sync theme & language live */
   document.addEventListener("click", function(e){
-    if (e.target.closest(".scx-card") || e.target.closest("[data-customise]")) {
-      popReaction("☕");
-    } else if (e.target.closest("[data-theme-set]") || e.target.closest("[data-lang]")) {
-      setTimeout(function(){ syncThemeAndLang(); popReaction("✨"); }, 40);
+    if (e.target.closest("[data-theme-set]") || e.target.closest("[data-lang]")) {
+      setTimeout(syncThemeAndLang, 40);
+    } else if (e.target.closest("[data-open-lumi]:not(#scv9LumiCorner)")) {
+      enhanceMainPanel();
     }
   });
 
-  /* Observe data-theme / lang attribute mutations on <html> */
-  new MutationObserver(function(){ syncThemeAndLang(); }).observe(document.documentElement, {
+  new MutationObserver(syncThemeAndLang).observe(document.documentElement, {
     attributes: true,
     attributeFilter: ["data-theme", "lang"]
   });
 
-  window.addEventListener("scroll", detectSection, { passive: true });
-  window.addEventListener("resize", updateBubbleAlign, { passive: true });
-
   syncThemeAndLang();
-  setTimeout(function(){ popReaction("💖"); }, 900);
-  requestAnimationFrame(tick);
 })();
