@@ -1,88 +1,273 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en" data-theme="pink">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#3B0724">
-<title>Smart Café Verse · Smart Café Finland Oy (preview)</title>
-<link rel="icon" href="assets/smart-cafe-logo-round.svg">
-<link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Smart Café Finland Oy · Worldwide coffee from Finland</title>
+  <meta name="description" content="Smart Café Finland Oy — 30 planned coffee, matcha and specialty drinks from Finland. Pre-launch preview. First pilot coming to Uusimaa.">
+  <meta name="theme-color" content="#db2777">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Smart Café">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="application-name" content="Smart Café">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="verse.css">
+  <link rel="stylesheet" href="showcase.css">
+  <link rel="stylesheet" href="site-dark.css">
+  <link rel="stylesheet" href="v9-vision.css">
+  <link rel="stylesheet" href="v9-globe.css">
+  <link rel="stylesheet" href="v9-lumi.css">
+  <meta name="robots" content="noindex,nofollow">
 </head>
 <body>
-<header class="nav">
-  <a class="logo" href="#top" aria-label="Smart Café Finland Oy"><img src="assets/smart-cafe-logo-vector.svg" alt="Smart Café Finland Oy" width="1680" height="300"></a>
-  <nav class="links" aria-label="Main">
-    <a href="#menu" data-t="nMenu"></a><a href="#barista" data-t="nBarista"></a><a href="#lumi" data-t="nLumi"></a><a href="#experience" data-t="nExp"></a>
+  <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+  <div class="petals" id="petals" aria-hidden="true"></div>
+  <div class="preview-bar" data-i18n="previewBanner">Pre-launch preview · 0 open locations yet · First pilot coming to Uusimaa</div>
+
+  <header class="site-header">
+    <a class="brand" href="#top" id="top">
+      <img class="logo-round" src="assets/smart-cafe-logo-round.svg" alt="">
+      <img class="logo-pill" src="assets/smart-cafe-logo-vector.svg" alt="Smart Café Finland Oy">
+      <span class="brand-text">
+        <strong>Smart Café</strong>
+        <span>Finland Oy</span>
+      </span>
+    </a>
+    <nav class="nav-desktop" aria-label="Primary">
+      <a href="#menu" data-i18n="navMenu">Menu</a>
+      <a href="#lumi" data-i18n="navLumi">Lumi</a>
+      <a href="#host" data-i18n="navHost">Host a Smart Café</a>
+      <a href="#contact" data-i18n="navContact">Contact</a>
+    </nav>
+    <div class="header-tools">
+      <div class="seg" role="group" aria-label="Language">
+        <button type="button" data-lang="fi" aria-pressed="false">FI</button>
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      </div>
+      <div class="seg" role="group" aria-label="Theme">
+        <button type="button" data-theme-set="turquoise" aria-pressed="false" data-i18n="themeTurq">Turquoise</button>
+        <button type="button" data-theme-set="pink" aria-pressed="true" data-i18n="themePink">Pink</button>
+      </div>
+      <button class="ghost-btn header-lumi" type="button" id="headerBag"><span data-i18n="navBag">Bag</span> · <span id="headerBagCount">0</span></button>
+      <button class="ghost-btn header-lumi" type="button" data-open-lumi data-i18n="ctaLumi">Ask Lumi</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="scv" id="scv" aria-label="Smart Café Verse">
+      <div class="hero" id="scv-hero" tabindex="0" aria-roledescription="carousel">
+        <div class="bgs" id="scv-bgs" aria-hidden="true"></div>
+        <div class="words" id="scv-words" aria-hidden="true"></div>
+        <div class="halo" id="scv-halo" aria-hidden="true"><b></b><svg viewBox="0 0 800 800"><circle cx="400" cy="400" r="396"/><circle cx="400" cy="400" r="318" stroke-dasharray="2 13"/><circle cx="400" cy="4" r="5" class="dot"/><circle cx="82" cy="400" r="4" class="dot"/></svg></div>
+        <div class="floats back" id="scv-fback" aria-hidden="true"></div>
+        <div class="track" id="scv-track" aria-hidden="true"><i></i></div>
+        <div class="cups" id="scv-cups"></div>
+        <div class="floats front" id="scv-ffront" aria-hidden="true"></div>
+        <div class="vig" aria-hidden="true"></div>
+        <div class="copy" id="scv-copy" aria-live="polite">
+          <p class="idx a"><b id="scv-num"></b><i></i><span id="scv-name"></span></p>
+          <h1 class="a" id="scv-head"></h1>
+          <p class="note a" id="scv-note"></p>
+          <div class="buy a"><button class="cta" id="scv-explore" type="button"><span data-scv="explore"></span><em aria-hidden="true">→</em></button><p class="price"><b id="scv-price"></b><small id="scv-price2"></small></p></div>
+        </div>
+        <aside class="notes" id="scv-notes"><h2 data-scv="notes"></h2><ul id="scv-notelist"></ul></aside>
+        <div class="bar">
+          <div class="left"><button class="drag" id="scv-drag" type="button" aria-pressed="true"><i></i><span id="scv-dragtxt"></span></button><button class="tilt" id="scv-tilt" type="button" hidden data-scv="tilt"></button></div>
+          <div class="line" id="scv-line"><span class="pill" id="scv-pill"></span></div>
+          <a class="scroll" href="#menu"><span data-scv="scroll"></span><i></i></a>
+        </div>
+      </div>
+      <dialog id="scv-sheet" aria-labelledby="scv-sName">
+        <button class="x" id="scv-close" type="button"><span aria-hidden="true">×</span></button>
+        <div class="s-img"><img id="scv-sImg" alt=""></div>
+        <div class="s-txt">
+          <h2 id="scv-sName"></h2><p id="scv-sDesc"></p>
+          <dl class="s-dl"><div><dt data-scv="reg"></dt><dd id="scv-sReg"></dd></div><div id="scv-sOpenW"><dt data-scv="open"></dt><dd id="scv-sOpen"></dd></div><div><dt data-scv="serve"></dt><dd id="scv-sTemp"></dd></div></dl>
+          <a class="s-bar" href="#kiosks" id="scv-sBar"><img id="scv-sKiosk" alt=""><span><b data-scv="made"></b><small data-scv="madeP"></small></span></a>
+          <p class="fine" data-scv="fine"></p>
+        </div>
+      </dialog>
+    </section>
+    <section id="kiosks"><div id="scx-barista"></div></section>
+    <section id="menu"><div id="scx-drinks"></div></section>
+
+    <section class="wrap about" id="home">
+        <div class="kicker" data-i18n="heroKicker">From the happiest country in the world, Finland</div>
+        <h2 data-i18n="heroTitle">Smart coffee. Ready for you.</h2>
+        <p class="lead" data-i18n="heroLead">Smart Café Finland Oy is bringing the Smart Café Barista robotic café to Finland and guests worldwide: 30 freshly made coffee, matcha and specialty drinks, 24/7. Our first Uusimaa pilot is in preparation.</p>
+        <div class="hero-actions">
+          <a class="solid-btn" href="#menu" data-i18n="ctaMenu">See the 30-drink menu</a>
+          <a class="ghost-btn" href="#contact" data-i18n="ctaContact">Contact us</a>
+          <button class="ghost-btn" type="button" data-open-lumi data-i18n="ctaLumi">Ask Lumi</button>
+        </div>
+      
+      <div class="stats" id="stats"></div>
+      <p class="lead" data-i18n="aboutBody"></p>
+    </section>
+
+    <section class="wrap">
+      <h2 class="section-title" data-i18n="whyTitle"></h2>
+      <div class="grid-4" id="whyGrid"></div>
+    </section>
+
+    <section class="wrap">
+      <h2 class="section-title" data-i18n="specsTitle"></h2>
+      <div class="card specs" id="specs"></div>
+      <p class="section-lead" data-i18n="specsNote"></p>
+      <div class="media-row">
+        <img id="prepPhoto" alt="Smart Café Barista preparation behind glass">
+        <img id="handoffPhoto" alt="Smart Café Barista handing over a drink">
+      </div>
+    </section>
+
+    <section class="wrap">
+      <h2 class="section-title" data-i18n="hygieneTitle"></h2>
+      <div class="grid-4" id="hygieneGrid"></div>
+    </section>
+
+    <section class="wrap" id="location">
+      <h2 class="section-title" data-i18n="locTitle"></h2>
+      <p class="section-lead" data-i18n="locLead"></p>
+      <div id="scv9-globe-mount"></div>
+    </section>
+
+    <section class="wrap" id="host">
+      <h2 class="section-title" data-i18n="hostTitle">Host a Smart Café</h2>
+      <p class="section-lead" data-i18n="hostLead"></p>
+      <div class="host-grid" id="hostGrid"></div>
+      <div class="hero-actions">
+        <a class="solid-btn" href="mailto:info@smartcafe.fi" data-i18n="hostCtaFi">Partner in Finland</a>
+        <a class="ghost-btn" href="mailto:info@smartcafe.com" data-i18n="hostCtaWorld">Worldwide partnerships</a>
+      </div>
+    </section>
+
+    <section class="wrap"><div class="wa-band"><div><h2 data-i18n="waTitle"></h2><p data-i18n="waLead"></p></div><a class="solid-btn" href="https://whatsapp.com/channel/0029Vb9SXZ25vKABP9jiG93D" target="_blank" rel="noopener" data-i18n="waJoin"></a></div></section>
+
+    <section class="wrap" id="contact">
+      <h2 class="section-title" data-i18n="contactTitle">Contact</h2>
+      <p class="section-lead" data-i18n="contactLead"></p>
+      <div class="card contact-list">
+        <div><span class="meta" data-i18n="labelFi">Finland</span><br><a href="mailto:info@smartcafe.fi">info@smartcafe.fi</a></div>
+        <div><span class="meta" data-i18n="labelWorld">Worldwide</span><br><a href="mailto:info@smartcafe.com">info@smartcafe.com</a></div>
+        <div><span class="meta" data-i18n="labelPhone">Phone</span><br><a href="tel:+358413127330">+358 41 312 7330</a></div>
+        <div><span class="meta" data-i18n="labelCompany">Company</span><br><span data-i18n="companyLine"></span></div>
+        <div><span class="meta" data-i18n="labelAddress">Address</span><br><span data-i18n="addressLine"></span></div>
+        <div>
+          <a href="https://whatsapp.com/channel/0029Vb9SXZ25vKABP9jiG93D" rel="noopener" target="_blank" data-i18n="wa">WhatsApp Channel</a>
+          ·
+          <a href="https://x.com/Smartcafefin" rel="noopener" target="_blank">X @Smartcafefin</a>
+          ·
+          <a href="https://www.instagram.com/smartcafefinlandoy" rel="noopener" target="_blank">Instagram @smartcafefinlandoy</a>
+        </div>
+        <p class="meta" data-i18n="installHint"></p>
+      </div>
+    </section>
+  </main>
+
+  <aside class="end-banner" id="endBanner">
+    <div class="wrap">
+      <h2 data-i18n="bannerTitle">Smart Café Finland Oy</h2>
+      <p data-i18n="bannerLead"></p>
+      <p data-i18n="companyLine"></p>
+      <p data-i18n="addressLine"></p>
+      <div class="banner-links">
+        <a href="mailto:info@smartcafe.fi">info@smartcafe.fi</a>
+        <a href="mailto:info@smartcafe.com">info@smartcafe.com</a>
+        <a href="tel:+358413127330">+358 41 312 7330</a>
+        <a href="https://whatsapp.com/channel/0029Vb9SXZ25vKABP9jiG93D" rel="noopener" target="_blank" data-i18n="wa">WhatsApp Channel</a>
+        <a href="https://x.com/Smartcafefin" rel="noopener" target="_blank">X @Smartcafefin</a>
+        <a href="https://www.instagram.com/smartcafefinlandoy" rel="noopener" target="_blank">Instagram @smartcafefinlandoy</a>
+        <a href="#host" data-i18n="navHost">Host a Smart Café</a>
+      </div>
+    </div>
+  </aside>
+
+  <footer class="site-footer wrap">
+    <p data-i18n="footerLegal"></p>
+    <p>© <span data-i18n="companyLine">Smart Café Finland Oy · Business ID 3657319-3</span></p>
+  </footer>
+
+  <nav class="dock" aria-label="App">
+    <a href="#home" data-i18n="navHome">Home</a>
+    <a href="#menu" data-i18n="navMenu">Menu</a>
+    <button type="button" data-open-lumi data-i18n="navLumi">Lumi</button>
+    <button type="button" id="openBag"><span data-i18n="navBag">Bag</span> <span class="bag-count" id="bagCount">0</span></button>
+    <a href="#contact" data-i18n="navContact">Contact</a>
   </nav>
-  <div class="tools">
-    <div class="seg" role="group" aria-label="Language"><button data-lang="en" aria-label="English">EN</button><button data-lang="fi" aria-label="Suomi">FI</button></div>
-    <div class="seg dots" role="group" aria-label="Theme"><button data-theme-set="pink"><i style="--d:#F472B6"></i></button><button data-theme-set="turquoise"><i style="--d:#00C9D2"></i></button></div>
-  </div>
-</header>
 
-<main id="top">
-<section class="hero" id="hero" tabindex="0" aria-roledescription="carousel">
-  <div class="bgs" id="bgs" aria-hidden="true"></div>
-  <div class="words" id="words" aria-hidden="true"></div>
-  <div class="halo" id="halo" aria-hidden="true"><b></b><svg viewBox="0 0 800 800"><circle cx="400" cy="400" r="396"/><circle cx="400" cy="400" r="318" stroke-dasharray="2 13"/><circle cx="400" cy="4" r="5" class="dot"/><circle cx="82" cy="400" r="4" class="dot"/></svg></div>
-  <div class="floats back" id="fback" aria-hidden="true"></div>
-  <div class="track" id="track" aria-hidden="true"><i></i></div>
-  <div class="cups" id="cups"></div>
-  <div class="floats front" id="ffront" aria-hidden="true"></div>
-  <div class="vig" aria-hidden="true"></div>
+  <button class="lumi-fab" type="button" data-open-lumi aria-label="Ask Lumi">
+    <img id="lumiFab" alt="">
+  </button>
 
-  <div class="copy" id="copy" aria-live="polite">
-    <p class="idx a"><b id="num"></b><i></i><span id="name"></span></p>
-    <h1 class="a" id="head"></h1>
-    <p class="note a" id="note"></p>
-    <div class="buy a"><button class="cta" id="explore"><span data-t="explore"></span><em aria-hidden="true">→</em></button><p class="price"><b id="price"></b><small id="price2"></small></p></div>
+  <div class="sheet" id="customizer" hidden>
+    <div class="sheet-backdrop" data-close-sheet></div>
+    <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="customTitle">
+      <h2 id="customTitle"></h2>
+      <p class="meta" id="customPrice"></p>
+      <div class="opt" id="tempOpt"></div>
+      <div class="opt" id="sugarOpt"></div>
+      <div class="opt" id="milkOpt"></div>
+      <div class="opt" id="syrupOpt"></div>
+      <div class="hero-actions">
+        <button class="solid-btn" type="button" id="addBag" data-i18n="addPreview">Add to preview bag</button>
+        <button class="ghost-btn" type="button" data-close-sheet data-i18n="close">Close</button>
+      </div>
+    </div>
   </div>
 
-  <aside class="notes" id="notes"><h2 data-t="notes"></h2><ul id="notelist"></ul></aside>
-
-  <div class="bar">
-    <div class="left"><button class="drag" id="drag" aria-pressed="true"><i></i><span id="dragtxt"></span></button><button class="tilt" id="tilt" hidden data-t="tilt"></button></div>
-    <div class="line" id="line"><span class="pill" id="pill"></span></div>
-    <a class="scroll" href="#menu"><span data-t="scroll"></span><i></i></a>
+  <div class="sheet" id="bagSheet" hidden>
+    <div class="sheet-backdrop" data-close-bag></div>
+    <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="bagTitle">
+      <h2 id="bagTitle" data-i18n="bagTitle">Preview bag</h2>
+      <p class="meta" data-i18n="bagNote"></p>
+      <div id="bagList"></div>
+      <p><strong data-i18n="bagTotal"></strong> <span id="bagTotal"></span></p>
+      <div class="hero-actions">
+        <button class="ghost-btn" type="button" id="clearBag" data-i18n="bagClear">Clear bag</button>
+        <button class="solid-btn" type="button" data-close-bag data-i18n="close">Close</button>
+      </div>
+    </div>
   </div>
-</section>
 
-<section class="belt" id="menu">
-  <div class="wrap head2"><h2 data-t="beltH"></h2><p data-t="beltP"></p></div>
-  <div class="belt-win"><div class="belt-row" id="belt"></div><div class="belt-deck" aria-hidden="true"></div></div>
-  <p class="wrap fine" data-t="fine"></p>
-</section>
-
-<section class="show" id="barista">
-  <div class="wrap head2"><h2 data-t="barH"></h2><p data-t="barP"></p></div>
-  <div class="strip" id="strip">
-    <figure class="k pinkk"><img src="assets/kiosk-pink-lumi-v3.webp" width="1152" height="864" alt="Pink Smart Café Barista with Lumi" draggable="false"><figcaption><b data-t="kPink"></b><span data-t="kPinkP"></span></figcaption></figure>
-    <figure class="k turqk"><img src="assets/kiosk-turquoise-lumi-v3.webp" width="1152" height="864" alt="Turquoise Smart Café Barista with Lumi" draggable="false"><figcaption><b data-t="kTurq"></b><span data-t="kTurqP"></span></figcaption></figure>
-    <figure class="k lumi" id="lumi"><div class="duo"><img src="assets/lumi-mascot-pink.webp" alt="Lumi in pink" draggable="false"><img src="assets/lumi-mascot.webp" alt="Lumi in turquoise" draggable="false"></div><blockquote data-t="greet"></blockquote></figure>
+  <div class="panel" id="lumiPanel" hidden>
+    <div class="panel-backdrop" data-close-lumi></div>
+    <div class="panel-card" role="dialog" aria-modal="true" aria-labelledby="lumiDialogTitle">
+      <div class="lumi-head">
+        <img id="lumiDialogAvatar" alt="Lumi">
+        <div>
+          <h2 id="lumiDialogTitle">Lumi · Smart Café</h2>
+          <div class="meta" data-i18n="lumiRole"></div>
+        </div>
+      </div>
+      <div class="hero-actions">
+        <div class="seg" role="group" aria-label="Language">
+          <button type="button" data-lang="fi" aria-pressed="false">FI</button>
+          <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        </div>
+        <button class="ghost-btn" type="button" id="voiceToggle"></button>
+        <button class="ghost-btn" type="button" data-close-lumi data-i18n="close">Close</button>
+      </div>
+      <div class="topics" id="topics"></div>
+      <div class="lumi-log" id="lumiLog" aria-live="polite"></div>
+      <form class="lumi-form" id="lumiForm">
+        <input id="lumiInput" type="text" maxlength="240" autocomplete="off">
+        <button class="solid-btn" type="submit" data-i18n="lumiSend">Send</button>
+      </form>
+    </div>
   </div>
-</section>
 
-<section class="host" id="experience">
-  <div class="wrap hostin">
-    <div><h2 data-t="hostH"></h2><p data-t="hostP"></p><a class="cta" href="mailto:info@smartcafe.fi?subject=Host%20a%20Smart%20Caf%C3%A9"><span data-t="hostB"></span><em aria-hidden="true">→</em></a></div>
-    <dl><div><dt data-t="h1"></dt><dd data-t="h1p"></dd></div><div><dt data-t="h2"></dt><dd data-t="h2p"></dd></div><div><dt data-t="h3"></dt><dd data-t="h3p"></dd></div></dl>
-  </div>
-  <footer class="wrap"><span>© 2026 Smart Café Finland Oy</span><span data-t="foot"></span></footer>
-</section>
-</main>
+  <div class="toast" id="toast" role="status"></div>
 
-<dialog id="sheet" aria-labelledby="sName">
-  <button class="x" id="close"><span aria-hidden="true">×</span></button>
-  <div class="s-img"><img id="sImg" alt=""></div>
-  <div class="s-txt">
-    <h2 id="sName"></h2><p id="sDesc"></p>
-    <dl class="s-dl"><div><dt data-t="reg"></dt><dd id="sReg"></dd></div><div id="sOpenW"><dt data-t="open"></dt><dd id="sOpen"></dd></div><div><dt data-t="serve"></dt><dd id="sTemp"></dd></div></dl>
-    <a class="s-bar" href="#barista" id="sBar"><img id="sKiosk" alt=""><span><b data-t="made"></b><small data-t="madeP"></small></span></a>
-    <p class="fine" data-t="fine"></p>
-  </div>
-</dialog>
-<script src="assets/gsap.min.js"></script>
-<script src="app.js"></script>
+  <script src="assets/verse/gsap.min.js"></script>
+  <script src="data.js"></script>
+  <script src="verse.js"></script>
+  <script src="showcase.js"></script>
+  <script src="v9-globe.js"></script>
+  <script src="v9-lumi.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>

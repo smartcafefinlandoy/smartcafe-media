@@ -1,0 +1,18 @@
+{
+  "name": "Smart Café Finland Oy",
+  "short_name": "Smart Café",
+  "description": "Smart Café Finland Oy worldwide website and pre-launch drink preview. First pilot coming to Uusimaa.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f3fbfb",
+  "theme_color": "#00C9D2",
+  "lang": "en",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "assets/smart-cafe-logo-round.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
