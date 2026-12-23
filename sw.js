@@ -1,4 +1,4 @@
-const CACHE = "smart-cafe-v9-addr";
+const CACHE = "smart-cafe-v9-aurora";
 const SHELL = [
   "./",
   "./index.html",
@@ -24,6 +24,7 @@ const SHELL = [
   "./icons/icon-512.png",
   "./icons/apple-touch-icon.png",
   "./icons/favicon-32.png",
+  "./icons/lumi-main.png",
   "./fonts/Outfit.ttf"
 ];
 
