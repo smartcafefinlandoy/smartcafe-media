@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en" data-theme="pink">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#3B0724">
+<title>Smart Café Verse · Smart Café Finland Oy (preview)</title>
+<link rel="icon" href="assets/smart-cafe-logo-round.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="nav">
+  <a class="logo" href="#top" aria-label="Smart Café Finland Oy"><img src="assets/smart-cafe-logo-vector.svg" alt="Smart Café Finland Oy" width="1680" height="300"></a>
+  <nav class="links" aria-label="Main">
+    <a href="#menu" data-t="nMenu"></a><a href="#barista" data-t="nBarista"></a><a href="#lumi" data-t="nLumi"></a><a href="#experience" data-t="nExp"></a>
+  </nav>
+  <div class="tools">
+    <div class="seg" role="group" aria-label="Language"><button data-lang="en" aria-label="English">EN</button><button data-lang="fi" aria-label="Suomi">FI</button></div>
+    <div class="seg dots" role="group" aria-label="Theme"><button data-theme-set="pink"><i style="--d:#F472B6"></i></button><button data-theme-set="turquoise"><i style="--d:#00C9D2"></i></button></div>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero" id="hero" tabindex="0" aria-roledescription="carousel">
+  <div class="bgs" id="bgs" aria-hidden="true"></div>
+  <div class="words" id="words" aria-hidden="true"></div>
+  <div class="halo" id="halo" aria-hidden="true"><b></b><svg viewBox="0 0 800 800"><circle cx="400" cy="400" r="396"/><circle cx="400" cy="400" r="318" stroke-dasharray="2 13"/><circle cx="400" cy="4" r="5" class="dot"/><circle cx="82" cy="400" r="4" class="dot"/></svg></div>
+  <div class="floats back" id="fback" aria-hidden="true"></div>
+  <div class="track" id="track" aria-hidden="true"><i></i></div>
+  <div class="cups" id="cups"></div>
+  <div class="floats front" id="ffront" aria-hidden="true"></div>
+  <div class="vig" aria-hidden="true"></div>
+
+  <div class="copy" id="copy" aria-live="polite">
+    <p class="idx a"><b id="num"></b><i></i><span id="name"></span></p>
+    <h1 class="a" id="head"></h1>
+    <p class="note a" id="note"></p>
+    <div class="buy a"><button class="cta" id="explore"><span data-t="explore"></span><em aria-hidden="true">→</em></button><p class="price"><b id="price"></b><small id="price2"></small></p></div>
+  </div>
+
+  <aside class="notes" id="notes"><h2 data-t="notes"></h2><ul id="notelist"></ul></aside>
+
+  <div class="bar">
+    <div class="left"><button class="drag" id="drag" aria-pressed="true"><i></i><span id="dragtxt"></span></button><button class="tilt" id="tilt" hidden data-t="tilt"></button></div>
+    <div class="line" id="line"><span class="pill" id="pill"></span></div>
+    <a class="scroll" href="#menu"><span data-t="scroll"></span><i></i></a>
+  </div>
+</section>
+
+<section class="belt" id="menu">
+  <div class="wrap head2"><h2 data-t="beltH"></h2><p data-t="beltP"></p></div>
+  <div class="belt-win"><div class="belt-row" id="belt"></div><div class="belt-deck" aria-hidden="true"></div></div>
+  <p class="wrap fine" data-t="fine"></p>
+</section>
+
+<section class="show" id="barista">
+  <div class="wrap head2"><h2 data-t="barH"></h2><p data-t="barP"></p></div>
+  <div class="strip" id="strip">
+    <figure class="k pinkk"><img src="assets/kiosk-pink-lumi-v3.webp" width="1152" height="864" alt="Pink Smart Café Barista with Lumi" draggable="false"><figcaption><b data-t="kPink"></b><span data-t="kPinkP"></span></figcaption></figure>
+    <figure class="k turqk"><img src="assets/kiosk-turquoise-lumi-v3.webp" width="1152" height="864" alt="Turquoise Smart Café Barista with Lumi" draggable="false"><figcaption><b data-t="kTurq"></b><span data-t="kTurqP"></span></figcaption></figure>
+    <figure class="k lumi" id="lumi"><div class="duo"><img src="assets/lumi-mascot-pink.webp" alt="Lumi in pink" draggable="false"><img src="assets/lumi-mascot.webp" alt="Lumi in turquoise" draggable="false"></div><blockquote data-t="greet"></blockquote></figure>
+  </div>
+</section>
+
+<section class="host" id="experience">
+  <div class="wrap hostin">
+    <div><h2 data-t="hostH"></h2><p data-t="hostP"></p><a class="cta" href="mailto:info@smartcafe.fi?subject=Host%20a%20Smart%20Caf%C3%A9"><span data-t="hostB"></span><em aria-hidden="true">→</em></a></div>
+    <dl><div><dt data-t="h1"></dt><dd data-t="h1p"></dd></div><div><dt data-t="h2"></dt><dd data-t="h2p"></dd></div><div><dt data-t="h3"></dt><dd data-t="h3p"></dd></div></dl>
+  </div>
+  <footer class="wrap"><span>© 2026 Smart Café Finland Oy</span><span data-t="foot"></span></footer>
+</section>
+</main>
+
+<dialog id="sheet" aria-labelledby="sName">
+  <button class="x" id="close"><span aria-hidden="true">×</span></button>
+  <div class="s-img"><img id="sImg" alt=""></div>
+  <div class="s-txt">
+    <h2 id="sName"></h2><p id="sDesc"></p>
+    <dl class="s-dl"><div><dt data-t="reg"></dt><dd id="sReg"></dd></div><div id="sOpenW"><dt data-t="open"></dt><dd id="sOpen"></dd></div><div><dt data-t="serve"></dt><dd id="sTemp"></dd></div></dl>
+    <a class="s-bar" href="#barista" id="sBar"><img id="sKiosk" alt=""><span><b data-t="made"></b><small data-t="madeP"></small></span></a>
+    <p class="fine" data-t="fine"></p>
+  </div>
+</dialog>
+<script src="assets/gsap.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
