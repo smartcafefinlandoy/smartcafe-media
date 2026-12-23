@@ -15,6 +15,7 @@
   <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="verse.css">
 </head>
 <body>
   <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
@@ -51,6 +52,40 @@
   </header>
 
   <main id="main">
+    <section class="scv" id="scv" aria-label="Smart Café Verse">
+      <div class="hero" id="scv-hero" tabindex="0" aria-roledescription="carousel">
+        <div class="bgs" id="scv-bgs" aria-hidden="true"></div>
+        <div class="words" id="scv-words" aria-hidden="true"></div>
+        <div class="halo" id="scv-halo" aria-hidden="true"><b></b><svg viewBox="0 0 800 800"><circle cx="400" cy="400" r="396"/><circle cx="400" cy="400" r="318" stroke-dasharray="2 13"/><circle cx="400" cy="4" r="5" class="dot"/><circle cx="82" cy="400" r="4" class="dot"/></svg></div>
+        <div class="floats back" id="scv-fback" aria-hidden="true"></div>
+        <div class="track" id="scv-track" aria-hidden="true"><i></i></div>
+        <div class="cups" id="scv-cups"></div>
+        <div class="floats front" id="scv-ffront" aria-hidden="true"></div>
+        <div class="vig" aria-hidden="true"></div>
+        <div class="copy" id="scv-copy" aria-live="polite">
+          <p class="idx a"><b id="scv-num"></b><i></i><span id="scv-name"></span></p>
+          <h1 class="a" id="scv-head"></h1>
+          <p class="note a" id="scv-note"></p>
+          <div class="buy a"><button class="cta" id="scv-explore" type="button"><span data-scv="explore"></span><em aria-hidden="true">→</em></button><p class="price"><b id="scv-price"></b><small id="scv-price2"></small></p></div>
+        </div>
+        <aside class="notes" id="scv-notes"><h2 data-scv="notes"></h2><ul id="scv-notelist"></ul></aside>
+        <div class="bar">
+          <div class="left"><button class="drag" id="scv-drag" type="button" aria-pressed="true"><i></i><span id="scv-dragtxt"></span></button><button class="tilt" id="scv-tilt" type="button" hidden data-scv="tilt"></button></div>
+          <div class="line" id="scv-line"><span class="pill" id="scv-pill"></span></div>
+          <a class="scroll" href="#menu"><span data-scv="scroll"></span><i></i></a>
+        </div>
+      </div>
+      <dialog id="scv-sheet" aria-labelledby="scv-sName">
+        <button class="x" id="scv-close" type="button"><span aria-hidden="true">×</span></button>
+        <div class="s-img"><img id="scv-sImg" alt=""></div>
+        <div class="s-txt">
+          <h2 id="scv-sName"></h2><p id="scv-sDesc"></p>
+          <dl class="s-dl"><div><dt data-scv="reg"></dt><dd id="scv-sReg"></dd></div><div id="scv-sOpenW"><dt data-scv="open"></dt><dd id="scv-sOpen"></dd></div><div><dt data-scv="serve"></dt><dd id="scv-sTemp"></dd></div></dl>
+          <a class="s-bar" href="#kiosks" id="scv-sBar"><img id="scv-sKiosk" alt=""><span><b data-scv="made"></b><small data-scv="madeP"></small></span></a>
+          <p class="fine" data-scv="fine"></p>
+        </div>
+      </dialog>
+    </section>
     <section class="hero wrap" id="home">
       <div class="hero-copy">
         <div class="kicker" data-i18n="heroKicker">From the happiest country in the world, Finland</div>
@@ -280,7 +315,9 @@
 
   <div class="toast" id="toast" role="status"></div>
 
+  <script src="assets/verse/gsap.min.js"></script>
   <script src="data.js"></script>
+  <script src="verse.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
