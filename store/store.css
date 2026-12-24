@@ -233,3 +233,16 @@ textarea:focus-visible{outline:3px solid var(--sc-turquoise-soft);outline-offset
 .lumi-greet{margin:0;font-size:15px;padding:10px 14px;border-radius:14px;border:1px solid var(--sc-border-pink);background:rgba(255,111,165,.08)}
 
 .shipping,.lumi-brew,.products{scroll-margin-top:80px}
+
+/* ---------- Global Customer Clarity Layer ---------- */
+.vat-chip-row{margin:14px 0 0}
+.vat-chip{display:inline-flex;align-items:center;max-width:100%;font-size:14px;font-weight:700;line-height:1.3;padding:7px 14px;border-radius:999px;border:1px solid var(--sc-border-turquoise);background:rgba(0,201,210,.10);color:var(--sc-text);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.vat-chip.vat-export,.vat-note.vat-export{border-color:var(--sc-border-pink);background:rgba(255,111,165,.10);color:var(--sc-text)}
+.vat-note.vat-export{display:inline-block;padding:8px 14px;border-radius:14px;border:1px solid var(--sc-border-pink)}
+.best-value{align-self:flex-start;display:inline-flex;align-items:center;font-size:12px;font-weight:750;letter-spacing:.02em;padding:5px 11px;border-radius:999px;color:var(--sc-text);border:1px solid transparent;background:linear-gradient(rgba(7,12,27,.72),rgba(7,12,27,.72)) padding-box,linear-gradient(90deg,#FF6FA5,#00C9D2) border-box;box-shadow:0 0 16px rgba(255,111,165,.16),0 0 16px rgba(0,201,210,.12)}
+.card.best-world{border-color:rgba(255,111,165,.62);box-shadow:inset 0 1px 0 var(--sc-glass-highlight),var(--sc-shadow-2),0 0 0 1px rgba(0,201,210,.38),0 0 28px rgba(255,111,165,.16),0 0 28px rgba(0,201,210,.14)}
+.courier-strip{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 18px;padding:12px 14px;border-radius:18px;border:1px solid var(--sc-border);background:rgba(255,255,255,.045);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.courier-label{font-size:14px;font-weight:700;color:var(--sc-text)}
+.courier-pills{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0}
+.courier-pills li{font-size:13px;font-weight:700;padding:5px 11px;border-radius:999px;border:1px solid var(--sc-border-turquoise);background:rgba(0,201,210,.10);color:var(--sc-text);white-space:nowrap}
+.courier-pills li:nth-child(even){border-color:var(--sc-border-pink);background:rgba(255,111,165,.10)}

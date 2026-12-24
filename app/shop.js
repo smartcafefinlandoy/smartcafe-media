@@ -114,7 +114,7 @@
       name: { en: "Worldwide Express", fi: "Worldwide Express" },
       transit: { en: "Worldwide Express: est. 3–5 days from Helsinki", fi: "Worldwide Express: arviolta 3–5 päivää Helsingistä" },
       note: { en: "Express delivery from Helsinki to the rest of the world. Shipping cost, customs duties and import taxes (if any) are confirmed on pre-order.", fi: "Pikatoimitus Helsingistä muualle maailmaan. Toimituskulut sekä mahdolliset tullit ja tuontiverot vahvistetaan ennakkotilauksen yhteydessä." },
-      vat: { en: "International orders: price, shipping and any import charges are confirmed on pre-order.", fi: "Kansainväliset tilaukset: hinta, toimitus ja mahdolliset tuontimaksut vahvistetaan ennakkotilauksen yhteydessä." }
+      vat: { en: "0% Finnish VAT (tax-free export outside the EU). Any local import duties or taxes are handled at destination.", fi: "Suomen ALV 0 % (veroton vienti EU:n ulkopuolelle). Mahdolliset paikalliset tullit tai verot hoidetaan kohdemaassa." }
     }
   };
 
@@ -123,6 +123,14 @@
       lead: "Five 100% matte-black coffee pouches in 250 g, 500 g and 1 kg, plus The Nordic Trio Discovery Box. Choose whole bean or filter ground and reserve with a no-obligation pre-order — shipped from Finland to the world.",
       price: "Price confirmed on pre-order",
       vatChip: "13.5% VAT",
+      vatExport: "0% Finnish VAT · Tax-Free Export",
+      vatExportShort: "0% Finnish VAT · Tax-Free Export",
+      chipStd: "13.5% FI Food VAT",
+      bestWorld: "Best Value Worldwide",
+      courierLabel: "Tracked door-to-door from Helsinki:",
+      vatLbl: "VAT",
+      mVatIncl: "VAT: incl. 13.5% Finnish VAT (ALV 13,5 %)",
+      mVatExport: "VAT: 0% Finnish VAT · Tax-Free Export. Any local import duties or taxes are handled at destination.",
       grind: "Grind", qty: "Quantity", dec: "Decrease quantity", inc: "Increase quantity",
       details: "Details", add: "Add to pre-order", added: "Added ✓",
       singles: "Single bags · 250 g, 500 g & 1 kg",
@@ -173,6 +181,14 @@
       lead: "Viisi 100 % mattamustaa kahvipussia koossa 250 g, 500 g ja 1 kg sekä Nordic Trio -tutustumislaatikko. Valitse kokopapu tai suodatinjauhatus ja tee sitoumukseton ennakkotilausvaraus — toimitamme Suomesta koko maailmaan.",
       price: "Hinta vahvistetaan ennakkotilauksessa",
       vatChip: "ALV 13,5 %",
+      vatExport: "ALV 0 % · Veroton vienti EU:n ulkopuolelle",
+      vatExportShort: "ALV 0 % · Veroton vienti EU:n ulkopuolelle",
+      chipStd: "13,5 % elintarvike-ALV",
+      bestWorld: "Paras kansainvälinen valinta",
+      courierLabel: "Seurattu toimitus ovelta ovelle Helsingistä:",
+      vatLbl: "ALV",
+      mVatIncl: "ALV: sis. ALV 13,5 %",
+      mVatExport: "ALV: ALV 0 % · Veroton vienti EU:n ulkopuolelle. Mahdolliset paikalliset tullit tai verot hoidetaan kohdemaassa.",
       grind: "Jauhatus", qty: "Määrä", dec: "Vähennä määrää", inc: "Lisää määrää",
       details: "Tiedot", add: "Lisää ennakkotilaukseen", added: "Lisätty ✓",
       singles: "Yksittäiset pussit · 250 g, 500 g & 1 kg",
@@ -236,6 +252,25 @@
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function find(id) { for (var i = 0; i < ALL.length; i++) if (ALL[i].id === id) return ALL[i]; return null; }
   function bagsPer(id) { return id === BUNDLE.id ? 3 : 1; }
+  function isWorld() { return region === "world"; }
+  var BEST_WORLD = { "nordic-trio-discovery-box": 1, "lumi-duo-reserve-500g": 1, "office-blend-1kg": 1 };
+  function vatChipText() { return isWorld() ? t("vatExport") : t("vatChip"); }
+  function detailVat() { return isWorld() ? t("vatExport") + ". " + L(REGIONS.world.vat) : t("vVat"); }
+  function bestPill(id) {
+    if (!isWorld() || !BEST_WORLD[id]) return "";
+    return '<span class="best-value">' + esc(t("bestWorld")) + '</span>';
+  }
+  function bestClass(id) { return isWorld() && BEST_WORLD[id] ? " best-world" : ""; }
+  function courierStrip() {
+    return '<div class="courier-strip" id="courierStrip"><span class="courier-label">' + esc(t("courierLabel")) + '</span>' +
+      '<ul class="courier-pills"><li>UPS Express Saver</li><li>Posti EMS</li><li>PostNord</li><li>Matkahuolto</li></ul></div>';
+  }
+  function syncHeaderChip() {
+    var chip = document.querySelector('[data-i18n="storeChip2"]');
+    if (!chip) return;
+    chip.textContent = isWorld() ? t("vatExport") : t("chipStd");
+    chip.classList.toggle("vat-export", isWorld());
+  }
 
   ALL.forEach(function (p) { picks[p.id] = { grind: "beans", qty: 1 }; });
 
@@ -271,10 +306,10 @@
   }
 
   function productCard(p) {
-    return '<article class="shop-card glass-card accent-' + p.accent + (p.flagship ? " flagship" : "") + '" data-id="' + p.id + '">' +
+    return '<article class="shop-card glass-card accent-' + p.accent + (p.flagship ? " flagship" : "") + bestClass(p.id) + '" data-id="' + p.id + '">' +
       '<div class="shop-media"><img src="' + p.img + '" alt="' + esc(L(p.alt)) + '" loading="lazy" decoding="async" width="960" height="720"></div>' +
       '<div class="shop-body">' +
-        '<div class="badge-row"><span class="chip ' + (p.accent === "pink" ? "pink" : "") + '">' + esc(L(p.badge)) + '</span><span class="chip">' + esc(t("vatChip")) + '</span></div>' +
+        '<div class="badge-row"><span class="chip ' + (p.accent === "pink" ? "pink" : "") + '">' + esc(L(p.badge)) + '</span><span class="chip vat-chip">' + esc(vatChipText()) + '</span>' + bestPill(p.id) + '</div>' +
         '<h3>' + esc(L(p.name)) + '</h3>' +
         '<p class="shop-price">' + esc(t("price")) + '</p>' +
         '<div class="shop-controls">' + grindButtons(p) + qtyControl(p) + '</div>' +
@@ -287,13 +322,13 @@
 
   function bundleCard() {
     var b = BUNDLE;
-    return '<article class="shop-bundle glass-card" data-id="' + b.id + '">' +
+    return '<article class="shop-bundle glass-card' + bestClass(b.id) + '" data-id="' + b.id + '">' +
       '<div class="bundle-media" aria-hidden="false">' +
         '<div class="bundle-row">' + b.imgs.map(function (src, i) { return '<img class="bundle-bag b' + i + '" src="' + src + '" alt="" loading="lazy" decoding="async">'; }).join("") + '</div>' +
         '<span class="bundle-box-tag">M · 310×230×125 mm</span>' +
       '</div>' +
       '<div class="shop-body">' +
-        '<div class="badge-row"><span class="chip pink">' + esc(L(b.badge)) + '</span><span class="chip">' + esc(t("giftTitle")) + '</span></div>' +
+        '<div class="badge-row"><span class="chip pink">' + esc(L(b.badge)) + '</span><span class="chip">' + esc(t("giftTitle")) + '</span><span class="chip vat-chip">' + esc(vatChipText()) + '</span>' + bestPill(b.id) + '</div>' +
         '<h3>' + esc(L(b.name)) + '</h3>' +
         '<p class="muted bundle-desc">' + esc(L(b.desc)) + '</p>' +
         '<p class="shop-price">' + esc(t("price")) + '</p>' +
@@ -316,7 +351,8 @@
         }).join("") +
       '</div>' +
       '<p class="muted ship-note" id="shopRegionNote">' + esc(L(R.note)) + '</p>' +
-      '<p class="vat-note" id="shopRegionVat">' + esc(L(R.vat)) + '</p>' +
+      '<p class="vat-note' + (isWorld() ? " vat-export" : "") + '" id="shopRegionVat">' + esc(L(R.vat)) + '</p>' +
+      courierStrip() +
       '<div class="box-sizes">' +
         '<img src="assets/store/shipping-boxes-3-sizes.webp" alt="' + esc(t("boxTitle")) + '" loading="lazy" decoding="async" width="1200" height="675">' +
         '<div><h4>' + esc(t("boxTitle")) + '</h4><ul class="box-list">' +
@@ -359,6 +395,7 @@
         '<div><strong id="shopBarCount"></strong><div class="tiny-muted">' + esc(t("barSub")) + '</div></div>' +
         '<button type="button" class="btn-primary btn-sm" id="shopTrayBtn">' + esc(t("review")) + '</button>' +
       '</div>';
+    syncHeaderChip();
     updateBar();
   }
 
@@ -379,8 +416,29 @@
     var R = REGIONS[k];
     if ($("shopTransit")) $("shopTransit").innerHTML = '<span class="transit-dot" aria-hidden="true"></span>' + esc(L(R.transit));
     if ($("shopRegionNote")) $("shopRegionNote").textContent = L(R.note);
-    if ($("shopRegionVat")) $("shopRegionVat").textContent = L(R.vat);
-    if ($("storeSheetBackdrop").classList.contains("open") && sheetMode === "tray") renderTray();
+    if ($("shopRegionVat")) {
+      $("shopRegionVat").textContent = L(R.vat);
+      $("shopRegionVat").classList.toggle("vat-export", isWorld());
+    }
+    syncHeaderChip();
+    document.querySelectorAll("#shopRoot [data-id]").forEach(function (card) {
+      var id = card.getAttribute("data-id");
+      card.classList.toggle("best-world", !!(isWorld() && BEST_WORLD[id]));
+      var row = card.querySelector(".badge-row");
+      if (!row) return;
+      var vc = row.querySelector(".vat-chip");
+      if (vc) vc.textContent = vatChipText();
+      var bp = row.querySelector(".best-value");
+      if (isWorld() && BEST_WORLD[id]) {
+        if (!bp) row.insertAdjacentHTML("beforeend", '<span class="best-value">' + esc(t("bestWorld")) + '</span>');
+        else bp.textContent = t("bestWorld");
+      } else if (bp) bp.remove();
+    });
+    var bd = $("storeSheetBackdrop");
+    if (bd && bd.classList.contains("open")) {
+      if (sheetMode === "tray") renderTray();
+      else if (sheetMode === "detail" && detailId) openDetails(detailId);
+    }
   }
 
   function addLine(id) {
@@ -411,7 +469,7 @@
       '<div class="trans-block allergen"><div class="trans-label">' + esc(t("sAll")) + '</div><div class="trans-text">' + esc(t("vAll")) + '</div></div>' +
       '<div class="trans-block"><div class="trans-label">' + esc(t("sWeight")) + '</div><div class="trans-text">' + esc(p.weight + t("weightNote")) + '</div></div>' +
       '<div class="trans-block"><div class="trans-label">' + esc(t("sStore")) + '</div><div class="trans-text">' + esc(t("vStore")) + '</div></div>' +
-      '<div class="trans-block"><div class="trans-label">' + esc(t("sVat")) + '</div><div class="trans-text">' + esc(t("vVat")) + '</div></div>' +
+      '<div class="trans-block"><div class="trans-label">' + esc(t("sVat")) + '</div><div class="trans-text">' + esc(detailVat()) + '</div></div>' +
       '<div class="trans-block"><div class="trans-label">' + esc(t("priceLbl")) + '</div><div class="trans-text">' + esc(t("price")) + '</div></div>' +
       '<button type="button" class="btn-primary" data-add="' + p.id + '" data-close-after="1">' + esc(t("add")) + '</button>';
     openSheet();
@@ -443,6 +501,7 @@
         '<dt>' + esc(t("bags")) + '</dt><dd>' + totalBags() + '</dd>' +
         '<dt>' + esc(t("priceLbl")) + '</dt><dd>' + esc(t("tbd")) + '</dd>' +
         '<dt>' + esc(t("region")) + '</dt><dd>' + esc(L(R.name)) + '</dd>' +
+        '<dt>' + esc(t("vatLbl")) + '</dt><dd id="trayVat">' + esc(isWorld() ? t("vatExport") : t("vatChip")) + '</dd>' +
       '</dl>' +
       '<div class="region-pills compact" role="group" aria-label="' + esc(t("region")) + '">' +
         ["fi", "eu", "world"].map(function (k) { return '<button type="button" class="region-pill" data-region="' + k + '" aria-pressed="' + (region === k ? "true" : "false") + '">' + esc(L(REGIONS[k].name)) + '</button>'; }).join("") +
@@ -493,7 +552,7 @@
     var R = REGIONS[region];
     var lines = [t("mHead"), "", t("mName") + ": " + v("rsName"), t("mEmail") + ": " + v("rsEmail"), t("mCountry") + ": " + v("rsCountry"), t("mCity") + ": " + v("rsCity"), t("mPost") + ": " + v("rsPost"), "", t("mItems") + ":"];
     cart.forEach(function (l) { lines.push("- " + L(find(l.id).name) + " · " + GRINDS[l.grind][lang] + " · × " + l.qty); });
-    lines.push(t("mBags") + ": " + totalBags(), t("mPrice"), t("region") + ": " + L(R.name), t("transit") + ": " + L(R.transit));
+    lines.push(t("mBags") + ": " + totalBags(), t("mPrice"), t("region") + ": " + L(R.name), t("transit") + ": " + L(R.transit), isWorld() ? t("mVatExport") : t("mVatIncl"));
     if (gift.on) {
       lines.push(t("mGift") + ": " + t("yes"));
       if (gift.msg.trim()) lines.push(t("mGiftMsg") + ": " + gift.msg.trim());
