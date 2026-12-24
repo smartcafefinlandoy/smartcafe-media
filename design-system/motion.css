@@ -1,0 +1,61 @@
+/* ==========================================================================
+   Smart Café — Liquid Glass Design System · motion.css
+   Scroll-driven motion presets. Transform/opacity only → zero layout shift.
+   Native CSS scroll-driven animations when supported; otherwise motion.js
+   adds .sc-motion-fallback on <html> and drives --sc-p / .is-visible.
+   ========================================================================== */
+
+/* Reveal (fade + rise) */
+.sc-reveal { opacity: 0; transform: translate3d(0, 28px, 0); transition: opacity 700ms var(--sc-ease, ease), transform 700ms var(--sc-ease, ease); }
+.sc-reveal.is-visible { opacity: 1; transform: none; }
+
+/* Reveal scale */
+.sc-reveal-scale { opacity: 0; transform: scale(.92); transition: opacity 700ms var(--sc-ease, ease), transform 800ms var(--sc-ease-spring, ease); }
+.sc-reveal-scale.is-visible { opacity: 1; transform: none; }
+
+/* Stagger: children reveal one after another (JS sets --sc-i) */
+.sc-stagger > * { opacity: 0; transform: translate3d(0, 24px, 0);
+  transition: opacity 650ms var(--sc-ease, ease), transform 650ms var(--sc-ease, ease);
+  transition-delay: calc(var(--sc-i, 0) * 90ms); }
+.sc-stagger.is-visible > * { opacity: 1; transform: none; }
+
+/* Parallax: --sc-p goes -1 (below) → 0 (centre) → 1 (above); speed via --sc-parallax (px) */
+.sc-parallax { transform: translate3d(0, calc(var(--sc-p, 0) * var(--sc-parallax, 40px)), 0); will-change: transform; }
+
+/* Glass depth: cards gain blur/scale depth as they pass through the viewport */
+.sc-glass-depth { transform: perspective(1000px) translateZ(calc(var(--sc-depth, 0) * -40px)) scale(calc(1 - var(--sc-depth, 0) * .04));
+  opacity: calc(1 - var(--sc-depth, 0) * .35); }
+
+/* Page scroll progress bar (thin, sticky top — small footprint) */
+.sc-progress-bar { position: sticky; top: 0; z-index: var(--sc-z-sticky, 100); height: 3px; width: 100%;
+  background: rgba(255,255,255,.06); pointer-events: none; }
+.sc-progress-bar::before { content: ""; display: block; height: 100%; width: 100%; transform-origin: 0 50%;
+  transform: scaleX(var(--sc-scroll, 0)); background: var(--sc-duo-h, linear-gradient(90deg, #FF6FA5, #00C9D2));
+  box-shadow: 0 0 12px rgba(255,111,165,.5); }
+
+/* Native scroll-driven animations (progressive enhancement) */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes sc-kf-reveal { from { opacity: 0; transform: translate3d(0, 28px, 0); } to { opacity: 1; transform: none; } }
+    @keyframes sc-kf-scale  { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
+    @keyframes sc-kf-parallax { from { transform: translate3d(0, calc(var(--sc-parallax, 40px) * -1), 0); } to { transform: translate3d(0, var(--sc-parallax, 40px), 0); } }
+    @keyframes sc-kf-depth { 0% { --sc-depth: 1; } 30%, 70% { --sc-depth: 0; } 100% { --sc-depth: 1; } }
+    @keyframes sc-kf-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+    html:not(.sc-motion-fallback) .sc-reveal { transition: none; animation: sc-kf-reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+    html:not(.sc-motion-fallback) .sc-reveal-scale { transition: none; animation: sc-kf-scale linear both; animation-timeline: view(); animation-range: entry 0% entry 75%; }
+    html:not(.sc-motion-fallback) .sc-stagger > * { transition: none; animation: sc-kf-reveal linear both; animation-timeline: view();
+      animation-range: entry calc(var(--sc-i, 0) * 6%) entry calc(60% + var(--sc-i, 0) * 8%); }
+    html:not(.sc-motion-fallback) .sc-parallax { animation: sc-kf-parallax linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
+    html:not(.sc-motion-fallback) .sc-glass-depth { animation: sc-kf-depth linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
+    html:not(.sc-motion-fallback) .sc-progress-bar::before { animation: sc-kf-progress linear both; animation-timeline: scroll(root); }
+  }
+}
+@property --sc-depth { syntax: "<number>"; inherits: false; initial-value: 0; }
+
+/* Reduced motion: everything visible & static */
+@media (prefers-reduced-motion: reduce) {
+  .sc-reveal, .sc-reveal-scale, .sc-stagger > * { opacity: 1 !important; transform: none !important; transition: none !important; animation: none !important; }
+  .sc-parallax, .sc-glass-depth { transform: none !important; animation: none !important; opacity: 1 !important; }
+  .sc-progress-bar::before { animation: none !important; }
+}

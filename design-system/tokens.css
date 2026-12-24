@@ -1,0 +1,97 @@
+/* ==========================================================================
+   Smart Café — Liquid Glass Design System · tokens.css
+   3D Dark Spatial Liquid Glass · Sakura Pink #FF6FA5 · Nordic Turquoise #00C9D2
+   Internal / preview-only. Zero build step, zero external dependencies.
+   ========================================================================== */
+:root {
+  /* Brand colors */
+  --sc-pink: #FF6FA5;
+  --sc-pink-soft: #FFA8C8;
+  --sc-pink-deep: #D94B82;
+  --sc-turquoise: #00C9D2;
+  --sc-turquoise-soft: #6FE6EC;
+  --sc-turquoise-deep: #009AA1;
+  --sc-duo: linear-gradient(135deg, #FF6FA5 0%, #B98BE6 50%, #00C9D2 100%);
+  --sc-duo-h: linear-gradient(90deg, #FF6FA5 0%, #00C9D2 100%);
+
+  /* Dark spatial surfaces */
+  --sc-bg: #070c1b;
+  --sc-bg-deep: #04070f;
+  --sc-bg-raised: #0a1124;
+  --sc-glass: rgba(16, 24, 46, 0.58);
+  --sc-glass-strong: rgba(14, 21, 42, 0.84);
+  --sc-glass-light: rgba(255, 255, 255, 0.06);
+  --sc-glass-highlight: rgba(255, 255, 255, 0.16);
+
+  /* Borders, blur & glow */
+  --sc-border: rgba(255, 255, 255, 0.14);
+  --sc-border-strong: rgba(255, 255, 255, 0.26);
+  --sc-border-pink: rgba(255, 111, 165, 0.45);
+  --sc-border-turquoise: rgba(0, 201, 210, 0.45);
+  --sc-blur-sm: 10px;
+  --sc-blur-md: 18px;
+  --sc-blur-lg: 28px;
+  --sc-glow-pink: 0 0 28px rgba(255, 111, 165, 0.35);
+  --sc-glow-turquoise: 0 0 28px rgba(0, 201, 210, 0.35);
+  --sc-shadow-1: 0 6px 20px rgba(0, 0, 0, 0.28);
+  --sc-shadow-2: 0 18px 48px rgba(0, 0, 0, 0.42);
+  --sc-shadow-3: 0 30px 80px rgba(0, 0, 0, 0.55);
+
+  /* Text */
+  --sc-text: #F4F7FC;
+  --sc-text-muted: #A9B7CE;
+  --sc-text-dim: #7C8AA3;
+  --sc-on-pink: #1A0710;
+  --sc-on-turquoise: #021618;
+
+  /* Typography (system fonts only — zero font downloads) */
+  --sc-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --sc-fs-xs: 0.75rem;
+  --sc-fs-sm: 0.875rem;
+  --sc-fs-md: 1rem;
+  --sc-fs-lg: 1.2rem;
+  --sc-fs-xl: 1.6rem;
+  --sc-fs-2xl: clamp(2rem, 4.2vw, 3.4rem);
+  --sc-lh: 1.55;
+
+  /* Spacing */
+  --sc-space-1: 4px;
+  --sc-space-2: 8px;
+  --sc-space-3: 12px;
+  --sc-space-4: 16px;
+  --sc-space-5: 24px;
+  --sc-space-6: 32px;
+  --sc-space-7: 48px;
+  --sc-space-8: 72px;
+
+  /* Radii */
+  --sc-radius-sm: 10px;
+  --sc-radius-md: 16px;
+  --sc-radius-lg: 22px;
+  --sc-radius-xl: 30px;
+  --sc-radius-pill: 999px;
+
+  /* Motion */
+  --sc-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --sc-ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --sc-dur-fast: 160ms;
+  --sc-dur: 320ms;
+  --sc-dur-slow: 640ms;
+
+  /* Z-index scale */
+  --sc-z-base: 0;
+  --sc-z-raised: 10;
+  --sc-z-sticky: 100;
+  --sc-z-nav: 200;
+  --sc-z-sheet: 800;
+  --sc-z-modal: 900;
+  --sc-z-toast: 1000;
+
+  /* Safe areas */
+  --sc-safe-top: env(safe-area-inset-top, 0px);
+  --sc-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --sc-safe-left: env(safe-area-inset-left, 0px);
+  --sc-safe-right: env(safe-area-inset-right, 0px);
+
+  color-scheme: dark;
+}
