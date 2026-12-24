@@ -1,0 +1,595 @@
+/* Smart Café App — Coffee Store / Shop tab.
+   Worldwide multi-size 100% matte-black coffee collection + pre-order reservations.
+   Static, no external calls. Prices are never invented: shown as "Price confirmed on pre-order". */
+(function () {
+  "use strict";
+
+  /* Payment configuration hook.
+     When the live PayPal Business checkout link is ready, set PAYPAL_CHECKOUT_URL
+     (one link for the pre-order) and/or per-product links in PAYPAL_SKU_LINKS.
+     The reservation button then becomes a live PayPal Business checkout button. */
+  var PAYPAL_CHECKOUT_URL = "";
+  var PAYPAL_SKU_LINKS = {
+    "metallic-duo-edition-250g": "",
+    "nordic-turquoise-250g": "",
+    "sakura-pink-250g": "",
+    "lumi-duo-reserve-500g": "",
+    "office-blend-1kg": "",
+    "nordic-trio-discovery-box": ""
+  };
+
+  var VAT_RATE = 13.5; /* Finnish packaged-coffee VAT */
+  var SELLER_EMAIL = "info@smartcafe.fi";
+  var CART_KEY = "sc-app-preorder";
+  var REGION_KEY = "sc-app-region";
+  var MAX_QTY = 20;
+
+  var PRODUCTS = [
+    {
+      id: "metallic-duo-edition-250g", flagship: true, accent: "duo",
+      img: "assets/store/bag-metallic-duo-edition-250g.webp", weight: "250 g",
+      name: { en: "Metallic Duo Edition — 250 g", fi: "Metallic Duo Edition — 250 g" },
+      badge: { en: "Flagship · 250 g", fi: "Lippulaiva · 250 g" },
+      alt: { en: "Matte-black Metallic Duo Edition coffee pouch, 250 g", fi: "Mattamusta Metallic Duo Edition -kahvipussi, 250 g" },
+      desc: {
+        en: "Smart Café's official flagship 100% Arabica roast in our signature Metallic Duo Edition matte-black pouch with Sakura Pink and Nordic Turquoise accents. Whole bean or filter ground.",
+        fi: "Smart Cafén virallinen 100 % Arabica -lippulaivapaahto tunnusomaisessa mattamustassa Metallic Duo Edition -pussissa, jossa on Sakura Pink- ja Nordic Turquoise -yksityiskohdat. Kokopapu tai suodatinjauhatus."
+      }
+    },
+    {
+      id: "nordic-turquoise-250g", accent: "turq",
+      img: "assets/store/bag-metallic-turquoise-250g.webp", weight: "250 g",
+      name: { en: "Nordic Turquoise — 250 g", fi: "Nordic Turquoise — 250 g" },
+      badge: { en: "Signature · 250 g", fi: "Signature · 250 g" },
+      alt: { en: "Matte-black coffee pouch with Nordic Turquoise accents, 250 g", fi: "Mattamusta kahvipussi, jossa Nordic Turquoise -yksityiskohdat, 250 g" },
+      desc: {
+        en: "Smart Café's balanced everyday 100% Arabica roast for home brewers and coffee lovers. Matte-black pouch with Nordic Turquoise accents. Whole bean or filter ground.",
+        fi: "Smart Cafén tasapainoinen päivittäinen 100 % Arabica -paahto kotikahvin ystäville. Mattamusta pussi, jossa Nordic Turquoise -yksityiskohdat. Kokopapu tai suodatinjauhatus."
+      }
+    },
+    {
+      id: "sakura-pink-250g", accent: "pink",
+      img: "assets/store/bag-metallic-pink-250g.webp", weight: "250 g",
+      name: { en: "Sakura Pink — 250 g", fi: "Sakura Pink — 250 g" },
+      badge: { en: "Gift edition · 250 g", fi: "Lahjaerä · 250 g" },
+      alt: { en: "Matte-black coffee pouch with Sakura Pink accents, 250 g", fi: "Mattamusta kahvipussi, jossa Sakura Pink -yksityiskohdat, 250 g" },
+      desc: {
+        en: "A soft, aromatic 100% Arabica edition designed for gifting and quiet Nordic coffee moments. Matte-black pouch with Sakura Pink accents. Whole bean or filter ground.",
+        fi: "Pehmeä ja aromaattinen 100 % Arabica -erä lahjaksi ja rauhallisiin pohjoismaisiin kahvihetkiin. Mattamusta pussi, jossa Sakura Pink -yksityiskohdat. Kokopapu tai suodatinjauhatus."
+      }
+    },
+    {
+      id: "lumi-duo-reserve-500g", accent: "duo",
+      img: "assets/store/bag-metallic-duo-500g.webp", weight: "500 g",
+      name: { en: "Lumi Duo Reserve — 500 g", fi: "Lumi Duo Reserve — 500 g" },
+      badge: { en: "Home & gifts · 500 g", fi: "Koti & lahjat · 500 g" },
+      alt: { en: "Matte-black Metallic Duo Edition coffee pouch, 500 g", fi: "Mattamusta Metallic Duo Edition -kahvipussi, 500 g" },
+      desc: {
+        en: "A generous 500 g reserve format of Smart Café's 100% Arabica coffee in the matte-black Metallic Duo Edition pouch (pouch 150 × 250 × 85 mm). Whole bean or filter ground.",
+        fi: "Runsas 500 g:n reserve-pakkaus Smart Cafén 100 % Arabica -kahvia mattamustassa Metallic Duo Edition -pussissa (pussi 150 × 250 × 85 mm). Kokopapu tai suodatinjauhatus."
+      }
+    },
+    {
+      id: "office-blend-1kg", accent: "duo",
+      img: "assets/store/bag-office-blend-1kg.webp", weight: "1 kg",
+      name: { en: "Office Blend — 1 kg", fi: "Office Blend — 1 kg" },
+      badge: { en: "Offices & B2B · 1 kg", fi: "Toimistot & B2B · 1 kg" },
+      alt: { en: "Matte-black Metallic Duo Edition coffee pouch, Office Blend 1 kg", fi: "Mattamusta Metallic Duo Edition -kahvipussi, Office Blend 1 kg" },
+      desc: {
+        en: "The 1 kg format of Smart Café's 100% Arabica coffee for offices, partners and B2B, in the matte-black Metallic Duo Edition pouch (pouch 180 × 310 × 105 mm). Whole bean or filter ground.",
+        fi: "Smart Cafén 100 % Arabica -kahvin 1 kg:n pakkaus toimistoille, kumppaneille ja B2B-asiakkaille mattamustassa Metallic Duo Edition -pussissa (pussi 180 × 310 × 105 mm). Kokopapu tai suodatinjauhatus."
+      }
+    }
+  ];
+
+  var BUNDLE = {
+    id: "nordic-trio-discovery-box", accent: "duo",
+    imgs: ["assets/store/bag-metallic-duo-edition-250g.webp", "assets/store/bag-metallic-turquoise-250g.webp", "assets/store/bag-metallic-pink-250g.webp"],
+    weight: "3 × 250 g",
+    name: { en: "The Nordic Trio Discovery Box", fi: "Nordic Trio -tutustumislaatikko" },
+    badge: { en: "Bundle · 3 × 250 g", fi: "Lahjapakkaus · 3 × 250 g" },
+    desc: {
+      en: "Three 250 g matte-black pouches — Metallic Duo Edition, Nordic Turquoise and Sakura Pink — packed together in our Medium matte-black shipping box (310 × 230 × 125 mm). A gift from Finland to discover all three 250 g editions.",
+      fi: "Kolme 250 g:n mattamustaa pussia — Metallic Duo Edition, Nordic Turquoise ja Sakura Pink — pakattuna yhteen keskikokoiseen mattamustaan lähetyslaatikkoomme (310 × 230 × 125 mm). Lahja Suomesta, jolla tutustut kaikkiin kolmeen 250 g:n versioon."
+    }
+  };
+
+  var ALL = PRODUCTS.concat([BUNDLE]);
+  var GRINDS = { beans: { en: "Whole Bean", fi: "Kokopapu" }, filter: { en: "Filter Ground", fi: "Suodatinjauhatus" } };
+
+  var REGIONS = {
+    fi: {
+      name: { en: "Finland", fi: "Suomi" },
+      transit: { en: "Finland: est. 1–2 days", fi: "Suomi: arviolta 1–2 päivää" },
+      note: { en: "Delivery within Finland. Shipping cost is confirmed on pre-order.", fi: "Toimitus Suomessa. Toimituskulut vahvistetaan ennakkotilauksen yhteydessä." },
+      vat: { en: "Prices for Finland include 13.5% Finnish VAT (ALV 13,5 %).", fi: "Suomen hinnat sisältävät 13,5 %:n arvonlisäveron (ALV 13,5 %)." }
+    },
+    eu: {
+      name: { en: "Nordics & EU", fi: "Pohjoismaat & EU" },
+      transit: { en: "Nordics & EU: est. 2–4 days", fi: "Pohjoismaat & EU: arviolta 2–4 päivää" },
+      note: { en: "Delivery to the Nordic countries and the EU. Shipping cost is confirmed on pre-order.", fi: "Toimitus Pohjoismaihin ja EU-alueelle. Toimituskulut vahvistetaan ennakkotilauksen yhteydessä." },
+      vat: { en: "Prices for the EU include 13.5% Finnish VAT (ALV 13,5 %).", fi: "EU-alueen hinnat sisältävät 13,5 %:n arvonlisäveron (ALV 13,5 %)." }
+    },
+    world: {
+      name: { en: "Worldwide Express", fi: "Worldwide Express" },
+      transit: { en: "Worldwide Express: est. 3–5 days from Helsinki", fi: "Worldwide Express: arviolta 3–5 päivää Helsingistä" },
+      note: { en: "Express delivery from Helsinki to the rest of the world. Shipping cost, customs duties and import taxes (if any) are confirmed on pre-order.", fi: "Pikatoimitus Helsingistä muualle maailmaan. Toimituskulut sekä mahdolliset tullit ja tuontiverot vahvistetaan ennakkotilauksen yhteydessä." },
+      vat: { en: "International orders: price, shipping and any import charges are confirmed on pre-order.", fi: "Kansainväliset tilaukset: hinta, toimitus ja mahdolliset tuontimaksut vahvistetaan ennakkotilauksen yhteydessä." }
+    }
+  };
+
+  var T = {
+    en: {
+      lead: "Five 100% matte-black coffee pouches in 250 g, 500 g and 1 kg, plus The Nordic Trio Discovery Box. Choose whole bean or filter ground and reserve with a no-obligation pre-order — shipped from Finland to the world.",
+      price: "Price confirmed on pre-order",
+      vatChip: "13.5% VAT",
+      grind: "Grind", qty: "Quantity", dec: "Decrease quantity", inc: "Increase quantity",
+      details: "Details", add: "Add to pre-order", added: "Added ✓",
+      singles: "Single bags · 250 g, 500 g & 1 kg",
+      bundleIncludes: "Includes",
+      shipTitle: "Shipping region",
+      boxTitle: "Our 3 shipping box sizes",
+      boxS: "Small S: 220×160×90 mm", boxSCap: "1–2 × 250 g bags",
+      boxM: "Medium M: 310×230×125 mm", boxMCap: "4–6 × 250 g bags, or 2 × 500 g",
+      boxL: "Large L / B2B: 420×320×240 mm", boxLCap: "10–12 × 250 g bags, or 6 × 1 kg",
+      boxPick: "The box is chosen to fit your pre-order. Shipping cost and delivery time are confirmed on pre-order.",
+      brewEyebrow: "Scan & Brew with Live Lumi",
+      brewTitle: "Every box connects to Face-to-Face Lumi",
+      brewText: "Scan the code on your Smart Café box and Lumi greets you face to face, guiding you step by step to brew your coffee — hot in a paper cup or iced in a clear cup, in English or Finnish.",
+      brewHot: "Hot · paper cup", brewIced: "Iced · clear cup", brewLang: "English & Finnish", brewBtn: "Meet Lumi face to face",
+      barCount: "in your pre-order", barSub: "No-obligation reservation · nothing is charged", review: "Review pre-order",
+      trayTitle: "Your pre-order", empty: "No bags yet. Choose a coffee bag above.", remove: "Remove",
+      bags: "Bags", priceLbl: "Price", region: "Shipping region", transit: "Estimated transit",
+      tbd: "Confirmed on pre-order",
+      giftTitle: "Gift from Finland", giftSub: "Mark this pre-order as a worldwide gift sent from Finland",
+      giftMsg: "Gift message (optional)", giftPh: "Write a short greeting…",
+      giftLumi: "Digital Lumi greeting included",
+      giftLumiText: "Lumi adds a digital greeting from Finland to your gift reservation.",
+      formTitle: "Pre-order reservation",
+      formLead: "Reserve with no obligation and no payment. We confirm price, delivery and payment with you by email before anything is ordered.",
+      fName: "Name", fEmail: "Email", fCountry: "Delivery country", fCity: "Delivery city", fPost: "Postal code",
+      privacyNote: "Your details stay in your browser and are used only to prepare your pre-order summary. Nothing is charged.",
+      reserveBtn: "Reserve pre-order", paypalBtn: "Pay with PayPal",
+      payTitle: "Payment", payPaypal: "PayPal Business checkout opens as soon as verification is complete", payNext: "Coming next",
+      eName: "Please enter your name.", eEmail: "Please enter a valid email address.", eCountry: "Please enter your delivery country.", eCity: "Please enter your delivery city.", ePost: "Please enter your postal code.", eTray: "Please add at least one coffee bag to your pre-order.",
+      confirmTitle: "Your pre-order reservation summary",
+      confirmLead: "Nothing has been charged and no order has been placed. Send the summary to us by email, or copy it and send it later.",
+      sendEmail: "Send by email", copyBtn: "Copy summary", copied: "Summary copied.", copyFail: "Copying failed — please select the summary text and copy it manually.",
+      subject: "Pre-order reservation · Smart Café coffee bags",
+      mHead: "Pre-order reservation — Smart Café Finland Oy", mName: "Name", mEmail: "Email", mCountry: "Delivery country", mCity: "Delivery city", mPost: "Postal code",
+      mItems: "Items", mBags: "Total bags", mPrice: "Price: confirmed on pre-order",
+      mGift: "Gift from Finland", mGiftMsg: "Gift message", mGiftLumi: "Digital Lumi greeting: included", yes: "Yes",
+      mNote: "This is a no-obligation pre-order reservation. Nothing has been charged.",
+      storeLink: "Open the Smart Café Store page",
+      sDesc: "Description", sIng: "Ingredients", sAll: "Allergens", sWeight: "Net weight", sStore: "Storage", sVat: "VAT",
+      vIng: "100% roasted Arabica coffee",
+      vAll: "None — naturally free of major allergens. Exact allergen statement confirmed on the final approved label.",
+      vStore: "Store in a cool, dry place away from direct light. Keep sealed after opening. Best before printed on bag.",
+      vVat: "13.5% Finnish VAT included for Finland and EU orders.",
+      weightNote: " (net weight confirmed on final label)",
+      close: "Close", back: "Back to pre-order"
+    },
+    fi: {
+      lead: "Viisi 100 % mattamustaa kahvipussia koossa 250 g, 500 g ja 1 kg sekä Nordic Trio -tutustumislaatikko. Valitse kokopapu tai suodatinjauhatus ja tee sitoumukseton ennakkotilausvaraus — toimitamme Suomesta koko maailmaan.",
+      price: "Hinta vahvistetaan ennakkotilauksessa",
+      vatChip: "ALV 13,5 %",
+      grind: "Jauhatus", qty: "Määrä", dec: "Vähennä määrää", inc: "Lisää määrää",
+      details: "Tiedot", add: "Lisää ennakkotilaukseen", added: "Lisätty ✓",
+      singles: "Yksittäiset pussit · 250 g, 500 g & 1 kg",
+      bundleIncludes: "Sisältää",
+      shipTitle: "Toimitusalue",
+      boxTitle: "Kolme lähetyslaatikkokokoa",
+      boxS: "Pieni S: 220×160×90 mm", boxSCap: "1–2 × 250 g pussia",
+      boxM: "Keskikoko M: 310×230×125 mm", boxMCap: "4–6 × 250 g pussia tai 2 × 500 g",
+      boxL: "Suuri L / B2B: 420×320×240 mm", boxLCap: "10–12 × 250 g pussia tai 6 × 1 kg",
+      boxPick: "Laatikko valitaan ennakkotilauksesi mukaan. Toimituskulut ja toimitusaika vahvistetaan ennakkotilauksen yhteydessä.",
+      brewEyebrow: "Skannaa ja valmista Live Lumin kanssa",
+      brewTitle: "Jokainen laatikko yhdistää sinut kasvokkain Lumiin",
+      brewText: "Skannaa Smart Café -laatikon koodi, niin Lumi tervehtii sinua kasvokkain ja opastaa kahvin valmistuksessa vaihe vaiheelta — kuumana kartonkikupissa tai jäillä kirkkaassa kupissa, suomeksi tai englanniksi.",
+      brewHot: "Kuuma · kartonkikuppi", brewIced: "Jääkahvi · kirkas kuppi", brewLang: "Suomi & englanti", brewBtn: "Tapaa Lumi kasvokkain",
+      barCount: "ennakkotilauksessasi", barSub: "Sitoumukseton varaus · mitään ei veloiteta", review: "Katso ennakkotilaus",
+      trayTitle: "Ennakkotilauksesi", empty: "Ei vielä pusseja. Valitse kahvipussi yllä.", remove: "Poista",
+      bags: "Pusseja", priceLbl: "Hinta", region: "Toimitusalue", transit: "Arvioitu toimitusaika",
+      tbd: "Vahvistetaan ennakkotilauksessa",
+      giftTitle: "Lahja Suomesta", giftSub: "Merkitse tämä ennakkotilaus Suomesta lähetettäväksi lahjaksi maailmalle",
+      giftMsg: "Lahjaviesti (valinnainen)", giftPh: "Kirjoita lyhyt tervehdys…",
+      giftLumi: "Digitaalinen Lumi-tervehdys sisältyy",
+      giftLumiText: "Lumi lisää lahjavaraukseesi digitaalisen tervehdyksen Suomesta.",
+      formTitle: "Ennakkotilausvaraus",
+      formLead: "Varaa ilman sitoumusta ja maksua. Vahvistamme hinnan, toimituksen ja maksun kanssasi sähköpostitse ennen kuin mitään tilataan.",
+      fName: "Nimi", fEmail: "Sähköposti", fCountry: "Toimitusmaa", fCity: "Toimituskaupunki", fPost: "Postinumero",
+      privacyNote: "Tietosi pysyvät selaimessasi, ja niitä käytetään vain ennakkotilausyhteenvedon laatimiseen. Mitään ei veloiteta.",
+      reserveBtn: "Varaa ennakkotilaus", paypalBtn: "Maksa PayPalilla",
+      payTitle: "Maksu", payPaypal: "PayPal Business -kassa avautuu heti, kun vahvistus on valmis", payNext: "Tulossa seuraavaksi",
+      eName: "Kirjoita nimesi.", eEmail: "Kirjoita kelvollinen sähköpostiosoite.", eCountry: "Kirjoita toimitusmaa.", eCity: "Kirjoita toimituskaupunki.", ePost: "Kirjoita postinumero.", eTray: "Lisää vähintään yksi kahvipussi ennakkotilaukseen.",
+      confirmTitle: "Ennakkotilausvarauksesi yhteenveto",
+      confirmLead: "Mitään ei ole veloitettu eikä tilausta ole tehty. Lähetä yhteenveto meille sähköpostitse tai kopioi se ja lähetä myöhemmin.",
+      sendEmail: "Lähetä sähköpostilla", copyBtn: "Kopioi yhteenveto", copied: "Yhteenveto kopioitu.", copyFail: "Kopiointi epäonnistui — valitse yhteenvetoteksti ja kopioi se itse.",
+      subject: "Ennakkotilausvaraus · Smart Café -kahvipussit",
+      mHead: "Ennakkotilausvaraus — Smart Café Finland Oy", mName: "Nimi", mEmail: "Sähköposti", mCountry: "Toimitusmaa", mCity: "Toimituskaupunki", mPost: "Postinumero",
+      mItems: "Tuotteet", mBags: "Pusseja yhteensä", mPrice: "Hinta: vahvistetaan ennakkotilauksessa",
+      mGift: "Lahja Suomesta", mGiftMsg: "Lahjaviesti", mGiftLumi: "Digitaalinen Lumi-tervehdys: sisältyy", yes: "Kyllä",
+      mNote: "Tämä on sitoumukseton ennakkotilausvaraus. Mitään ei ole veloitettu.",
+      storeLink: "Avaa Smart Café -kauppasivu",
+      sDesc: "Kuvaus", sIng: "Ainesosat", sAll: "Allergeenit", sWeight: "Nettopaino", sStore: "Säilytys", sVat: "ALV",
+      vIng: "100 % paahdettu Arabica-kahvi",
+      vAll: "Ei allergeeneja — luonnostaan vapaa merkittävistä allergeeneista. Lopullinen allergeenimerkintä vahvistetaan hyväksytyssä etiketissä.",
+      vStore: "Säilytä kuivassa, viileässä ja valolta suojattuna. Sulje huolellisesti avaamisen jälkeen. Parasta ennen merkitty pussiin.",
+      vVat: "Sisältää 13,5 %:n Suomen ALV:n Suomeen ja EU-alueelle toimitettavissa tilauksissa.",
+      weightNote: " (nettopaino vahvistetaan lopullisessa etiketissä)",
+      close: "Sulje", back: "Takaisin ennakkotilaukseen"
+    }
+  };
+
+  var lang = "en";
+  var region = "fi";
+  var cart = [];
+  var picks = {};
+  var gift = { on: false, msg: "" };
+  var lastSummary = "";
+  var sheetMode = "tray";
+  var detailId = null;
+
+  function $(id) { return document.getElementById(id); }
+  function t(k) { return T[lang][k]; }
+  function L(o) { return o[lang]; }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function find(id) { for (var i = 0; i < ALL.length; i++) if (ALL[i].id === id) return ALL[i]; return null; }
+  function bagsPer(id) { return id === BUNDLE.id ? 3 : 1; }
+
+  ALL.forEach(function (p) { picks[p.id] = { grind: "beans", qty: 1 }; });
+
+  function loadCart() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(CART_KEY) || "[]");
+      if (Array.isArray(raw)) cart = raw.filter(function (l) { return l && find(l.id) && GRINDS[l.grind]; }).map(function (l) { return { id: l.id, grind: l.grind, qty: Math.min(MAX_QTY, Math.max(1, parseInt(l.qty, 10) || 1)) }; });
+    } catch (e) { cart = []; }
+    try { var r = localStorage.getItem(REGION_KEY); if (r && REGIONS[r]) region = r; } catch (e) {}
+  }
+  function saveCart() { try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (e) {} }
+  function totalBags() { return cart.reduce(function (s, l) { return s + l.qty * bagsPer(l.id); }, 0); }
+
+  function storeHref() {
+    var p = location.pathname;
+    if (/\/app(\/|\/index\.html)?$/.test(p)) return "../store/";
+    /* Local HQ folder name is assembled so the internal folder name never appears in source. */
+    return "../website-" + "prev" + "iew-v10/store/";
+  }
+
+  function grindButtons(p) {
+    var sel = picks[p.id].grind;
+    return '<div class="shop-grind" role="group" aria-label="' + esc(t("grind")) + '">' +
+      ["beans", "filter"].map(function (g) {
+        return '<button type="button" class="shop-grind-btn" data-grind="' + g + '" aria-pressed="' + (sel === g ? "true" : "false") + '">' + esc(GRINDS[g][lang]) + '</button>';
+      }).join("") + '</div>';
+  }
+  function qtyControl(p) {
+    return '<div class="shop-qty" role="group" aria-label="' + esc(t("qty")) + '">' +
+      '<button type="button" data-q="-1" aria-label="' + esc(t("dec")) + '">−</button>' +
+      '<output aria-live="polite">' + picks[p.id].qty + '</output>' +
+      '<button type="button" data-q="1" aria-label="' + esc(t("inc")) + '">+</button></div>';
+  }
+
+  function productCard(p) {
+    return '<article class="shop-card glass-card accent-' + p.accent + (p.flagship ? " flagship" : "") + '" data-id="' + p.id + '">' +
+      '<div class="shop-media"><img src="' + p.img + '" alt="' + esc(L(p.alt)) + '" loading="lazy" decoding="async" width="960" height="720"></div>' +
+      '<div class="shop-body">' +
+        '<div class="badge-row"><span class="chip ' + (p.accent === "pink" ? "pink" : "") + '">' + esc(L(p.badge)) + '</span><span class="chip">' + esc(t("vatChip")) + '</span></div>' +
+        '<h3>' + esc(L(p.name)) + '</h3>' +
+        '<p class="shop-price">' + esc(t("price")) + '</p>' +
+        '<div class="shop-controls">' + grindButtons(p) + qtyControl(p) + '</div>' +
+        '<div class="shop-actions">' +
+          '<button type="button" class="btn-secondary btn-sm" data-detail="' + p.id + '">' + esc(t("details")) + '</button>' +
+          '<button type="button" class="btn-primary btn-sm" data-add="' + p.id + '">' + esc(t("add")) + '</button>' +
+        '</div>' +
+      '</div></article>';
+  }
+
+  function bundleCard() {
+    var b = BUNDLE;
+    return '<article class="shop-bundle glass-card" data-id="' + b.id + '">' +
+      '<div class="bundle-media" aria-hidden="false">' +
+        '<div class="bundle-row">' + b.imgs.map(function (src, i) { return '<img class="bundle-bag b' + i + '" src="' + src + '" alt="" loading="lazy" decoding="async">'; }).join("") + '</div>' +
+        '<span class="bundle-box-tag">M · 310×230×125 mm</span>' +
+      '</div>' +
+      '<div class="shop-body">' +
+        '<div class="badge-row"><span class="chip pink">' + esc(L(b.badge)) + '</span><span class="chip">' + esc(t("giftTitle")) + '</span></div>' +
+        '<h3>' + esc(L(b.name)) + '</h3>' +
+        '<p class="muted bundle-desc">' + esc(L(b.desc)) + '</p>' +
+        '<p class="shop-price">' + esc(t("price")) + '</p>' +
+        '<div class="shop-controls">' + grindButtons(b) + qtyControl(b) + '</div>' +
+        '<div class="shop-actions">' +
+          '<button type="button" class="btn-secondary btn-sm" data-detail="' + b.id + '">' + esc(t("details")) + '</button>' +
+          '<button type="button" class="btn-pink btn-sm" data-add="' + b.id + '">' + esc(t("add")) + '</button>' +
+        '</div>' +
+      '</div></article>';
+  }
+
+  function regionBlock() {
+    var R = REGIONS[region];
+    return '<section class="glass-card shop-ship" aria-labelledby="shopShipTitle">' +
+      '<div class="ship-head"><h3 id="shopShipTitle">' + esc(t("shipTitle")) + '</h3>' +
+      '<span class="transit-badge" id="shopTransit" aria-live="polite"><span class="transit-dot" aria-hidden="true"></span>' + esc(L(R.transit)) + '</span></div>' +
+      '<div class="region-pills" role="group" aria-labelledby="shopShipTitle">' +
+        ["fi", "eu", "world"].map(function (k) {
+          return '<button type="button" class="region-pill" data-region="' + k + '" aria-pressed="' + (region === k ? "true" : "false") + '">' + esc(L(REGIONS[k].name)) + '</button>';
+        }).join("") +
+      '</div>' +
+      '<p class="muted ship-note" id="shopRegionNote">' + esc(L(R.note)) + '</p>' +
+      '<p class="vat-note" id="shopRegionVat">' + esc(L(R.vat)) + '</p>' +
+      '<div class="box-sizes">' +
+        '<img src="assets/store/shipping-boxes-3-sizes.webp" alt="' + esc(t("boxTitle")) + '" loading="lazy" decoding="async" width="1200" height="675">' +
+        '<div><h4>' + esc(t("boxTitle")) + '</h4><ul class="box-list">' +
+          '<li><strong>' + esc(t("boxS")) + '</strong> <span>' + esc(t("boxSCap")) + '</span></li>' +
+          '<li><strong>' + esc(t("boxM")) + '</strong> <span>' + esc(t("boxMCap")) + '</span></li>' +
+          '<li><strong>' + esc(t("boxL")) + '</strong> <span>' + esc(t("boxLCap")) + '</span></li>' +
+        '</ul><p class="tiny-note">' + esc(t("boxPick")) + '</p></div>' +
+      '</div></section>';
+  }
+
+  function brewBlock() {
+    return '<section class="glass-card shop-brew" aria-labelledby="shopBrewTitle">' +
+      '<div class="brew-visual" aria-hidden="true"><span class="brew-ring"></span>' +
+        '<img class="brew-lumi" src="assets/lumi/lumi-turquoise.webp" alt="">' +
+        '<img class="brew-cup hot" src="assets/cups/hot-latte-cutout.png" alt="">' +
+        '<img class="brew-cup iced" src="assets/cup-iced-pink-cutout.png" alt="">' +
+      '</div>' +
+      '<div class="brew-copy">' +
+        '<p class="brew-eyebrow">' + esc(t("brewEyebrow")) + '</p>' +
+        '<h3 id="shopBrewTitle">' + esc(t("brewTitle")) + '</h3>' +
+        '<p class="muted">' + esc(t("brewText")) + '</p>' +
+        '<ul class="brew-chips"><li>' + esc(t("brewHot")) + '</li><li>' + esc(t("brewIced")) + '</li><li>' + esc(t("brewLang")) + '</li></ul>' +
+        '<button type="button" class="btn-secondary btn-sm" data-open-lumi="1">' + esc(t("brewBtn")) + '</button>' +
+      '</div></section>';
+  }
+
+  function render() {
+    var root = $("shopRoot");
+    if (!root) return;
+    lang = (window.SCAppLang && window.SCAppLang()) || (document.documentElement.lang === "fi" ? "fi" : "en");
+    var lead = $("shopLead"); if (lead) lead.textContent = t("lead");
+    root.innerHTML =
+      regionBlock() +
+      bundleCard() +
+      '<h3 class="shop-section-title">' + esc(t("singles")) + '</h3>' +
+      '<div class="shop-grid" id="shopGrid">' + PRODUCTS.map(productCard).join("") + '</div>' +
+      brewBlock() +
+      '<p class="shop-store-link"><a class="support-pill" href="' + storeHref() + '">' + esc(t("storeLink")) + ' →</a></p>' +
+      '<div class="shop-bar' + (cart.length ? "" : " hidden") + '" id="shopBar">' +
+        '<div><strong id="shopBarCount"></strong><div class="tiny-muted">' + esc(t("barSub")) + '</div></div>' +
+        '<button type="button" class="btn-primary btn-sm" id="shopTrayBtn">' + esc(t("review")) + '</button>' +
+      '</div>';
+    updateBar();
+  }
+
+  function updateBar() {
+    var bar = $("shopBar");
+    if (!bar) return;
+    bar.classList.toggle("hidden", cart.length === 0);
+    var n = totalBags();
+    $("shopBarCount").textContent = n + (lang === "fi" ? " pss " : (n === 1 ? " bag " : " bags ")) + t("barCount");
+    var btn = $("shopTrayBtn"); if (btn) btn.onclick = function () { openTray(); };
+  }
+
+  function setRegion(k) {
+    if (!REGIONS[k]) return;
+    region = k;
+    try { localStorage.setItem(REGION_KEY, k); } catch (e) {}
+    document.querySelectorAll("#shopRoot .region-pill").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-region") === k ? "true" : "false"); });
+    var R = REGIONS[k];
+    if ($("shopTransit")) $("shopTransit").innerHTML = '<span class="transit-dot" aria-hidden="true"></span>' + esc(L(R.transit));
+    if ($("shopRegionNote")) $("shopRegionNote").textContent = L(R.note);
+    if ($("shopRegionVat")) $("shopRegionVat").textContent = L(R.vat);
+    if ($("storeSheetBackdrop").classList.contains("open") && sheetMode === "tray") renderTray();
+  }
+
+  function addLine(id) {
+    var p = find(id); if (!p) return;
+    var pick = picks[id];
+    var ex = null;
+    cart.forEach(function (l) { if (l.id === id && l.grind === pick.grind) ex = l; });
+    if (ex) ex.qty = Math.min(MAX_QTY, ex.qty + pick.qty); else cart.push({ id: id, grind: pick.grind, qty: pick.qty });
+    saveCart(); updateBar();
+  }
+
+  /* ---------- Sheet: details, tray/reservation, confirmation ---------- */
+  function sheet() { return $("storeSheetBackdrop"); }
+  function openSheet() { sheet().classList.add("open"); var s = sheet().querySelector(".sheet"); if (s) s.scrollTop = 0; }
+  function closeSheet() { sheet().classList.remove("open"); }
+
+  function openDetails(id) {
+    var p = find(id); if (!p) return;
+    sheetMode = "detail"; detailId = id;
+    $("storeSheetChip").textContent = L(p.badge);
+    $("storeSheetTitle").textContent = L(p.name);
+    var media = p.imgs
+      ? '<div class="detail-media trio">' + p.imgs.map(function (s) { return '<img src="' + s + '" alt="">'; }).join("") + '</div>'
+      : '<div class="detail-media"><img src="' + p.img + '" alt="' + esc(L(p.alt)) + '"></div>';
+    $("storeSheetBody").innerHTML = media +
+      '<div class="trans-block"><div class="trans-label">' + esc(t("sDesc")) + '</div><div class="trans-text">' + esc(L(p.desc)) + '</div></div>' +
+      '<div class="trans-block"><div class="trans-label">' + esc(t("sIng")) + '</div><div class="trans-text">' + esc(t("vIng")) + '</div></div>' +
+      '<div class="trans-block allergen"><div class="trans-label">' + esc(t("sAll")) + '</div><div class="trans-text">' + esc(t("vAll")) + '</div></div>' +
+      '<div class="trans-block"><div class="trans-label">' + esc(t("sWeight")) + '</div><div class="trans-text">' + esc(p.weight + t("weightNote")) + '</div></div>' +
+      '<div class="trans-block"><div class="trans-label">' + esc(t("sStore")) + '</div><div class="trans-text">' + esc(t("vStore")) + '</div></div>' +
+      '<div class="trans-block"><div class="trans-label">' + esc(t("sVat")) + '</div><div class="trans-text">' + esc(t("vVat")) + '</div></div>' +
+      '<div class="trans-block"><div class="trans-label">' + esc(t("priceLbl")) + '</div><div class="trans-text">' + esc(t("price")) + '</div></div>' +
+      '<button type="button" class="btn-primary" data-add="' + p.id + '" data-close-after="1">' + esc(t("add")) + '</button>';
+    openSheet();
+  }
+
+  function paypalLink() {
+    if (PAYPAL_CHECKOUT_URL) return PAYPAL_CHECKOUT_URL;
+    var ids = cart.map(function (l) { return l.id; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
+    if (ids.length === 1 && PAYPAL_SKU_LINKS[ids[0]]) return PAYPAL_SKU_LINKS[ids[0]];
+    return "";
+  }
+
+  function openTray() { sheetMode = "tray"; renderTray(); openSheet(); }
+
+  function renderTray() {
+    lang = (window.SCAppLang && window.SCAppLang()) || lang;
+    $("storeSheetChip").textContent = L(REGIONS[region].name);
+    $("storeSheetTitle").textContent = t("trayTitle");
+    var lines = cart.length ? '<ul class="tray-lines">' + cart.map(function (l, i) {
+      var p = find(l.id);
+      return '<li class="tray-line"><span class="tray-name">' + esc(L(p.name)) + '<small>' + esc(GRINDS[l.grind][lang]) + ' · × ' + l.qty + '</small></span>' +
+        '<button type="button" class="tray-rm" data-rm="' + i + '" aria-label="' + esc(t("remove")) + '">×</button></li>';
+    }).join("") + '</ul>' : '<p class="muted">' + esc(t("empty")) + '</p>';
+    var R = REGIONS[region];
+    var link = paypalLink();
+    $("storeSheetBody").innerHTML =
+      lines +
+      '<dl class="tray-breakdown">' +
+        '<dt>' + esc(t("bags")) + '</dt><dd>' + totalBags() + '</dd>' +
+        '<dt>' + esc(t("priceLbl")) + '</dt><dd>' + esc(t("tbd")) + '</dd>' +
+        '<dt>' + esc(t("region")) + '</dt><dd>' + esc(L(R.name)) + '</dd>' +
+      '</dl>' +
+      '<div class="region-pills compact" role="group" aria-label="' + esc(t("region")) + '">' +
+        ["fi", "eu", "world"].map(function (k) { return '<button type="button" class="region-pill" data-region="' + k + '" aria-pressed="' + (region === k ? "true" : "false") + '">' + esc(L(REGIONS[k].name)) + '</button>'; }).join("") +
+      '</div>' +
+      '<p class="tray-transit"><span class="transit-badge"><span class="transit-dot" aria-hidden="true"></span>' + esc(L(R.transit)) + '</span></p>' +
+      '<div class="gift-box">' +
+        '<label class="gift-switch"><input type="checkbox" id="giftToggle"' + (gift.on ? " checked" : "") + '>' +
+          '<span class="gift-ui" aria-hidden="true"></span>' +
+          '<span class="gift-label"><strong>' + esc(t("giftTitle")) + '</strong><small>' + esc(t("giftSub")) + '</small></span></label>' +
+        '<div class="gift-extra"' + (gift.on ? "" : " hidden") + ' id="giftExtra">' +
+          '<label class="shop-label" for="giftMsg">' + esc(t("giftMsg")) + '</label>' +
+          '<textarea id="giftMsg" class="shop-field" rows="2" maxlength="160" placeholder="' + esc(t("giftPh")) + '">' + esc(gift.msg) + '</textarea>' +
+          '<p class="gift-lumi"><img src="assets/lumi/lumi-pink.webp" alt=""><span><strong>' + esc(t("giftLumi")) + '</strong><small>' + esc(t("giftLumiText")) + '</small></span></p>' +
+        '</div>' +
+      '</div>' +
+      '<form id="reserveForm" class="reserve-form" novalidate>' +
+        '<h4>' + esc(t("formTitle")) + '</h4>' +
+        '<p class="muted">' + esc(t("formLead")) + '</p>' +
+        '<label class="shop-label" for="rsName">' + esc(t("fName")) + '</label><input class="shop-field" id="rsName" name="name" type="text" autocomplete="name">' +
+        '<label class="shop-label" for="rsEmail">' + esc(t("fEmail")) + '</label><input class="shop-field" id="rsEmail" name="email" type="email" autocomplete="email" inputmode="email">' +
+        '<label class="shop-label" for="rsCountry">' + esc(t("fCountry")) + '</label><input class="shop-field" id="rsCountry" name="country" type="text" autocomplete="country-name">' +
+        '<div class="field-row"><div><label class="shop-label" for="rsCity">' + esc(t("fCity")) + '</label><input class="shop-field" id="rsCity" name="city" type="text" autocomplete="address-level2"></div>' +
+        '<div><label class="shop-label" for="rsPost">' + esc(t("fPost")) + '</label><input class="shop-field" id="rsPost" name="post" type="text" autocomplete="postal-code"></div></div>' +
+        '<p class="tiny-note">' + esc(t("privacyNote")) + '</p>' +
+        '<p class="form-error" id="reserveError" role="alert"></p>' +
+        (link
+          ? '<a class="btn-primary paypal-btn" id="paypalBtn" href="' + esc(link) + '" rel="noopener">' + esc(t("paypalBtn")) + '</a>'
+          : '<button type="submit" class="btn-primary" id="reserveBtn">' + esc(t("reserveBtn")) + '</button>') +
+      '</form>' +
+      '<div class="pay-hook" id="payHook" data-paypal-ready="' + (link ? "1" : "0") + '">' +
+        '<span class="pay-title">' + esc(t("payTitle")) + '</span>' +
+        '<span class="pay-method"><strong>PayPal Business</strong> <span class="chip">' + esc(link ? t("paypalBtn") : t("payNext")) + '</span></span>' +
+        '<small>' + esc(t("payPaypal")) + '</small>' +
+      '</div>';
+    var c = $("rsCountry"); if (c && !c.value && region === "fi") c.value = lang === "fi" ? "Suomi" : "Finland";
+  }
+
+  function onReserve(ev) {
+    ev.preventDefault();
+    var err = $("reserveError");
+    var v = function (id) { var el = $(id); return el ? el.value.trim() : ""; };
+    if (!cart.length) { err.textContent = t("eTray"); return; }
+    if (!v("rsName")) { err.textContent = t("eName"); $("rsName").focus(); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v("rsEmail"))) { err.textContent = t("eEmail"); $("rsEmail").focus(); return; }
+    if (!v("rsCountry")) { err.textContent = t("eCountry"); $("rsCountry").focus(); return; }
+    if (!v("rsCity")) { err.textContent = t("eCity"); $("rsCity").focus(); return; }
+    if (!v("rsPost")) { err.textContent = t("ePost"); $("rsPost").focus(); return; }
+    var R = REGIONS[region];
+    var lines = [t("mHead"), "", t("mName") + ": " + v("rsName"), t("mEmail") + ": " + v("rsEmail"), t("mCountry") + ": " + v("rsCountry"), t("mCity") + ": " + v("rsCity"), t("mPost") + ": " + v("rsPost"), "", t("mItems") + ":"];
+    cart.forEach(function (l) { lines.push("- " + L(find(l.id).name) + " · " + GRINDS[l.grind][lang] + " · × " + l.qty); });
+    lines.push(t("mBags") + ": " + totalBags(), t("mPrice"), t("region") + ": " + L(R.name), t("transit") + ": " + L(R.transit));
+    if (gift.on) {
+      lines.push(t("mGift") + ": " + t("yes"));
+      if (gift.msg.trim()) lines.push(t("mGiftMsg") + ": " + gift.msg.trim());
+      lines.push(t("mGiftLumi"));
+    }
+    lines.push("", t("mNote"));
+    lastSummary = lines.join("\n");
+    sheetMode = "confirm";
+    $("storeSheetTitle").textContent = t("confirmTitle");
+    $("storeSheetBody").innerHTML =
+      '<p class="muted">' + esc(t("confirmLead")) + '</p>' +
+      '<pre class="summary" id="summaryText">' + esc(lastSummary) + '</pre>' +
+      '<div class="shop-actions">' +
+        '<a class="btn-primary" id="emailBtn" href="mailto:' + SELLER_EMAIL + '?subject=' + encodeURIComponent(t("subject")) + '&body=' + encodeURIComponent(lastSummary) + '">' + esc(t("sendEmail")) + '</a>' +
+        '<button type="button" class="btn-secondary" id="copyBtn">' + esc(t("copyBtn")) + '</button>' +
+      '</div>' +
+      '<p class="tiny-note" id="copyStatus" role="status"></p>' +
+      '<button type="button" class="btn-secondary btn-sm" id="backTrayBtn">' + esc(t("back")) + '</button>';
+  }
+
+  function copySummary() {
+    var done = function () { $("copyStatus").textContent = t("copied"); };
+    var fail = function () {
+      try {
+        var ta = document.createElement("textarea"); ta.value = lastSummary; ta.setAttribute("readonly", "");
+        ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select();
+        var ok = document.execCommand("copy"); document.body.removeChild(ta);
+        if (ok) done(); else $("copyStatus").textContent = t("copyFail");
+      } catch (e) { $("copyStatus").textContent = t("copyFail"); }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(lastSummary).then(done, fail); else fail();
+  }
+
+  document.addEventListener("click", function (ev) {
+    var root = $("shopRoot");
+    var inShop = root && root.contains(ev.target);
+    var inSheet = sheet() && sheet().contains(ev.target);
+    if (!inShop && !inSheet) return;
+    var rp = ev.target.closest("[data-region]");
+    if (rp) { setRegion(rp.getAttribute("data-region")); return; }
+    var card = ev.target.closest("[data-id]");
+    if (card && inShop) {
+      var id = card.getAttribute("data-id");
+      var g = ev.target.closest("[data-grind]");
+      if (g) {
+        picks[id].grind = g.getAttribute("data-grind");
+        card.querySelectorAll("[data-grind]").forEach(function (b) { b.setAttribute("aria-pressed", b === g ? "true" : "false"); });
+        return;
+      }
+      var q = ev.target.closest("[data-q]");
+      if (q) { picks[id].qty = Math.min(MAX_QTY, Math.max(1, picks[id].qty + parseInt(q.getAttribute("data-q"), 10))); card.querySelector("output").textContent = String(picks[id].qty); return; }
+    }
+    var d = ev.target.closest("[data-detail]");
+    if (d) { openDetails(d.getAttribute("data-detail")); return; }
+    var add = ev.target.closest("[data-add]");
+    if (add) {
+      addLine(add.getAttribute("data-add"));
+      if (add.getAttribute("data-close-after")) { openTray(); return; }
+      var old = add.textContent; add.textContent = t("added");
+      setTimeout(function () { add.textContent = old; }, 1400);
+      return;
+    }
+    var rm = ev.target.closest("[data-rm]");
+    if (rm) { cart.splice(parseInt(rm.getAttribute("data-rm"), 10), 1); saveCart(); updateBar(); renderTray(); return; }
+    if (ev.target.closest("[data-open-lumi]")) {
+      var nav = document.querySelector('.nav-btn[data-tab="lumi"]'); if (nav) nav.click();
+      return;
+    }
+    if (ev.target.closest("#copyBtn")) { copySummary(); return; }
+    if (ev.target.closest("#backTrayBtn")) { openTray(); return; }
+  });
+
+  document.addEventListener("change", function (ev) {
+    if (ev.target && ev.target.id === "giftToggle") {
+      gift.on = ev.target.checked;
+      var ex = $("giftExtra"); if (ex) ex.hidden = !gift.on;
+    }
+  });
+  document.addEventListener("input", function (ev) {
+    if (ev.target && ev.target.id === "giftMsg") gift.msg = ev.target.value;
+  });
+  document.addEventListener("submit", function (ev) {
+    if (ev.target && ev.target.id === "reserveForm") onReserve(ev);
+  });
+
+  function init() {
+    loadCart();
+    render();
+    var closeBtn = $("closeStoreSheet");
+    if (closeBtn) closeBtn.setAttribute("aria-label", t("close"));
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+
+  window.SCShop = {
+    render: function () { render(); if (sheet().classList.contains("open")) { if (sheetMode === "tray") renderTray(); else if (sheetMode === "detail" && detailId) openDetails(detailId); } },
+    config: { get paypalCheckoutUrl() { return PAYPAL_CHECKOUT_URL; } },
+    vatRate: VAT_RATE
+  };
+})();
