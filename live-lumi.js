@@ -67,6 +67,12 @@
       ],
       micUnsupported: "Voice input isn't available in this browser — type a question or tap a chip below.",
       micDenied: "Microphone permission was declined — you can still type or tap a chip below.",
+      micNotAllowed: "Allow microphone access for smartcafe.fi in Safari Website Settings.",
+      micServiceNotAllowed: "Turn on iPhone Dictation (Settings → General → Keyboard → Enable Dictation) or open in full Safari — or tap the text box to use your iPhone keyboard mic.",
+      micNoSpeech: "I didn't catch that — tap the mic to try again, or type your question.",
+      micAborted: "Listening stopped — tap the mic to try again.",
+      micAudioCapture: "No microphone was found — tap the text box and use your keyboard mic, or tap a chip below.",
+      micNetwork: "Voice input needs a connection — tap the mic to try again, or type your question.",
       rContact: "For payments, refunds, complaints, or legal questions, please reach our team at +358 41 312 7330 or info@smartcafe.fi.",
       rPilot: "We have zero open locations yet — our first 24/7 pilot is coming soon to Uusimaa, Finland. No app required: walk up and tap Apple Pay, Google Pay, MobilePay or card.",
       rWalkup: "No app is required! Just walk up to the kiosk, pick your cup, milk and syrup, and tap Apple Pay, Google Pay, MobilePay or card.",
@@ -116,6 +122,12 @@
       ],
       micUnsupported: "Puhesyöttö ei ole käytettävissä tässä selaimessa — kirjoita kysymys tai napauta valintaa alta.",
       micDenied: "Mikrofonilupa evättiin — voit silti kirjoittaa tai napauttaa valintaa alta.",
+      micNotAllowed: "Salli mikrofonin käyttö sivustolle smartcafe.fi Safarin verkkosivuston asetuksista.",
+      micServiceNotAllowed: "Ota iPhonen sanelu käyttöön (Asetukset → Yleiset → Näppäimistö → Ota sanelu käyttöön) tai avaa sivu täydessä Safarissa — tai napauta tekstikenttää ja käytä iPhonen näppäimistön sanelumikrofonia.",
+      micNoSpeech: "En kuullut puhetta — napauta mikrofonia uudelleen tai kirjoita kysymyksesi.",
+      micAborted: "Kuuntelu keskeytyi — napauta mikrofonia uudelleen.",
+      micAudioCapture: "Mikrofonia ei löytynyt — napauta tekstikenttää ja käytä näppäimistön sanelumikrofonia tai valitse aihe alta.",
+      micNetwork: "Puhesyöttö tarvitsee yhteyden — napauta mikrofonia uudelleen tai kirjoita kysymyksesi.",
       rContact: "Maksu-, hyvitys-, reklamaatio- tai lakiasioissa tiimimme auttaa numerossa +358 41 312 7330 tai osoitteessa info@smartcafe.fi.",
       rPilot: "Meillä ei ole vielä avoimia pisteitä — ensimmäinen 24/7-pilottimme saapuu pian Uudellemaalle. Ei sovelluspakkoa: tule ja lähimaksa Apple Paylla, Google Paylla, MobilePaylla tai kortilla.",
       rWalkup: "Sovellusta ei tarvita! Tule kioskille, valitse juoma, maito ja siirappi, ja lähimaksa Apple Paylla, Google Paylla, MobilePaylla tai kortilla.",
@@ -145,7 +157,9 @@
     rafId: 0,
     recog: null,
     smoothLevel: 0.08,
-    speakPulse: 0
+    speakPulse: 0,
+    listening: false,
+    micStarting: false
   };
 
   function getPageLang() {
@@ -495,9 +509,12 @@
 
   function stopRecognition() {
     if (state.recog) {
-      try { state.recog.abort ? state.recog.abort() : state.recog.stop(); } catch (e) {}
+      var r = state.recog;
       state.recog = null;
+      detachRecognition(r);
     }
+    state.listening = false;
+    state.micStarting = false;
     if (interimEl) interimEl.textContent = "";
   }
 
@@ -560,71 +577,212 @@
     }, estMs);
   }
 
+  function micErrorMessage(code) {
+    var L = COPY[state.lang];
+    if (code === "not-allowed") return L.micNotAllowed;
+    if (code === "service-not-allowed") return L.micServiceNotAllowed;
+    if (code === "no-speech") return L.micNoSpeech;
+    if (code === "aborted") return L.micAborted;
+    if (code === "audio-capture") return L.micAudioCapture;
+    if (code === "network") return L.micNetwork;
+    return L.micUnsupported;
+  }
+
+  function detachRecognition(r) {
+    if (!r) return;
+    try { r.onstart = null; r.onresult = null; r.onerror = null; r.onend = null; } catch (e) {}
+    try { if (r.abort) r.abort(); else if (r.stop) r.stop(); } catch (e) {}
+  }
+
+  /* Mic tap: everything here runs synchronously inside the user gesture so iOS Safari allows rec.start(). */
   function startMic() {
-    if (state.mode === "listening") {
-      interruptAll(false);
+    var L = COPY[state.lang];
+
+    /* Second tap while listening = stop cleanly */
+    if (state.listening || state.mode === "listening") {
+      var old = state.recog;
+      state.recog = null;
+      detachRecognition(old);
+      state.listening = false;
+      state.micStarting = false;
+      if (interimEl) interimEl.textContent = "";
+      setMode("idle");
       return;
     }
-    /* Instant interrupt: immediately cancel any active TTS before entering Listening */
-    interruptAll(false);
-    micNoteEl.textContent = "";
+
+    /* Instant interrupt: cancel any active speech synchronously, before rec.start() */
+    if (state.speakTimer) {
+      clearTimeout(state.speakTimer);
+      state.speakTimer = null;
+    }
+    if (window.SCLumiVoice && window.SCLumiVoice.stop) {
+      try { window.SCLumiVoice.stop(); } catch (e) {}
+    }
+    if (window.speechSynthesis) {
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+    }
+    /* Avoid an audio-session conflict with background music: pause it synchronously (no saved preference change) */
+    try {
+      var amb = window.SCAmbientMusic && window.SCAmbientMusic.audio;
+      if (amb && !amb.paused) amb.pause();
+    } catch (e) {}
+    state.speakPulse = 0;
+    if (state.recog) {
+      var prev = state.recog;
+      state.recog = null;
+      detachRecognition(prev);
+    }
+    state.listening = false;
+    if (state.mode === "speaking") setMode("idle");
+    if (micNoteEl) micNoteEl.textContent = "";
 
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) {
-      micNoteEl.textContent = COPY[state.lang].micUnsupported;
-      inputEl.focus();
+      if (micNoteEl) micNoteEl.textContent = L.micUnsupported;
+      setMode("idle");
+      try { inputEl.focus(); } catch (e) {}
       return;
     }
+
+    var r;
     try {
-      var r = new SR();
-      state.recog = r;
+      r = new SR();
+    } catch (e) {
+      if (micNoteEl) micNoteEl.textContent = L.micUnsupported;
+      setMode("idle");
+      return;
+    }
+    state.recog = r;
+    try {
       r.lang = state.lang === "fi" ? "fi-FI" : "en-US";
       r.interimResults = true;
+      r.continuous = false;
       r.maxAlternatives = 1;
-      r.onstart = function () {
-        setMode("listening");
-        micNoteEl.textContent = "";
-      };
-      r.onresult = function (ev) {
-        var interim = "";
-        var finalTxt = "";
-        for (var i = ev.resultIndex; i < ev.results.length; i++) {
-          var tr = ev.results[i][0].transcript;
-          if (ev.results[i].isFinal) finalTxt += tr;
-          else interim += tr;
-        }
-        interimEl.textContent = interim;
-        if (finalTxt.trim()) {
-          interimEl.textContent = "";
-          stopRecognition();
-          handlePrompt(finalTxt.trim(), "");
-        }
-      };
-      r.onerror = function (ev) {
-        if (ev && (ev.error === "not-allowed" || ev.error === "service-not-allowed")) {
-          micNoteEl.textContent = COPY[state.lang].micDenied;
-        } else if (ev && ev.error !== "aborted" && ev.error !== "no-speech") {
-          micNoteEl.textContent = COPY[state.lang].micUnsupported;
-        }
-        stopRecognition();
-        if (state.mode === "listening") setMode("idle");
-      };
-      r.onend = function () {
-        state.recog = null;
-        if (state.mode === "listening") setMode("idle");
-      };
+    } catch (e) {}
+
+    r.onstart = function () {
+      if (state.recog !== r) return;
+      state.micStarting = false;
+      state.listening = true;
       setMode("listening");
-      r.start();
-    } catch (e) {
-      micNoteEl.textContent = COPY[state.lang].micUnsupported;
+      if (micNoteEl) micNoteEl.textContent = "";
+    };
+    r.onresult = function (ev) {
+      if (state.recog !== r) return;
+      var interim = "";
+      var finalTxt = "";
+      for (var i = ev.resultIndex; i < ev.results.length; i++) {
+        var tr = ev.results[i][0].transcript;
+        if (ev.results[i].isFinal) finalTxt += tr;
+        else interim += tr;
+      }
+      interimEl.textContent = interim;
+      if (finalTxt.trim()) {
+        interimEl.textContent = "";
+        state.recog = null;
+        state.listening = false;
+        state.micStarting = false;
+        detachRecognition(r);
+        handlePrompt(finalTxt.trim(), "");
+      }
+    };
+    r.onerror = function (ev) {
+      if (state.recog !== r) return;
+      var code = ev && ev.error ? ev.error : "";
+      state.recog = null;
+      state.listening = false;
+      state.micStarting = false;
+      state.micNoteCode = code;
+      if (micNoteEl) micNoteEl.textContent = micErrorMessage(code);
+      if (interimEl) interimEl.textContent = "";
       setMode("idle");
+      if (code === "not-allowed" || code === "service-not-allowed" || code === "audio-capture") {
+        try { inputEl.focus({ preventScroll: true }); } catch (e) { try { inputEl.focus(); } catch (e2) {} }
+      }
+    };
+    r.onend = function () {
+      if (state.recog !== r) return;
+      state.recog = null;
+      state.listening = false;
+      state.micStarting = false;
+      if (interimEl) interimEl.textContent = "";
+      if (state.mode === "listening") setMode("idle");
+    };
+
+    state.micStarting = true;
+    state.listening = true;
+    setMode("listening");
+    try {
+      r.start(); /* synchronous, directly in the tap handler */
+    } catch (e) {
+      state.recog = null;
+      state.listening = false;
+      state.micStarting = false;
+      setMode("idle");
+      var nm = e && e.name ? e.name : "";
+      if (micNoteEl) micNoteEl.textContent = nm === "NotAllowedError" ? L.micNotAllowed : L.micAborted;
     }
   }
 
   /* ---------- Conversation & Shared Menu Canvas ---------- */
-  function addMsg(text, who) {
+  function isIntroText(text) {
+    var t = String(text || "").trim();
+    return t === COPY.en.intro || t === COPY.fi.intro;
+  }
+
+  function isIntroBubble(el) {
+    return !!el && el.classList && el.classList.contains("ll-msg") &&
+      (el.getAttribute("data-ll-intro") === "1" || (el.classList.contains("lumi") && isIntroText(el.textContent)));
+  }
+
+  /* Remove any consecutive duplicate intro bubbles (keep the last one) */
+  function dedupeIntros() {
+    if (!chatEl) return;
+    var kids = Array.prototype.slice.call(chatEl.children);
+    for (var i = kids.length - 1; i > 0; i--) {
+      if (isIntroBubble(kids[i]) && isIntroBubble(kids[i - 1])) chatEl.removeChild(kids[i - 1]);
+    }
+  }
+
+  function chatIsOnlyIntro() {
+    if (!chatEl || !chatEl.children.length) return false;
+    for (var i = 0; i < chatEl.children.length; i++) {
+      if (!isIntroBubble(chatEl.children[i])) return false;
+    }
+    return true;
+  }
+
+  /* Show the intro exactly once: update an existing intro bubble in place instead of appending a duplicate */
+  function showIntro(reuseAny) {
+    if (!chatEl) return;
+    var intro = COPY[state.lang].intro;
+    dedupeIntros();
+    var target = null;
+    var last = chatEl.lastElementChild;
+    if (isIntroBubble(last)) target = last;
+    else if (reuseAny && chatIsOnlyIntro()) target = chatEl.lastElementChild;
+    if (!target && chatEl.children.length === 0) target = null;
+    if (target) {
+      target.textContent = intro;
+      target.setAttribute("data-ll-intro", "1");
+    } else {
+      addMsg(intro, "lumi", true);
+    }
+    dedupeIntros();
+  }
+
+  function addMsg(text, who, introFlag) {
+    var introLike = who === "lumi" && (introFlag || isIntroText(text));
+    var last = chatEl.lastElementChild;
+    if (introLike && isIntroBubble(last)) {
+      last.textContent = text;
+      last.setAttribute("data-ll-intro", "1");
+      dedupeIntros();
+      return;
+    }
     var div = document.createElement("div");
     div.className = "ll-msg " + who;
+    if (introLike) div.setAttribute("data-ll-intro", "1");
     div.textContent = text;
     chatEl.appendChild(div);
     while (chatEl.children.length > 8) chatEl.removeChild(chatEl.firstChild);
@@ -863,6 +1021,18 @@
     renderChips();
     renderCanvas();
     if (state.detailId) openDrinkDetail(state.detailId);
+    if (chatEl && state.greeted) {
+      dedupeIntros();
+      if (chatIsOnlyIntro()) {
+        var ib = chatEl.lastElementChild;
+        if (ib.textContent !== L.intro) ib.textContent = L.intro;
+        ib.setAttribute("data-ll-intro", "1");
+      }
+      /* Refresh a visible mic hint in the current language */
+      if (micNoteEl && micNoteEl.textContent && state.micNoteCode) {
+        micNoteEl.textContent = micErrorMessage(state.micNoteCode);
+      }
+    }
   }
 
   function setSide(side) {
@@ -897,9 +1067,10 @@
     if (!state.greeted) {
       state.greeted = true;
       chatEl.innerHTML = "";
-      var intro = COPY[state.lang].intro;
-      addMsg(intro, "lumi");
-      speakText(intro);
+      showIntro(true);
+      speakText(COPY[state.lang].intro);
+    } else {
+      dedupeIntros();
     }
   }
 
@@ -941,9 +1112,8 @@
     replayBtn.addEventListener("click", function () {
       state.muted = false;
       syncUI();
-      var intro = COPY[state.lang].intro;
-      addMsg(intro, "lumi");
-      speakText(intro);
+      showIntro(true);
+      speakText(COPY[state.lang].intro);
     });
 
     muteBtn.addEventListener("click", function () {
