@@ -39,7 +39,8 @@
       <p class="eyebrow" data-t="eyebrow">Smart Café Coffee Bags · From Finland to the world</p>
       <h1 data-t="heroTitle">Five coffee bags. Three sizes. One 100% Arabica coffee.</h1>
       <p class="lead" data-t="heroLead">100% matte charcoal-black pouches in 250 g, 500 g and 1 kg. Choose whole bean or filter ground and reserve your bags with a pre-order reservation — for Finland, the Nordics &amp; EU, and worldwide.</p>
-      <p class="hero-note" data-t="heroNote">Price confirmed on pre-order. Prices for Finland and the EU include 13.5% Finnish VAT (ALV 13,5 %).</p>
+      <p class="vat-chip-row"><span class="vat-chip" id="heroVatChip">13.5% Finnish VAT (ALV 13,5 %)</span></p>
+      <p class="hero-note" id="heroNote" data-t="heroNote">Price confirmed on pre-order. Prices for Finland and the EU include 13.5% Finnish VAT (ALV 13,5 %).</p>
     </section>
 
     <section class="wrap products" id="products" aria-labelledby="productsTitle">
@@ -81,6 +82,15 @@
         </div>
         <p class="ship-note" id="regionNote" aria-live="polite"></p>
         <p class="vat-note" id="regionVat"></p>
+        <div class="courier-strip" id="courierStrip">
+          <span class="courier-label" data-t="courierLabel">Tracked door-to-door from Helsinki:</span>
+          <ul class="courier-pills" aria-label="Tracked carriers">
+            <li>UPS Express Saver</li>
+            <li>Posti EMS</li>
+            <li>PostNord</li>
+            <li>Matkahuolto</li>
+          </ul>
+        </div>
         <div class="ship-boxes">
           <img src="assets/shipping-boxes-3-sizes.webp" alt="" id="boxImg" width="1200" height="675" loading="eager" decoding="async">
           <div>
