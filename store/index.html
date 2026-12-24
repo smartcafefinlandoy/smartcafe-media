@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Smart Café Store · Coffee bags · Smart Café Finland Oy</title>
+  <meta name="description" content="Smart Café Finland Oy coffee bags in 250 g, 500 g and 1 kg: Metallic Duo Edition, Nordic Turquoise, Sakura Pink, Lumi Duo Reserve and Office Blend. 100% roasted Arabica coffee. Pre-order reservations for Finland, EU and worldwide.">
+  <meta name="theme-color" content="#070c1b">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://smartcafe.fi/store/">
+  <link rel="icon" href="../icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="../design-system/tokens.css">
+  <link rel="stylesheet" href="store.css">
+</head>
+<body>
+  <a class="skip" href="#main" data-t="skip">Skip to content</a>
+
+  <header class="topbar">
+    <a class="brand" href="../" aria-label="Smart Café Finland Oy">
+      <img src="../assets/smart-cafe-logo-round.svg" alt="" width="40" height="40">
+      <span class="brand-name"><strong>Smart Café</strong><small>Finland Oy</small></span>
+    </a>
+    <a class="back" href="../"><span aria-hidden="true">←</span> <span data-t="backHome">smartcafe.fi</span></a>
+    <div class="top-tools">
+      <div class="lang" role="group" aria-label="Language / Kieli">
+        <button type="button" data-lang="fi" aria-pressed="false">FI</button>
+        <span aria-hidden="true">|</span>
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      </div>
+      <a class="cart-badge" href="#preorder" id="cartBadge">
+        <span data-t="cartLabel">Pre-Order</span> · <span id="cartCount">0</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero wrap">
+      <p class="eyebrow" data-t="eyebrow">Smart Café Coffee Bags · From Finland to the world</p>
+      <h1 data-t="heroTitle">Five coffee bags. Three sizes. One 100% Arabica coffee.</h1>
+      <p class="lead" data-t="heroLead">100% matte charcoal-black pouches in 250 g, 500 g and 1 kg. Choose whole bean or filter ground and reserve your bags with a pre-order reservation — for Finland, the Nordics &amp; EU, and worldwide.</p>
+      <p class="hero-note" data-t="heroNote">Price confirmed on pre-order. Prices for Finland and the EU include 13.5% Finnish VAT (ALV 13,5 %).</p>
+    </section>
+
+    <section class="wrap products" id="products" aria-labelledby="productsTitle">
+      <h2 id="productsTitle" class="sr-only" data-t="productsTitle">Coffee bags</h2>
+      <article class="glass bundle" id="bundleCard" aria-labelledby="bundleName"></article>
+      <div class="grid" id="productGrid"></div>
+    </section>
+
+    <section class="wrap lumi-brew" id="scanBrew" aria-labelledby="brewTitle">
+      <div class="glass panel brew-card">
+        <div class="brew-copy">
+          <p class="eyebrow" data-t="brewEyebrow">Scan &amp; Brew with Live Lumi</p>
+          <h2 id="brewTitle" data-t="brewTitle">Every box opens a face-to-face moment with Lumi</h2>
+          <p class="muted" data-t="brewText">Scan the code on your Smart Café box with your phone camera and Lumi greets you face to face on smartcafe.fi, guiding you step by step to brew your coffee — a hot paper cup or an iced clear cup.</p>
+          <ul class="brew-chips">
+            <li data-t="brewHot">Hot · paper cup</li>
+            <li data-t="brewIced">Iced · clear cup</li>
+            <li data-t="brewLang">English &amp; Finnish</li>
+          </ul>
+        </div>
+        <div class="brew-visual" aria-hidden="true">
+          <span class="cup cup-hot"></span>
+          <span class="cup cup-iced"></span>
+          <span class="scan-ring"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap shipping" id="shipping" aria-labelledby="shipTitle">
+      <div class="glass panel">
+        <div class="ship-head">
+          <h2 id="shipTitle" data-t="shipTitle">Shipping region</h2>
+          <span class="transit" id="transitBadge" aria-live="polite"></span>
+        </div>
+        <div class="regions" role="group" aria-labelledby="shipTitle" id="regionPills">
+          <button type="button" class="region" data-region="fi" aria-pressed="true" data-t="regionFi">Finland</button>
+          <button type="button" class="region" data-region="eu" aria-pressed="false" data-t="regionEu">Nordics &amp; EU</button>
+          <button type="button" class="region" data-region="world" aria-pressed="false" data-t="regionWorld">Worldwide Express</button>
+        </div>
+        <p class="ship-note" id="regionNote" aria-live="polite"></p>
+        <p class="vat-note" id="regionVat"></p>
+        <div class="ship-boxes">
+          <img src="assets/shipping-boxes-3-sizes.webp" alt="" id="boxImg" width="1200" height="675" loading="eager" decoding="async">
+          <div>
+            <h3 data-t="boxTitle">Our 3 shipping box sizes</h3>
+            <ul class="box-list">
+              <li><strong data-t="boxS">Small S: 220×160×90 mm</strong> <span data-t="boxSCap">for 1–2 × 250 g</span></li>
+              <li><strong data-t="boxM">Medium M: 310×230×125 mm</strong> <span data-t="boxMCap">for 4–6 × 250 g or 2 × 500 g</span></li>
+              <li><strong data-t="boxL">Large L / B2B: 420×320×240 mm</strong> <span data-t="boxLCap">for 10–12 × 250 g or 6 × 1 kg</span></li>
+            </ul>
+            <p class="muted small" data-t="boxPick">The box is chosen to fit your pre-order. Shipping cost and delivery time are confirmed on pre-order.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap preorder" id="preorder" aria-labelledby="preorderTitle">
+      <div class="glass panel tray">
+        <h2 id="preorderTitle" data-t="trayTitle">Your pre-order</h2>
+        <div id="trayLines" class="tray-lines"></div>
+        <dl class="breakdown" id="breakdown"></dl>
+        <p class="tray-transit"><span class="transit" id="trayTransit"></span></p>
+
+        <div class="gift">
+          <label class="switch">
+            <input type="checkbox" id="giftToggle">
+            <span class="switch-ui" aria-hidden="true"></span>
+            <span class="switch-label"><strong data-t="giftTitle">Gift from Finland</strong><small data-t="giftSub">Mark this pre-order as a gift sent from Finland</small></span>
+          </label>
+          <div class="gift-fields" id="giftFields" hidden>
+            <div class="field">
+              <label for="giftMsg" data-t="giftMsgLabel">Gift message (optional)</label>
+              <textarea id="giftMsg" maxlength="200" rows="3"></textarea>
+            </div>
+            <p class="lumi-greet" id="lumiGreet"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass panel form-panel">
+        <h2 data-t="formTitle">Pre-order reservation</h2>
+        <p class="muted" data-t="formLead">Reserve your bags with no obligation and no payment. We confirm price, delivery and payment with you by email before anything is ordered.</p>
+
+        <form id="reserveForm" novalidate>
+          <div class="field">
+            <label for="fName" data-t="fName">Name</label>
+            <input id="fName" name="name" type="text" autocomplete="name" maxlength="80" required>
+            <p class="err" id="eName" hidden></p>
+          </div>
+          <div class="field">
+            <label for="fEmail" data-t="fEmail">Email</label>
+            <input id="fEmail" name="email" type="email" autocomplete="email" inputmode="email" maxlength="120" required>
+            <p class="err" id="eEmail" hidden></p>
+          </div>
+          <div class="field">
+            <label for="fCountry" data-t="fCountry">Country</label>
+            <input id="fCountry" name="country" type="text" autocomplete="country-name" maxlength="60" required>
+            <p class="err" id="eCountry" hidden></p>
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label for="fCity" data-t="fCity">Delivery city</label>
+              <input id="fCity" name="city" type="text" autocomplete="address-level2" maxlength="60" required>
+              <p class="err" id="eCity" hidden></p>
+            </div>
+            <div class="field">
+              <label for="fPost" data-t="fPost">Postal code</label>
+              <input id="fPost" name="postal" type="text" autocomplete="postal-code" maxlength="12" required>
+              <p class="err" id="ePost" hidden></p>
+            </div>
+          </div>
+          <p class="err" id="eTray" hidden></p>
+          <p class="privacy-note" data-t="privacyNote">Your details are used only to confirm your pre-order. Nothing is charged.</p>
+          <button class="btn primary" type="submit" id="reserveBtn" data-t="reserveBtn">Reserve pre-order</button>
+        </form>
+
+        <div class="confirm glass" id="confirm" hidden tabindex="-1" aria-live="polite">
+          <h3 data-t="confirmTitle">Your pre-order reservation summary</h3>
+          <p class="muted" data-t="confirmLead">Nothing has been charged and no order has been placed yet. Send the summary to us by email, or copy it and send it later.</p>
+          <pre id="summaryText" class="summary"></pre>
+          <div class="confirm-actions">
+            <a class="btn primary" id="mailtoBtn" href="mailto:info@smartcafe.fi" data-t="sendEmail">Send by email</a>
+            <button class="btn ghost" type="button" id="copyBtn" data-t="copyBtn">Copy Pre-Order Summary</button>
+          </div>
+          <p class="copy-status" id="copyStatus" role="status"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap pay" aria-labelledby="payTitle">
+      <div class="glass panel">
+        <h2 id="payTitle" data-t="payTitle">Payment method</h2>
+        <ul class="pay-list">
+          <li><strong>PayPal Business</strong> <span class="pill" data-t="payPaypal">Opens as soon as PayPal Business checkout verification is complete</span></li>
+          <li><strong>Paytrail / Stripe</strong> <span class="pill" data-t="payNext">Coming next</span></li>
+        </ul>
+        <p class="muted" data-t="payNote">Until online payment opens, pre-order reservations are free of charge and without obligation.</p>
+      </div>
+    </section>
+
+    <section class="wrap legal" aria-labelledby="legalTitle">
+      <div class="glass panel">
+        <h2 id="legalTitle" data-t="legalTitle">Seller information &amp; consumer rights</h2>
+        <div class="legal-grid">
+          <div>
+            <h3 data-t="sellerTitle">Seller</h3>
+            <p>Smart Café Finland Oy<br><span data-t="bid">Business ID</span> 3657319-3<br>Erottajankatu 2, 00120 Helsinki, <span data-t="finland">Finland</span><br><a href="mailto:info@smartcafe.fi">info@smartcafe.fi</a><br><a href="tel:+358413127330">+358 41 312 7330</a></p>
+          </div>
+          <div>
+            <h3 data-t="wdTitle">14-day right of withdrawal</h3>
+            <p data-t="wdText">A pre-order reservation is not a purchase and does not bind you. When online sales open, consumers have a 14-day right of withdrawal under EU and Finnish consumer law for distance contracts. You can send a withdrawal request to us at any time.</p>
+            <a class="btn ghost small" id="withdrawLink" href="mailto:info@smartcafe.fi" data-t="wdLink">Withdrawal request</a>
+          </div>
+          <div>
+            <h3 data-t="privTitle">Privacy</h3>
+            <p data-t="privText">The details you enter (name, email, country, delivery city and postal code) are used only to confirm your pre-order. This page does not send your details to any server; the summary is created in your browser and sent only if you choose to email it.</p>
+            <a href="../#legal" data-t="privLink">Privacy Policy on smartcafe.fi</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot wrap">
+    <p>© 2026 Smart Café Finland Oy · <span data-t="bid">Business ID</span> 3657319-3 · <a href="../">smartcafe.fi</a></p>
+  </footer>
+
+  <script src="store.js" defer></script>
+</body>
+</html>
