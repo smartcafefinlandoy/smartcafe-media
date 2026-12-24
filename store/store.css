@@ -139,9 +139,16 @@ input[aria-invalid="true"]{border-color:var(--sc-pink)}
   .legal-grid{grid-template-columns:repeat(3,1fr)}
 }
 @media (max-width:520px){
+  .topbar{gap:6px;padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}
+  .brand img{width:34px;height:34px}
   .brand-name{display:none}
+  .back{padding:6px 4px;font-size:13px}
+  .back [data-t="backHome"]{display:none}
+  .top-tools{gap:6px;min-width:0}
+  .lang{padding:2px 4px}
+  .lang button{padding:5px 7px;font-size:13px;min-height:32px}
+  .cart-badge{padding:6px 10px;font-size:13px;min-height:36px}
   .hero{padding-top:28px}
-  .cart-badge{padding:8px 10px}
   .panel{padding:18px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
