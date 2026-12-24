@@ -18,8 +18,8 @@
       s_zero: "0g Added", s_light: "Light", s_classic: "Classic",
       c_high: "High", c_medium: "Medium", c_free: "Caffeine-Free",
       oat: "Oat-friendly",
-      wbLabel: "Wellness · planned preview drink-style indicators",
-      wbNote: "Wellness badges are planned preview drink-style indicators — final sugar, caffeine and milk-option details are confirmed before launch."
+      wbLabel: "Wellness · drink-style indicators",
+      wbNote: "Wellness badges indicate drink style — final sugar, caffeine and milk-option details are confirmed at each café."
     },
     fi: {
       walkTitle: "Ei sovelluspakkoa — tule ja lähimaksa",
@@ -33,8 +33,8 @@
       s_zero: "0g lisättyä", s_light: "Kevyt", s_classic: "Klassinen",
       c_high: "Korkea", c_medium: "Keskitaso", c_free: "Kofeiiniton",
       oat: "Kauraystävällinen",
-      wbLabel: "Hyvinvointi · suunnitellut juomatyylin esikatseluindikaattorit",
-      wbNote: "Hyvinvointimerkit ovat suunniteltuja juomatyylin esikatseluindikaattoreita — lopulliset sokeri-, kofeiini- ja maitovaihtoehtotiedot vahvistetaan ennen avausta."
+      wbLabel: "Hyvinvointi · juomatyylin merkit",
+      wbNote: "Hyvinvointimerkit kuvaavat juomatyyliä — lopulliset sokeri-, kofeiini- ja maitovaihtoehdot vahvistetaan kahvilakohtaisesti."
     }
   };
 
