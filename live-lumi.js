@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Smart Café Finland Oy — Live Two-Way Talking Lumi (Preview Only, EUR 0)
+   Smart Café Finland Oy — Lotus-style Full-Bleed Face-to-Face Live Lumi (EUR 0)
    100% in-house vanilla JS. Zero external CDNs/APIs. Zero third-party libs.
    ========================================================================== */
 (function () {
@@ -9,7 +9,7 @@
 
   var MENU = [{"id":"pk","en":"Pink Iced Latte","fi":"Pink Jäälatte","den":"Smooth, berry-inspired pink latte in our signature style.","dfi":"Pehmeä, marjaisa pink latte raikkaassa studio-tyylissä.","price":null,"multi":false},{"id":"01","en":"Espresso","fi":"Espresso","den":"Full-bodied espresso with a smooth crema — a classic from the Smart Café Coffee Collection.","dfi":"Täyteläinen espresso ja pehmeä crema – klassikko Smart Café Finland Oy:n omasta kahvivalikoimasta.","price":2.49,"open":1.99,"multi":false},{"id":"02","en":"Americano","fi":"Americano","den":"Espresso character, a longer coffee moment. Black, hot or over ice.","dfi":"Espresson luonne, pidempi kahvihetki. Mustana kuumana tai jäillä.","price":2.79,"open":2.29,"multi":true},{"id":"03","en":"Café au Lait","fi":"Maitokahvi","den":"A gentle combination of coffee and milk for your everyday break.","dfi":"Kahvin ja maidon lempeä yhdistelmä arjen taukoon.","price":3.19,"open":2.69,"multi":false},{"id":"04","en":"Southeast Asian White Coffee","fi":"Kaakkoisaasialainen valkoinen kahvi","den":"A mellow white-coffee flavour profile inspired by Southeast Asian coffee traditions.","dfi":"Valkoisen kahvin pehmeä makumaailma. Kaakkois-Aasian kahviperinteestä inspiroitunut vaihtoehto.","price":3.49,"open":2.99,"multi":false},{"id":"05","en":"Americano Latte","fi":"Americano Latte","den":"A mellow meeting of a longer coffee and milk.","dfi":"Pitkän kahvin ja maidon pehmeä kohtaaminen.","price":3.29,"open":2.79,"multi":true},{"id":"06","en":"Cappuccino","fi":"Cappuccino","den":"Espresso, milk and airy milk foam in a classic combination.","dfi":"Espressoa, maitoa ja ilmavaa maitovaahtoa klassiseen tapaan.","price":3.29,"open":2.79,"multi":true},{"id":"07","en":"Dry Cappuccino","fi":"Kuiva cappuccino","den":"A foam-forward cappuccino with a light, airy texture.","dfi":"Vaahtopainotteinen cappuccino sinulle, joka pidät ilmavasta rakenteesta.","price":3.29,"open":2.79,"multi":false},{"id":"08","en":"Wet Cappuccino","fi":"Märkä cappuccino","den":"A milk-forward cappuccino with a smooth, full texture.","dfi":"Maitopainotteinen cappuccino, jonka suutuntuma on pehmeä ja täyteläinen.","price":3.29,"open":2.79,"multi":false},{"id":"09","en":"Flat White","fi":"Flat White","den":"Espresso flavour and finely textured milk foam in a balanced cup.","dfi":"Espresson maku ja hienojakoinen maitovaahto tasapainoisessa kupissa.","price":3.49,"open":2.99,"multi":true},{"id":"10","en":"Italian Latte","fi":"Italialainen latte","den":"A smooth classic of espresso and milk, also planned over ice.","dfi":"Espresson ja maidon pehmeä klassikko. Myös jäillä suunniteltuun valikoimaan.","price":3.49,"open":2.99,"multi":true},{"id":"11","en":"Caramel Latte","fi":"Karamellilatte","den":"A mellow latte with sweet caramel flavour.","dfi":"Latten pehmeyttä ja karamellin makeaa makua.","price":3.69,"open":3.19,"multi":true},{"id":"12","en":"Vanilla Latte","fi":"Vaniljalatte","den":"A gentle milk coffee with a rounded vanilla flavour.","dfi":"Maitokahvin lempeys kohtaa vaniljan pyöreän makumaailman.","price":3.69,"open":3.19,"multi":true},{"id":"13","en":"Hazelnut Latte","fi":"Hasselpähkinälatte","den":"A soft latte base with a hazelnut flavour note.","dfi":"Latten pehmeä pohja, hasselpähkinäinen makuvivahde.","price":3.69,"open":3.19,"multi":true},{"id":"14","en":"Caramel Sea Salt Latte","fi":"Suolakaramellilatte","den":"Sweet caramel and a salty note in a smooth latte.","dfi":"Makean karamellin ja suolaisen vivahteen yhdistelmä lattejuomassa.","price":3.89,"open":3.39,"multi":true},{"id":"15","en":"Mocha","fi":"Mokka","den":"A rich meeting of coffee and chocolate.","dfi":"Kahvin ja suklaan täyteläinen kohtaaminen.","price":3.79,"open":3.29,"multi":true},{"id":"16","en":"Caramel Macchiato","fi":"Karamellimacchiato","den":"Layers of espresso, milk and caramel flavour.","dfi":"Espresson, maidon ja karamellin kerroksellinen makumaailma.","price":3.79,"open":3.29,"multi":true},{"id":"17","en":"Middle Eastern Mocaccino","fi":"Lähi-idän mocaccino","den":"A mocaccino inspired by Middle Eastern flavours. The recipe will be confirmed before launch.","dfi":"Mocaccino Lähi-idän makumaailmasta inspiroituneena. Resepti tarkentuu ennen avausta.","price":3.79,"open":3.29,"multi":false},{"id":"18","en":"Caramel Sea Salt Mocha","fi":"Suolakaramellimokka","den":"Chocolate mocha, sweet caramel and a salty note.","dfi":"Suklaista mokkaa, karamellin makeutta ja suolaista vivahdetta.","price":3.99,"open":3.49,"multi":true},{"id":"19","en":"Japanese Green Tea Coffee","fi":"Japanilainen vihreä tee -kahvi","den":"A planned combination of green tea and coffee. The recipe will be confirmed before launch.","dfi":"Vihreän teen ja kahvin suunniteltu yhdistelmä. Resepti vahvistetaan ennen avausta.","price":3.99,"open":3.49,"multi":false},{"id":"20","en":"Hazelnut Matcha Latte","fi":"Hasselpähkinä-matchalatte","den":"Green matcha flavour and a hazelnut note with the softness of milk.","dfi":"Matchan vihreä makumaailma ja hasselpähkinäinen vivahde maidon pehmeydessä.","price":3.99,"open":3.49,"multi":true},{"id":"21","en":"Matcha Latte","fi":"Matchalatte","den":"The green character of matcha with the softness of milk. A classic matcha latte planned hot or iced.","dfi":"Matchan vihreä makumaailma ja maidon pehmeys. Klassinen matchalatte kuumana tai jäillä suunniteltuun valikoimaan.","price":3.99,"open":3.49,"multi":true},{"id":"22","en":"Strawberry Matcha Latte","fi":"Mansikka-matchalatte","den":"Strawberry notes, a soft milk base and green matcha. A new planned flavour.","dfi":"Mansikan marjaisuutta, pehmeää maitopohjaa ja vihreää matchaa. Uusi suunniteltu makuvaihtoehto.","price":3.99,"open":3.49,"multi":true},{"id":"23","en":"Mango Matcha Latte","fi":"Mango-matchalatte","den":"Fruity mango flavour meets the green character of matcha. A new planned flavour.","dfi":"Mangon hedelmäinen makumaailma kohtaa matchan vihreän luonteen. Uusi suunniteltu makuvaihtoehto.","price":3.99,"open":3.49,"multi":true},{"id":"24","en":"Vanilla Matcha Latte","fi":"Vanilja-matchalatte","den":"Rounded vanilla flavour and a mellow matcha latte. A new planned flavour.","dfi":"Vaniljan pyöreä maku ja pehmeä matchalatte. Uusi suunniteltu makuvaihtoehto.","price":3.99,"open":3.49,"multi":true},{"id":"25","en":"Coconut Matcha Latte","fi":"Kookos-matchalatte","den":"A matcha latte inspired by coconut flavour. The milk or plant-based composition will be confirmed with the recipe.","dfi":"Kookoksen makumaailmasta inspiroitunut matchalatte. Maidon tai kasvipohjan koostumus vahvistetaan reseptin mukana.","price":3.99,"open":3.49,"multi":true},{"id":"26","en":"Caramel Matcha Latte","fi":"Karamelli-matchalatte","den":"A sweet caramel note with green matcha flavour. A new planned flavour.","dfi":"Karamellin makea vivahde ja matchan vihreä makumaailma. Uusi suunniteltu makuvaihtoehto.","price":3.99,"open":3.49,"multi":true},{"id":"27","en":"Hazelnut Milk","fi":"Hasselpähkinämaito","den":"A milk-based hazelnut-flavoured option without coffee.","dfi":"Maitopohjainen, hasselpähkinän makuinen vaihtoehto ilman kahvia.","price":2.79,"open":2.29,"multi":false},{"id":"28","en":"Caramel Sea Salt Chocolate","fi":"Suolakaramellikaakao","den":"Rich cocoa with the sweet-and-salty flavour of salted caramel.","dfi":"Kaakaon täyteläisyys ja suolakaramellin makean suolainen vivahde.","price":3.49,"open":2.99,"multi":true},{"id":"29","en":"Hazelnut Milk Chocolate","fi":"Hasselpähkinäkaakao","den":"Chocolate cocoa with a hazelnut flavour.","dfi":"Suklainen kaakao ja hasselpähkinäinen makumaailma.","price":3.49,"open":2.99,"multi":true},{"id":"30","en":"Milk Chocolate","fi":"Maitokaakao","den":"Smooth milk-based cocoa. Your own moment without coffee.","dfi":"Pehmeä, maitopohjainen kaakao. Oma hetki ilman kahvia.","price":3.29,"open":2.79,"multi":true}];
 
-  /* Exact Wellness mapping from v10.js (planned preview drink-style indicators) */
+  /* Exact Wellness mapping from v10.js (planned drink-style indicators) */
   var WELLNESS = {
     pk:{s:"classic",c:"medium",oat:true},
     "01":{s:"zero",c:"high",oat:false}, "02":{s:"zero",c:"high",oat:false}, "03":{s:"zero",c:"medium",oat:true}, "04":{s:"light",c:"medium",oat:true},
@@ -38,11 +38,17 @@
       micLabel: "Talk to Lumi",
       placeholder: "Ask about drinks, oat milk, matcha...",
       send: "Send",
+      start: "Start conversation",
+      hideMenu: "Hide menu",
+      ctlVoice: "Voice",
+      ctlMenu: "Menu",
+      ctlType: "Type",
+      ctlEnd: "End",
       intro: "Hi, we're Lumi from Smart Café. From the happiest country in the world, Finland.",
       canvasFeatured: "Featured drinks",
       canvasMatches: "Matching drinks",
       canvasCount: function (n) { return n + (n === 1 ? " drink" : " drinks"); },
-      canvasNote: "Tap any cup for ingredients, allergens & planned preview details.",
+      canvasNote: "Tap any cup for ingredients, allergens & drink details.",
       back: "← Back to drinks",
       serveLabel: "Serve",
       serveHot: "Hot · paper cup",
@@ -50,11 +56,11 @@
       serveMulti: "Hot paper cup or clear iced cup",
       priceLabel: "Planned price",
       openLabel: "Opening offer",
-      tbc: "Preview",
-      wellnessLabel: "Wellness (preview)",
+      tbc: "—",
+      wellnessLabel: "Wellness",
       ingTitle: "Planned ingredients",
       allTitle: "Allergens & milk options",
-      disclaimer: "Planned preview details — final ingredients, allergen charts and nutrition are confirmed before launch.",
+      disclaimer: "Final ingredients, allergen charts and nutrition are confirmed before launch.",
       s_zero: "0g Added", s_light: "Light", s_classic: "Classic",
       c_high: "High caff", c_medium: "Med caff", c_free: "Caffeine-Free",
       oat: "Oat-friendly",
@@ -93,11 +99,17 @@
       micLabel: "Puhu Lumille",
       placeholder: "Kysy juomista, kauramaidosta, matchasta...",
       send: "Lähetä",
+      start: "Aloita keskustelu",
+      hideMenu: "Piilota menu",
+      ctlVoice: "Ääni",
+      ctlMenu: "Menu",
+      ctlType: "Kirjoita",
+      ctlEnd: "Lopeta",
       intro: "Hei, me olemme Lumi Smart Cafesta, maailman onnellisimmasta maasta, Suomesta.",
       canvasFeatured: "Suosikkijuomat",
       canvasMatches: "Sopivat juomat",
       canvasCount: function (n) { return n + (n === 1 ? " juoma" : " juomaa"); },
-      canvasNote: "Napauta kuppia nähdäksesi ainekset, allergeenit ja esikatselutiedot.",
+      canvasNote: "Napauta kuppia nähdäksesi ainesosat, allergeenit ja juomatiedot.",
       back: "← Takaisin juomiin",
       serveLabel: "Tarjoilu",
       serveHot: "Kuuma · paperikuppi",
@@ -105,11 +117,11 @@
       serveMulti: "Kuuma paperikuppi tai kirkas jääkuppi",
       priceLabel: "Suunniteltu hinta",
       openLabel: "Avajaishinta",
-      tbc: "Esikatselu",
-      wellnessLabel: "Hyvinvointi (esikatselu)",
+      tbc: "—",
+      wellnessLabel: "Hyvinvointi",
       ingTitle: "Suunnitellut ainesosat",
       allTitle: "Allergeenit & maitovaihtoehdot",
-      disclaimer: "Suunnitellut esikatselutiedot — lopulliset ainesosat, allergeenitaulukot ja ravintoarvot vahvistetaan ennen avausta.",
+      disclaimer: "Lopulliset ainesosat, allergeenitaulukot ja ravintoarvot vahvistetaan ennen avausta.",
       s_zero: "0g lisättyä", s_light: "Kevyt", s_classic: "Klassinen",
       c_high: "Korkea kof.", c_medium: "Keskitaso", c_free: "Kofeiiniton",
       oat: "Kauraystävällinen",
@@ -159,7 +171,16 @@
     smoothLevel: 0.08,
     speakPulse: 0,
     listening: false,
-    micStarting: false
+    micStarting: false,
+    phase: "welcome",
+    menuOpen: false,
+    typeOpen: false,
+    subtitle: "",
+    subtitleWho: "lumi",
+    subtitleIsIntro: false,
+    subtitleTimer: null,
+    ambientPausedByLumi: false,
+    micNoteCode: ""
   };
 
   function getPageLang() {
@@ -340,8 +361,8 @@
           : "Here are our " + n + " oat-friendly iced drinks served in clear iced cups — tap any cup for ingredients and allergens.";
       } else if (match.kind === "zero-sugar") {
         msg = fi
-          ? "Löysimme " + n + " juomaa 0g lisättyä sokeria -esikatselumerkillä. Napauta kuppia nähdäksesi tarkemmat tiedot."
-          : "We found " + n + " drinks marked 0g added sugar in our preview menu. Tap any cup to inspect details.";
+          ? "Löysimme " + n + " juomaa, joissa on 0g lisättyä sokeria. Napauta kuppia nähdäksesi tarkemmat tiedot."
+          : "We found " + n + " drinks marked 0g added sugar. Tap any cup to inspect details.";
       } else if (match.kind === "matcha") {
         msg = fi
           ? "Tässä on matcha- ja vihreä tee -valikoimamme (" + n + " juomaa) — saatavilla sekä kuumana että jäillä."
@@ -370,6 +391,21 @@
   var langFiBtn, langEnBtn, chatEl, interimEl, canvasTitleEl, canvasCountEl, drinkGridEl, canvasNoteEl;
   var detailEl, chipsEl, micNoteEl, micBtn, inputEl, sendBtn, formEl;
 
+
+  /* ---------- Lotus-style Full-Bleed Face-to-Face Call Card DOM inside #lumiPanel ---------- */
+  var panel, card, stageEl, canvas, ctx, avatarFrame, statusText, sidePinkBtn, sideTurqBtn, muteBtn, closeBtn;
+  var langFiBtn, langEnBtn, subtitleEl, subtitleTextEl, welcomeEl, startBtn, menuSheetEl, menuHideBtn;
+  var canvasTitleEl, canvasCountEl, drinkGridEl, canvasNoteEl, detailEl, typeDrawerEl, chipsEl, micNoteEl;
+  var micBtn, inputEl, sendBtn, formEl, voiceBtn, menuBtn, typeBtn, endBtn, callbarEl;
+
+  var ICON_MIC =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<rect x="9" y="2" width="6" height="11" rx="3"></rect>' +
+      '<path d="M5 10a7 7 0 0 0 14 0"></path>' +
+      '<line x1="12" y1="17" x2="12" y2="21"></line>' +
+      '<line x1="8" y1="21" x2="16" y2="21"></line>' +
+    '</svg>';
+
   function buildUI() {
     panel = document.getElementById("lumiPanel");
     if (!panel || panel.getAttribute("data-ll-mounted") === "1") return;
@@ -377,6 +413,9 @@
     panel.classList.add("ll-active");
     panel.setAttribute("data-ll-side", state.side);
     panel.setAttribute("data-ll-state", state.mode);
+    panel.setAttribute("data-ll-phase", "welcome");
+    panel.setAttribute("data-ll-menu", "closed");
+    panel.setAttribute("data-ll-type", "closed");
 
     /* Preserve legacy IDs inside a hidden compatibility container so app.js setLang/setTheme never throw */
     var compat = document.createElement("div");
@@ -402,96 +441,149 @@
     card.setAttribute("aria-labelledby", "llTitle");
 
     card.innerHTML =
-      '<div class="ll-top">' +
-        '<div class="ll-brand">' +
-          '<span class="ll-live-pill"><span class="ll-dot"></span><span id="llStatusText">Ready</span></span>' +
-        '</div>' +
-        '<div class="ll-top-actions">' +
-          '<div class="ll-seg" role="group" aria-label="Language">' +
-            '<button type="button" id="llLangFi" aria-pressed="false">FI</button>' +
-            '<button type="button" id="llLangEn" aria-pressed="true">EN</button>' +
+      '<section class="ll-stage" id="llStage">' +
+        '<canvas class="ll-stage-canvas" id="llCanvas" width="440" height="640" aria-hidden="true"></canvas>' +
+        '<div class="ll-top">' +
+          '<div class="ll-brand">' +
+            '<span class="ll-live-pill"><span class="ll-dot"></span><span id="llStatusText">Ready</span></span>' +
+            '<h2 class="ll-stage-title" id="llTitle">Lumi · Smart Café</h2>' +
           '</div>' +
-          '<button type="button" class="ll-icon-btn" id="llMuteBtn" aria-pressed="false" title="Mute">🔊</button>' +
-          '<button type="button" class="ll-icon-btn" id="llCloseBtn" data-ll-close="1" title="Close">✕</button>' +
+          '<div class="ll-top-actions">' +
+            '<div class="ll-seg" role="group" aria-label="Language">' +
+              '<button type="button" id="llLangFi" aria-pressed="false">FI</button>' +
+              '<span class="ll-seg-sep" aria-hidden="true">|</span>' +
+              '<button type="button" id="llLangEn" aria-pressed="true">EN</button>' +
+            '</div>' +
+            '<button type="button" class="ll-icon-btn" id="llMuteBtn" aria-pressed="false" title="Mute">🔊</button>' +
+            '<button type="button" class="ll-icon-btn" id="llCloseBtn" data-ll-close="1" title="Close">✕</button>' +
+          '</div>' +
         '</div>' +
-      '</div>' +
-      '<div class="ll-stage">' +
-        '<div class="ll-portrait-wrap">' +
-          '<canvas class="ll-portrait-canvas" id="llCanvas" width="156" height="156" aria-hidden="true"></canvas>' +
+        '<div class="ll-portrait-wrap" id="llPortraitWrap">' +
+          '<div class="ll-halo-glow" aria-hidden="true"></div>' +
           '<div class="ll-avatar-frame" id="llAvatarFrame">' +
             '<img src="icons/lumi-main.png" alt="Lumi">' +
             '<span class="ll-blink-overlay" aria-hidden="true"></span>' +
           '</div>' +
         '</div>' +
-        '<div class="ll-stage-meta">' +
-          '<h2 class="ll-stage-title" id="llTitle">Lumi · Smart Café</h2>' +
-          '<p class="ll-stage-sub" id="llSub">Live two-way voice · EN &amp; FI</p>' +
-          '<div class="ll-voice-row">' +
+        '<div class="ll-subtitle" id="llSubtitle" aria-live="polite" hidden>' +
+          '<span class="ll-subtitle-who" id="llSubtitleWho" aria-hidden="true"></span>' +
+          '<span class="ll-subtitle-text" id="llSubtitleText"></span>' +
+        '</div>' +
+        '<div class="ll-welcome" id="llWelcome">' +
+          '<div class="ll-voice-row" role="group" aria-label="Voice">' +
             '<button type="button" class="ll-side-btn" id="llSidePink" data-side="pink" aria-pressed="true"><i></i><span>Sakura Pink · Female</span></button>' +
             '<button type="button" class="ll-side-btn" id="llSideTurq" data-side="turquoise" aria-pressed="false"><i></i><span>Nordic Turquoise · Male</span></button>' +
-            '<button type="button" class="ll-replay-btn" id="llReplayBtn">▶ Intro</button>' +
           '</div>' +
+          '<button type="button" class="ll-start-btn" id="llStartBtn">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"></path></svg>' +
+            '<span id="llStartLabel">Start conversation</span>' +
+          '</button>' +
         '</div>' +
-      '</div>' +
-      '<div class="ll-body" id="llBody">' +
-        '<div class="ll-chat" id="llChat" aria-live="polite"></div>' +
-        '<div class="ll-interim" id="llInterim" aria-live="polite"></div>' +
-        '<section class="ll-canvas-box" aria-label="Shared Menu Canvas">' +
-          '<div class="ll-canvas-head">' +
-            '<span class="ll-canvas-title" id="llCanvasTitle">Featured drinks</span>' +
-            '<span class="ll-canvas-count" id="llCanvasCount">4 drinks</span>' +
-          '</div>' +
+      '</section>' +
+      '<section class="ll-menu-sheet" id="llMenuSheet" aria-label="Shared Menu Canvas" aria-hidden="true">' +
+        '<div class="ll-sheet-grip" aria-hidden="true"></div>' +
+        '<div class="ll-canvas-head">' +
+          '<span class="ll-canvas-title" id="llCanvasTitle">Featured drinks</span>' +
+          '<span class="ll-canvas-count" id="llCanvasCount">4 drinks</span>' +
+          '<button type="button" class="ll-hide-menu" id="llMenuHide">Hide menu</button>' +
+        '</div>' +
+        '<div class="ll-sheet-scroll" id="llBody">' +
           '<div class="ll-drink-grid" id="llDrinkGrid"></div>' +
           '<p class="ll-canvas-note" id="llCanvasNote"></p>' +
-        '</section>' +
-        '<div class="ll-detail" id="llDetail" hidden></div>' +
-      '</div>' +
-      '<div class="ll-foot">' +
+          '<div class="ll-detail" id="llDetail" hidden></div>' +
+        '</div>' +
+      '</section>' +
+      '<div class="ll-type-drawer" id="llTypeDrawer" hidden>' +
         '<div class="ll-chips" id="llChips" role="list"></div>' +
         '<p class="ll-mic-note" id="llMicNote" role="status"></p>' +
         '<form class="ll-composer" id="llForm">' +
-          '<button type="button" class="ll-mic-btn" id="llMicBtn" aria-pressed="false" aria-label="Talk to Lumi">' +
-            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-              '<rect x="9" y="2" width="6" height="11" rx="3"></rect>' +
-              '<path d="M5 10a7 7 0 0 0 14 0"></path>' +
-              '<line x1="12" y1="17" x2="12" y2="21"></line>' +
-              '<line x1="8" y1="21" x2="16" y2="21"></line>' +
-            '</svg>' +
-          '</button>' +
           '<input class="ll-input" id="llInput" type="text" maxlength="220" autocomplete="off">' +
           '<button class="ll-send-btn" id="llSendBtn" type="submit">Send</button>' +
         '</form>' +
+      '</div>' +
+      '<div class="ll-callbar" id="llCallbar" hidden>' +
+        '<button type="button" class="ll-ctl" id="llVoiceBtn" aria-label="Voice">' +
+          '<span class="ll-ctl-ico"><span class="ll-voice-dots"><i class="p"></i><i class="t"></i></span></span>' +
+          '<span class="ll-ctl-label" id="llVoiceLabel">Voice</span>' +
+        '</button>' +
+        '<button type="button" class="ll-ctl" id="llMenuBtn" aria-pressed="false" aria-label="Menu">' +
+          '<span class="ll-ctl-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h10"></path></svg></span>' +
+          '<span class="ll-ctl-label" id="llMenuLabel">Menu</span>' +
+        '</button>' +
+        '<button type="button" class="ll-mic-btn" id="llMicBtn" aria-pressed="false" aria-label="Talk to Lumi">' + ICON_MIC + '</button>' +
+        '<button type="button" class="ll-ctl" id="llTypeBtn" aria-pressed="false" aria-label="Type">' +
+          '<span class="ll-ctl-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"></rect><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"></path></svg></span>' +
+          '<span class="ll-ctl-label" id="llTypeLabel">Type</span>' +
+        '</button>' +
+        '<button type="button" class="ll-ctl ll-ctl-end" id="llEndBtn" aria-label="End call">' +
+          '<span class="ll-ctl-ico">✕</span>' +
+          '<span class="ll-ctl-label" id="llEndLabel">End</span>' +
+        '</button>' +
       '</div>';
 
     panel.appendChild(card);
     panel.appendChild(compat);
 
+    stageEl = card.querySelector("#llStage");
     canvas = card.querySelector("#llCanvas");
     ctx = canvas.getContext("2d");
     avatarFrame = card.querySelector("#llAvatarFrame");
     statusText = card.querySelector("#llStatusText");
     sidePinkBtn = card.querySelector("#llSidePink");
     sideTurqBtn = card.querySelector("#llSideTurq");
-    replayBtn = card.querySelector("#llReplayBtn");
     muteBtn = card.querySelector("#llMuteBtn");
     closeBtn = card.querySelector("#llCloseBtn");
     langFiBtn = card.querySelector("#llLangFi");
     langEnBtn = card.querySelector("#llLangEn");
-    chatEl = card.querySelector("#llChat");
-    interimEl = card.querySelector("#llInterim");
+    subtitleEl = card.querySelector("#llSubtitle");
+    subtitleTextEl = card.querySelector("#llSubtitleText");
+    welcomeEl = card.querySelector("#llWelcome");
+    startBtn = card.querySelector("#llStartBtn");
+    menuSheetEl = card.querySelector("#llMenuSheet");
+    menuHideBtn = card.querySelector("#llMenuHide");
     canvasTitleEl = card.querySelector("#llCanvasTitle");
     canvasCountEl = card.querySelector("#llCanvasCount");
     drinkGridEl = card.querySelector("#llDrinkGrid");
     canvasNoteEl = card.querySelector("#llCanvasNote");
     detailEl = card.querySelector("#llDetail");
+    typeDrawerEl = card.querySelector("#llTypeDrawer");
     chipsEl = card.querySelector("#llChips");
     micNoteEl = card.querySelector("#llMicNote");
     micBtn = card.querySelector("#llMicBtn");
     inputEl = card.querySelector("#llInput");
     sendBtn = card.querySelector("#llSendBtn");
     formEl = card.querySelector("#llForm");
+    voiceBtn = card.querySelector("#llVoiceBtn");
+    menuBtn = card.querySelector("#llMenuBtn");
+    typeBtn = card.querySelector("#llTypeBtn");
+    endBtn = card.querySelector("#llEndBtn");
+    callbarEl = card.querySelector("#llCallbar");
 
     bindEvents();
+  }
+
+  /* ---------- Live floating subtitle (replaces the scrolling chat wall) ---------- */
+  function setSubtitle(text, who) {
+    if (!subtitleEl) return;
+    state.subtitle = String(text || "");
+    state.subtitleWho = who || "lumi";
+    state.subtitleIsIntro = state.subtitleWho === "lumi" && isIntroText(state.subtitle);
+    subtitleTextEl.textContent = state.subtitle;
+    subtitleEl.setAttribute("data-who", state.subtitleWho);
+    subtitleEl.hidden = !state.subtitle || state.phase !== "active";
+  }
+
+  function setInterim(text) {
+    if (!subtitleEl) return;
+    if (text) {
+      subtitleTextEl.textContent = text;
+      subtitleEl.setAttribute("data-who", "interim");
+      subtitleEl.hidden = state.phase !== "active";
+    } else {
+      subtitleTextEl.textContent = state.subtitle || "";
+      subtitleEl.setAttribute("data-who", state.subtitleWho || "lumi");
+      subtitleEl.hidden = !state.subtitle || state.phase !== "active";
+    }
   }
 
   /* ---------- Voice, Instant Interrupt & Recognition ---------- */
@@ -515,7 +607,6 @@
     }
     state.listening = false;
     state.micStarting = false;
-    if (interimEl) interimEl.textContent = "";
   }
 
   function interruptAll(keepRecog) {
@@ -594,6 +685,40 @@
     try { if (r.abort) r.abort(); else if (r.stop) r.stop(); } catch (e) {}
   }
 
+  /* Pause background music for the mic without touching the visitor's saved music preference */
+  function pauseAmbientForMic() {
+    try {
+      var amb = window.SCAmbientMusic && window.SCAmbientMusic.audio;
+      if (amb && !amb.paused) {
+        amb.pause();
+        state.ambientPausedByLumi = true;
+      }
+    } catch (e) {}
+  }
+
+  function resumeAmbientIfPausedByLumi() {
+    if (!state.ambientPausedByLumi) return;
+    state.ambientPausedByLumi = false;
+    try {
+      var api = window.SCAmbientMusic;
+      var amb = api && api.audio;
+      if (amb && amb.paused) {
+        var p = amb.play();
+        if (p && p.catch) p.catch(function () {});
+      }
+    } catch (e) {}
+  }
+
+  function focusTypeInput() {
+    if (!inputEl) return;
+    try { inputEl.focus({ preventScroll: true }); } catch (e) { try { inputEl.focus(); } catch (e2) {} }
+  }
+
+  function showMicNote(code, msg) {
+    state.micNoteCode = code || "";
+    if (micNoteEl) micNoteEl.textContent = msg || "";
+  }
+
   /* Mic tap: everything here runs synchronously inside the user gesture so iOS Safari allows rec.start(). */
   function startMic() {
     var L = COPY[state.lang];
@@ -605,7 +730,7 @@
       detachRecognition(old);
       state.listening = false;
       state.micStarting = false;
-      if (interimEl) interimEl.textContent = "";
+      setInterim("");
       setMode("idle");
       return;
     }
@@ -621,11 +746,8 @@
     if (window.speechSynthesis) {
       try { window.speechSynthesis.cancel(); } catch (e) {}
     }
-    /* Avoid an audio-session conflict with background music: pause it synchronously (no saved preference change) */
-    try {
-      var amb = window.SCAmbientMusic && window.SCAmbientMusic.audio;
-      if (amb && !amb.paused) amb.pause();
-    } catch (e) {}
+    /* Avoid an audio-session conflict with background music: pause it synchronously */
+    pauseAmbientForMic();
     state.speakPulse = 0;
     if (state.recog) {
       var prev = state.recog;
@@ -634,13 +756,14 @@
     }
     state.listening = false;
     if (state.mode === "speaking") setMode("idle");
-    if (micNoteEl) micNoteEl.textContent = "";
+    showMicNote("", "");
 
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) {
-      if (micNoteEl) micNoteEl.textContent = L.micUnsupported;
+      showMicNote("unsupported", L.micUnsupported);
       setMode("idle");
-      try { inputEl.focus(); } catch (e) {}
+      setTypeOpen(true);
+      focusTypeInput();
       return;
     }
 
@@ -648,8 +771,9 @@
     try {
       r = new SR();
     } catch (e) {
-      if (micNoteEl) micNoteEl.textContent = L.micUnsupported;
+      showMicNote("unsupported", L.micUnsupported);
       setMode("idle");
+      setTypeOpen(true);
       return;
     }
     state.recog = r;
@@ -665,7 +789,7 @@
       state.micStarting = false;
       state.listening = true;
       setMode("listening");
-      if (micNoteEl) micNoteEl.textContent = "";
+      showMicNote("", "");
     };
     r.onresult = function (ev) {
       if (state.recog !== r) return;
@@ -676,9 +800,9 @@
         if (ev.results[i].isFinal) finalTxt += tr;
         else interim += tr;
       }
-      interimEl.textContent = interim;
+      setInterim(interim);
       if (finalTxt.trim()) {
-        interimEl.textContent = "";
+        setInterim("");
         state.recog = null;
         state.listening = false;
         state.micStarting = false;
@@ -692,12 +816,15 @@
       state.recog = null;
       state.listening = false;
       state.micStarting = false;
-      state.micNoteCode = code;
-      if (micNoteEl) micNoteEl.textContent = micErrorMessage(code);
-      if (interimEl) interimEl.textContent = "";
+      showMicNote(code, micErrorMessage(code));
+      setInterim("");
       setMode("idle");
-      if (code === "not-allowed" || code === "service-not-allowed" || code === "audio-capture") {
-        try { inputEl.focus({ preventScroll: true }); } catch (e) { try { inputEl.focus(); } catch (e2) {} }
+      if (code === "service-not-allowed" || code === "audio-capture") {
+        /* iOS Dictation off / in-app WebView: open the Type drawer so keyboard dictation works */
+        setTypeOpen(true);
+        focusTypeInput();
+      } else if (code === "not-allowed") {
+        setTypeOpen(true);
       }
     };
     r.onend = function () {
@@ -705,7 +832,7 @@
       state.recog = null;
       state.listening = false;
       state.micStarting = false;
-      if (interimEl) interimEl.textContent = "";
+      setInterim("");
       if (state.mode === "listening") setMode("idle");
     };
 
@@ -720,7 +847,8 @@
       state.micStarting = false;
       setMode("idle");
       var nm = e && e.name ? e.name : "";
-      if (micNoteEl) micNoteEl.textContent = nm === "NotAllowedError" ? L.micNotAllowed : L.micAborted;
+      showMicNote(nm === "NotAllowedError" ? "not-allowed" : "aborted", nm === "NotAllowedError" ? L.micNotAllowed : L.micAborted);
+      if (nm === "NotAllowedError") setTypeOpen(true);
     }
   }
 
@@ -728,66 +856,6 @@
   function isIntroText(text) {
     var t = String(text || "").trim();
     return t === COPY.en.intro || t === COPY.fi.intro;
-  }
-
-  function isIntroBubble(el) {
-    return !!el && el.classList && el.classList.contains("ll-msg") &&
-      (el.getAttribute("data-ll-intro") === "1" || (el.classList.contains("lumi") && isIntroText(el.textContent)));
-  }
-
-  /* Remove any consecutive duplicate intro bubbles (keep the last one) */
-  function dedupeIntros() {
-    if (!chatEl) return;
-    var kids = Array.prototype.slice.call(chatEl.children);
-    for (var i = kids.length - 1; i > 0; i--) {
-      if (isIntroBubble(kids[i]) && isIntroBubble(kids[i - 1])) chatEl.removeChild(kids[i - 1]);
-    }
-  }
-
-  function chatIsOnlyIntro() {
-    if (!chatEl || !chatEl.children.length) return false;
-    for (var i = 0; i < chatEl.children.length; i++) {
-      if (!isIntroBubble(chatEl.children[i])) return false;
-    }
-    return true;
-  }
-
-  /* Show the intro exactly once: update an existing intro bubble in place instead of appending a duplicate */
-  function showIntro(reuseAny) {
-    if (!chatEl) return;
-    var intro = COPY[state.lang].intro;
-    dedupeIntros();
-    var target = null;
-    var last = chatEl.lastElementChild;
-    if (isIntroBubble(last)) target = last;
-    else if (reuseAny && chatIsOnlyIntro()) target = chatEl.lastElementChild;
-    if (!target && chatEl.children.length === 0) target = null;
-    if (target) {
-      target.textContent = intro;
-      target.setAttribute("data-ll-intro", "1");
-    } else {
-      addMsg(intro, "lumi", true);
-    }
-    dedupeIntros();
-  }
-
-  function addMsg(text, who, introFlag) {
-    var introLike = who === "lumi" && (introFlag || isIntroText(text));
-    var last = chatEl.lastElementChild;
-    if (introLike && isIntroBubble(last)) {
-      last.textContent = text;
-      last.setAttribute("data-ll-intro", "1");
-      dedupeIntros();
-      return;
-    }
-    var div = document.createElement("div");
-    div.className = "ll-msg " + who;
-    if (introLike) div.setAttribute("data-ll-intro", "1");
-    div.textContent = text;
-    chatEl.appendChild(div);
-    while (chatEl.children.length > 8) chatEl.removeChild(chatEl.firstChild);
-    var body = document.getElementById("llBody");
-    if (body) body.scrollTop = 0;
   }
 
   function renderCanvas() {
@@ -820,6 +888,7 @@
   function openDrinkDetail(id) {
     var d = byId(id);
     if (!d) return;
+    if (!state.menuOpen) setMenuOpen(true);
     state.detailId = id;
     var L = COPY[state.lang];
     var w = WELLNESS[id] || { s: "classic", c: "medium", oat: false };
@@ -852,8 +921,8 @@
       '<p class="ll-canvas-note">' + L.disclaimer + '</p>';
 
     detailEl.hidden = false;
-    var bodyEl = document.getElementById("llBody");
-    if (bodyEl) { bodyEl.scrollTop = 0; bodyEl.classList.add("ll-detail-open"); }
+    var scroll = document.getElementById("llBody");
+    if (scroll) scroll.scrollTop = 0;
     var backBtn = detailEl.querySelector("#llDetailBack");
     if (backBtn) backBtn.addEventListener("click", closeDrinkDetail);
   }
@@ -861,8 +930,6 @@
   function closeDrinkDetail() {
     state.detailId = null;
     if (detailEl) detailEl.hidden = true;
-    var bodyEl = document.getElementById("llBody");
-    if (bodyEl) bodyEl.classList.remove("ll-detail-open");
   }
 
   function renderChips() {
@@ -877,19 +944,72 @@
     closeDrinkDetail();
     state.activeChip = chipId || "";
     renderChips();
-    addMsg(text, "user");
     var res = buildReply(text, chipId);
-    addMsg(res.text, "lumi");
     if (res.ids && res.ids.length) {
       state.activeDrinks = res.ids;
       state.canvasIsMatches = true;
       renderCanvas();
+      setMenuOpen(true);
+      setTypeOpen(false); /* keep Lumi face-to-face above the slide-up menu */
     }
+    /* Briefly show what the visitor asked, then Lumi's answer as the live caption */
+    setSubtitle(text, "user");
+    if (state.subtitleTimer) clearTimeout(state.subtitleTimer);
+    state.subtitleTimer = setTimeout(function () {
+      state.subtitleTimer = null;
+      setSubtitle(res.text, "lumi");
+    }, 900);
     speakText(res.text);
   }
 
-  /* ---------- Expressive Portrait Canvas Animation (DPR <= 1.5, pauses when closed/hidden) ---------- */
+  /* ---------- Call Card states ---------- */
+  function setPhase(phase) {
+    state.phase = phase === "active" ? "active" : "welcome";
+    if (panel) panel.setAttribute("data-ll-phase", state.phase);
+    if (welcomeEl) welcomeEl.hidden = state.phase !== "welcome";
+    if (callbarEl) callbarEl.hidden = state.phase !== "active";
+    if (state.phase !== "active") {
+      setTypeOpen(false);
+      setMenuOpen(false);
+    }
+    if (subtitleEl) subtitleEl.hidden = state.phase !== "active" || !state.subtitle;
+  }
+
+  function setMenuOpen(open) {
+    state.menuOpen = !!open && state.phase === "active";
+    if (panel) panel.setAttribute("data-ll-menu", state.menuOpen ? "open" : "closed");
+    if (menuSheetEl) menuSheetEl.setAttribute("aria-hidden", state.menuOpen ? "false" : "true");
+    if (menuBtn) menuBtn.setAttribute("aria-pressed", state.menuOpen ? "true" : "false");
+    if (!state.menuOpen) closeDrinkDetail();
+  }
+
+  function setTypeOpen(open) {
+    state.typeOpen = !!open && state.phase === "active";
+    if (panel) panel.setAttribute("data-ll-type", state.typeOpen ? "open" : "closed");
+    if (typeDrawerEl) typeDrawerEl.hidden = !state.typeOpen;
+    if (typeBtn) typeBtn.setAttribute("aria-pressed", state.typeOpen ? "true" : "false");
+  }
+
+  /* Unlock speechSynthesis inside the user tap (iOS Safari requirement) */
+  function unlockSpeech() {
+    if (!window.speechSynthesis || typeof window.SpeechSynthesisUtterance !== "function") return;
+    try {
+      if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+    } catch (e) {}
+  }
+
+  function startConversation() {
+    unlockSpeech();
+    setPhase("active");
+    state.greeted = true;
+    state.introCount = (state.introCount || 0) + 1;
+    setSubtitle(COPY[state.lang].intro, "lumi");
+    speakText(COPY[state.lang].intro);
+  }
+
+  /* ---------- Full-stage Canvas: audio-reactive halo rings + Nordic snow / aurora particles ---------- */
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
+  var particles = [];
 
   function scheduleBlink() {
     if (state.blinkTimer) clearTimeout(state.blinkTimer);
@@ -906,13 +1026,33 @@
   }
 
   function resizeCanvas() {
-    if (!canvas) return;
+    if (!canvas || !stageEl) return false;
     var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    var size = window.innerWidth <= 640 ? 84 : 104;
-    var px = Math.round(size * dpr);
-    if (canvas.width !== px || canvas.height !== px) {
+    var rect = stageEl.getBoundingClientRect();
+    var w = Math.max(1, Math.round(rect.width));
+    var h = Math.max(1, Math.round(rect.height));
+    var px = Math.round(w * dpr), py = Math.round(h * dpr);
+    if (canvas.width !== px || canvas.height !== py) {
       canvas.width = px;
-      canvas.height = px;
+      canvas.height = py;
+    }
+    state.dpr = dpr;
+    return true;
+  }
+
+  function seedParticles(w, h) {
+    particles = [];
+    var n = 34;
+    for (var i = 0; i < n; i++) {
+      particles.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: 0.8 + Math.random() * 1.8,
+        vy: 6 + Math.random() * 14,
+        vx: (Math.random() - 0.5) * 8,
+        ph: Math.random() * Math.PI * 2,
+        tint: Math.random()
+      });
     }
   }
 
@@ -922,10 +1062,20 @@
       return;
     }
     resizeCanvas();
-    var w = canvas.width, h = canvas.height, cx = w / 2, cy = h / 2;
+    var dpr = state.dpr || 1;
+    var w = canvas.width, h = canvas.height;
     ctx.clearRect(0, 0, w, h);
 
+    var reduced = !!(reduceMotion && reduceMotion.matches);
     var t = (now || performance.now()) / 1000;
+
+    /* Portrait centre relative to the stage */
+    var sr = stageEl.getBoundingClientRect();
+    var pr = avatarFrame.getBoundingClientRect();
+    var cx = (pr.left + pr.width / 2 - sr.left) * dpr;
+    var cy = (pr.top + pr.height / 2 - sr.top) * dpr;
+    var prR = (pr.width / 2) * dpr;
+
     var target = 0.08 + 0.04 * Math.sin(t * 2.1);
     if (state.mode === "listening") {
       target = 0.58 + 0.25 * Math.sin(t * 5.2);
@@ -938,42 +1088,96 @@
     var pink = state.side === "pink";
     var primary = pink ? "255,111,165" : "0,201,210";
     var secondary = pink ? "0,201,210" : "255,111,165";
-    var baseR = w * 0.365;
 
-    /* Outer aurora glow */
-    var grad = ctx.createRadialGradient(cx, cy, baseR * 0.68, cx, cy, baseR + w * 0.14);
-    grad.addColorStop(0, "rgba(" + primary + "," + (0.12 + state.smoothLevel * 0.32).toFixed(3) + ")");
-    grad.addColorStop(0.65, "rgba(" + secondary + "," + (0.06 + state.smoothLevel * 0.18).toFixed(3) + ")");
+    /* Nordic snow / aurora particles drifting across the stage */
+    if (!particles.length || state.pw !== w || state.ph !== h) {
+      seedParticles(w, h);
+      state.pw = w; state.ph = h;
+      state.lastT = t;
+    }
+    var dt = Math.min(0.05, Math.max(0, t - (state.lastT || t)));
+    state.lastT = t;
+    for (var p = 0; p < particles.length; p++) {
+      var pt = particles[p];
+      if (!reduced) {
+        pt.y += pt.vy * dt * dpr;
+        pt.x += (pt.vx + Math.sin(t * 0.7 + pt.ph) * 6) * dt * dpr;
+        if (pt.y > h + 4) { pt.y = -4; pt.x = Math.random() * w; }
+        if (pt.x < -4) pt.x = w + 4; else if (pt.x > w + 4) pt.x = -4;
+      }
+      var tw = 0.35 + 0.3 * Math.sin(t * 1.6 + pt.ph);
+      var col = pt.tint < 0.45 ? primary : pt.tint < 0.7 ? secondary : "235,244,255";
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, pt.r * dpr, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(" + col + "," + Math.max(0.08, tw).toFixed(3) + ")";
+      ctx.fill();
+    }
+
+    /* Outer aurora glow around Lumi */
+    var glowR = prR * 1.75;
+    var grad = ctx.createRadialGradient(cx, cy, prR * 0.8, cx, cy, glowR);
+    grad.addColorStop(0, "rgba(" + primary + "," + (0.16 + state.smoothLevel * 0.34).toFixed(3) + ")");
+    grad.addColorStop(0.6, "rgba(" + secondary + "," + (0.07 + state.smoothLevel * 0.18).toFixed(3) + ")");
     grad.addColorStop(1, "rgba(" + primary + ",0)");
     ctx.fillStyle = grad;
     ctx.beginPath();
-    ctx.arc(cx, cy, baseR + w * 0.14, 0, Math.PI * 2);
+    ctx.arc(cx, cy, glowR, 0, Math.PI * 2);
     ctx.fill();
 
+    var baseR = prR + 10 * dpr;
+
     /* Reactive waveform aurora ring */
-    var amp = (reduceMotion && reduceMotion.matches) ? 0.5 : (1.5 + state.smoothLevel * (w * 0.055));
-    var steps = 96;
+    var amp = reduced ? 0.5 : (1.5 + state.smoothLevel * (prR * 0.16));
+    var steps = 120;
     ctx.beginPath();
     for (var i = 0; i <= steps; i++) {
       var a = (i / steps) * Math.PI * 2;
       var wave = Math.sin(a * 6 + t * 3.4) * 0.55 + Math.cos(a * 9 - t * 2.5) * 0.45;
-      var r = baseR + wave * amp;
-      var x = cx + Math.cos(a) * r;
-      var y = cy + Math.sin(a) * r;
+      var rr = baseR + wave * amp;
+      var x = cx + Math.cos(a) * rr;
+      var y = cy + Math.sin(a) * rr;
       if (i === 0) ctx.moveTo(x, y);
       else ctx.lineTo(x, y);
     }
     ctx.closePath();
-    ctx.lineWidth = Math.max(2, w * 0.02);
-    ctx.strokeStyle = "rgba(" + primary + ",0.92)";
+    ctx.lineWidth = Math.max(2, 2.4 * dpr);
+    ctx.strokeStyle = "rgba(" + primary + ",0.9)";
     ctx.stroke();
 
     /* Secondary counter-rotating Liquid Glass highlight arc */
     ctx.beginPath();
-    ctx.arc(cx, cy, baseR + w * 0.032, t * 0.9, t * 0.9 + Math.PI * 0.72);
-    ctx.lineWidth = Math.max(1.5, w * 0.013);
-    ctx.strokeStyle = "rgba(" + secondary + ",0.75)";
+    ctx.arc(cx, cy, baseR + 12 * dpr, t * (reduced ? 0 : 0.9), t * (reduced ? 0 : 0.9) + Math.PI * 0.72);
+    ctx.lineWidth = Math.max(1.5, 1.8 * dpr);
+    ctx.strokeStyle = "rgba(" + secondary + ",0.7)";
     ctx.stroke();
+
+    /* Listening: pulsing circular audio-wave halo */
+    if (state.mode === "listening") {
+      var pulse = reduced ? 0.5 : (t * 0.9) % 1;
+      ctx.beginPath();
+      ctx.arc(cx, cy, baseR + (14 + pulse * 26) * dpr, 0, Math.PI * 2);
+      ctx.lineWidth = Math.max(1.5, 2 * dpr);
+      ctx.strokeStyle = "rgba(" + secondary + "," + (0.6 * (1 - pulse)).toFixed(3) + ")";
+      ctx.stroke();
+    }
+
+    /* Speaking: animated audio halo bars synced while speechSynthesis is speaking */
+    if (state.mode === "speaking") {
+      var bars = 56;
+      var inner = baseR + 16 * dpr;
+      ctx.lineCap = "round";
+      for (var b = 0; b < bars; b++) {
+        var ang = (b / bars) * Math.PI * 2 - Math.PI / 2;
+        var osc = reduced ? 0.5 : Math.abs(Math.sin(t * 9 + b * 0.7) * 0.6 + Math.sin(t * 5.3 + b * 1.9) * 0.4);
+        var len = (3 + osc * state.speakPulse * 18) * dpr;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(ang) * inner, cy + Math.sin(ang) * inner);
+        ctx.lineTo(cx + Math.cos(ang) * (inner + len), cy + Math.sin(ang) * (inner + len));
+        ctx.lineWidth = Math.max(1.5, 2.2 * dpr);
+        ctx.strokeStyle = "rgba(" + (b % 2 ? secondary : primary) + ",0.8)";
+        ctx.stroke();
+      }
+    }
 
     state.rafId = requestAnimationFrame(drawFrame);
   }
@@ -998,15 +1202,26 @@
 
   /* ---------- Sync Language & Voice Side ---------- */
   function syncUI() {
+    if (!card) return;
     state.lang = getPageLang();
     var L = COPY[state.lang];
     card.querySelector("#llTitle").textContent = L.title;
-    card.querySelector("#llSub").textContent = L.sub;
     sidePinkBtn.querySelector("span").textContent = L.pinkBtn;
     sideTurqBtn.querySelector("span").textContent = L.turqBtn;
-    replayBtn.textContent = "▶ " + L.replay;
+    card.querySelector("#llStartLabel").textContent = L.start;
     inputEl.placeholder = L.placeholder;
+    inputEl.setAttribute("aria-label", L.placeholder);
     sendBtn.textContent = L.send;
+    menuHideBtn.textContent = L.hideMenu;
+    card.querySelector("#llVoiceLabel").textContent = L.ctlVoice;
+    card.querySelector("#llMenuLabel").textContent = L.ctlMenu;
+    card.querySelector("#llTypeLabel").textContent = L.ctlType;
+    card.querySelector("#llEndLabel").textContent = L.ctlEnd;
+    voiceBtn.setAttribute("aria-label", L.ctlVoice + ": " + (state.side === "pink" ? L.pinkBtn : L.turqBtn));
+    voiceBtn.setAttribute("data-side", state.side);
+    menuBtn.setAttribute("aria-label", L.ctlMenu);
+    typeBtn.setAttribute("aria-label", L.ctlType);
+    endBtn.setAttribute("aria-label", L.ctlEnd);
     langFiBtn.setAttribute("aria-pressed", state.lang === "fi" ? "true" : "false");
     langEnBtn.setAttribute("aria-pressed", state.lang === "en" ? "true" : "false");
     sidePinkBtn.setAttribute("aria-pressed", state.side === "pink" ? "true" : "false");
@@ -1021,17 +1236,9 @@
     renderChips();
     renderCanvas();
     if (state.detailId) openDrinkDetail(state.detailId);
-    if (chatEl && state.greeted) {
-      dedupeIntros();
-      if (chatIsOnlyIntro()) {
-        var ib = chatEl.lastElementChild;
-        if (ib.textContent !== L.intro) ib.textContent = L.intro;
-        ib.setAttribute("data-ll-intro", "1");
-      }
-      /* Refresh a visible mic hint in the current language */
-      if (micNoteEl && micNoteEl.textContent && state.micNoteCode) {
-        micNoteEl.textContent = micErrorMessage(state.micNoteCode);
-      }
+    if (state.subtitleIsIntro && state.subtitle !== L.intro) setSubtitle(L.intro, "lumi");
+    if (micNoteEl && micNoteEl.textContent && state.micNoteCode) {
+      micNoteEl.textContent = micErrorMessage(state.micNoteCode);
     }
   }
 
@@ -1062,23 +1269,25 @@
     state.open = true;
     panel.hidden = false;
     panel.classList.add("open");
+    /* Every open starts on the Lotus-style welcome screen; the intro is spoken only after "Start conversation" */
+    if (state.subtitleTimer) { clearTimeout(state.subtitleTimer); state.subtitleTimer = null; }
+    state.subtitle = "";
+    state.subtitleIsIntro = false;
+    showMicNote("", "");
+    setPhase("welcome");
     syncUI();
     startAnimation();
-    if (!state.greeted) {
-      state.greeted = true;
-      chatEl.innerHTML = "";
-      showIntro(true);
-      speakText(COPY[state.lang].intro);
-    } else {
-      dedupeIntros();
-    }
   }
 
   function closePanel() {
     interruptAll(false);
+    if (state.subtitleTimer) { clearTimeout(state.subtitleTimer); state.subtitleTimer = null; }
     closeDrinkDetail();
     state.open = false;
     stopAnimation();
+    setMenuOpen(false);
+    setTypeOpen(false);
+    resumeAmbientIfPausedByLumi();
     if (panel) {
       panel.classList.remove("open");
       panel.hidden = true;
@@ -1109,12 +1318,18 @@
     langFiBtn.addEventListener("click", function () { setSiteLang("fi"); });
     langEnBtn.addEventListener("click", function () { setSiteLang("en"); });
 
-    replayBtn.addEventListener("click", function () {
-      state.muted = false;
-      syncUI();
-      showIntro(true);
-      speakText(COPY[state.lang].intro);
+    startBtn.addEventListener("click", startConversation);
+
+    voiceBtn.addEventListener("click", function () {
+      setSide(state.side === "pink" ? "turquoise" : "pink");
     });
+    menuBtn.addEventListener("click", function () { setMenuOpen(!state.menuOpen); });
+    menuHideBtn.addEventListener("click", function () { setMenuOpen(false); });
+    typeBtn.addEventListener("click", function () {
+      setTypeOpen(!state.typeOpen);
+      if (state.typeOpen) focusTypeInput();
+    });
+    endBtn.addEventListener("click", closePanel);
 
     muteBtn.addEventListener("click", function () {
       state.muted = !state.muted;
@@ -1153,6 +1368,7 @@
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && state.open) {
       if (state.detailId) closeDrinkDetail();
+      else if (state.menuOpen) setMenuOpen(false);
       else closePanel();
     }
   });
