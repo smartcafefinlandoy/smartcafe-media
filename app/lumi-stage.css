@@ -327,3 +327,15 @@ body:has(#view-lumi.active) .lumi-fab { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .lumi-spatial-tilt .lf-avatar img { animation: none !important; }
 }
+
+/* Explicit Pink vs Turquoise orbital ring & nebula accents */
+.lf-card[data-persona="pink"] .lf-ring,
+.lf-card[data-persona="pink"] .lumi-depth-orbit {
+  border-color: rgba(255, 148, 190, 0.50) !important;
+  box-shadow: inset 0 0 36px rgba(255, 111, 165, 0.28), 0 0 34px rgba(255, 111, 165, 0.36) !important;
+}
+.lf-card[data-persona="turq"] .lf-ring,
+.lf-card[data-persona="turq"] .lumi-depth-orbit {
+  border-color: rgba(0, 201, 210, 0.50) !important;
+  box-shadow: inset 0 0 36px rgba(0, 201, 210, 0.26), 0 0 34px rgba(0, 201, 210, 0.36) !important;
+}

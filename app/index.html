@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="lumi-stage.css">
 </head>
 <body>
+  <div class="petals" id="appPetals" aria-hidden="true"></div>
   <div class="app-shell">
     <header class="topbar">
       <div class="brand-lockup">
@@ -26,9 +27,15 @@
           <div class="brand-sub" data-i18n="brandSub">Finland Oy · App</div>
         </div>
       </div>
-      <div class="lang-toggle" role="group" aria-label="Language">
-        <button type="button" class="lang-btn active" data-lang="en">EN</button>
-        <button type="button" class="lang-btn" data-lang="fi">FI</button>
+      <div class="topbar-tools">
+        <div class="theme-toggle" role="group" aria-label="Theme">
+          <button type="button" class="theme-btn" data-app-theme="turquoise" aria-pressed="true" title="Nordic Turquoise">Turq</button>
+          <button type="button" class="theme-btn" data-app-theme="pink" aria-pressed="false" title="Sakura Pink">Pink</button>
+        </div>
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button type="button" class="lang-btn active" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="fi">FI</button>
+        </div>
       </div>
     </header>
 

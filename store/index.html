@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="store.css">
 </head>
 <body>
+  <div class="petals" id="storePetals" aria-hidden="true"></div>
   <a class="skip" href="#main" data-t="skip">Skip to content</a>
 
   <header class="topbar">
@@ -23,6 +24,10 @@
     </a>
     <a class="back" href="../"><span aria-hidden="true">←</span> <span data-t="backHome">smartcafe.fi</span></a>
     <div class="top-tools">
+      <div class="theme-seg" role="group" aria-label="Theme / Teema">
+        <button type="button" data-store-theme="turquoise" aria-pressed="true">Turq</button>
+        <button type="button" data-store-theme="pink" aria-pressed="false">Pink</button>
+      </div>
       <div class="lang" role="group" aria-label="Language / Kieli">
         <button type="button" data-lang="fi" aria-pressed="false">FI</button>
         <span aria-hidden="true">|</span>

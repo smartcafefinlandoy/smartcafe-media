@@ -268,3 +268,56 @@ select[aria-invalid="true"]{border-color:var(--sc-pink)}
 .sub-kind-label{margin:0;font-size:14px;color:var(--sc-text-muted)}
 .sub-choice{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 12px;border-radius:12px;border:1px solid var(--sc-border-strong);cursor:pointer}
 .sub-choice input{width:20px;height:20px;min-height:0;flex:0 0 auto;accent-color:var(--sc-pink);margin:0}
+
+/* ==========================================================================
+   LOCKED THEME SPLIT FOR /store/:
+   - Default / html[data-theme="turquoise"]: exact dark spatial Liquid Glass untouched
+   - html[data-theme="pink"]: Cherry Blossom (Sakura) Liquid Glass theme + gentle sakura petals
+   ========================================================================== */
+.theme-seg{display:inline-flex;align-items:center;gap:2px;padding:3px 5px;border-radius:999px;border:1px solid var(--sc-border);background:rgba(255,255,255,.06)}
+.theme-seg button{border:0;background:transparent;color:var(--sc-text-muted);font:inherit;font-weight:700;font-size:12px;padding:5px 8px;border-radius:999px;cursor:pointer;min-height:32px}
+.theme-seg button[data-store-theme="turquoise"][aria-pressed="true"]{background:linear-gradient(135deg,#00C9D2,#3CE7EE);color:#031518}
+.theme-seg button[data-store-theme="pink"][aria-pressed="true"]{background:linear-gradient(135deg,#FF6FA5,#FFA3C7);color:#1c0511}
+@media(max-width:520px){.theme-seg button{padding:4px 6px;font-size:11px}}
+
+.petals{display:none;pointer-events:none;position:fixed;inset:0;overflow:hidden;z-index:25}
+
+html[data-theme="pink"],
+html[data-theme="pink"] body {
+  background:
+    radial-gradient(ellipse 85% 48% at 15% 6%, rgba(255, 111, 165, 0.30), transparent 62%),
+    radial-gradient(ellipse 75% 46% at 88% 18%, rgba(255, 158, 197, 0.22), transparent 60%),
+    linear-gradient(180deg, #1d0715 0%, #12040d 100%) !important;
+}
+html[data-theme="pink"] .topbar {
+  background: rgba(34, 8, 23, 0.84);
+  border-bottom-color: rgba(255, 111, 165, 0.28);
+}
+html[data-theme="pink"] .glass,
+html[data-theme="pink"] .card,
+html[data-theme="pink"] .panel {
+  border-color: rgba(255, 148, 190, 0.32);
+  box-shadow: inset 0 1px 0 rgba(255, 212, 230, 0.16), 0 18px 44px rgba(15, 2, 10, 0.44), 0 0 24px rgba(255, 111, 165, 0.12);
+}
+html[data-theme="pink"] .hero-note {
+  border-color: rgba(255, 111, 165, 0.46);
+  background: rgba(255, 111, 165, 0.16);
+}
+html[data-theme="pink"] .petals { display: block; }
+html[data-theme="pink"] .petal {
+  position: absolute; top: -10%; left: var(--x); width: var(--sz); height: var(--sz);
+  color: var(--petal-col, #FF9EC5); opacity: var(--op, 0.72);
+  filter: drop-shadow(0 0 7px rgba(255, 111, 165, 0.52));
+  will-change: transform;
+  animation: storeSakuraDrift var(--dur, 14s) linear infinite;
+  animation-delay: var(--del, 0s);
+}
+html[data-theme="pink"] .petal svg { width: 100%; height: 100%; display: block; }
+@keyframes storeSakuraDrift {
+  0%   { transform: translate3d(0, -10vh, 0) rotate(0deg) scale(0.92); }
+  50%  { transform: translate3d(var(--sw, 22px), 54vh, 0) rotate(185deg) scale(1.05); }
+  100% { transform: translate3d(calc(var(--sw, 22px) * -0.4), 114vh, 0) rotate(360deg) scale(0.92); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme="pink"] .petals, html[data-theme="pink"] .petal { display: none !important; animation: none !important; }
+}

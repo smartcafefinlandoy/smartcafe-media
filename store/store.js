@@ -683,6 +683,45 @@
   $("reserveForm").addEventListener("submit", onSubmit);
   $("copyBtn").addEventListener("click", copySummary);
 
+
+  /* Shared Cherry Blossom (Pink) / Nordic Turquoise theme persistence across smartcafe.fi, /store/ & /app/ */
+  function renderStorePetals(isPink) {
+    var host = $("storePetals");
+    if (!host) return;
+    if (!isPink) { host.innerHTML = ""; return; }
+    var svg = '<svg viewBox="0 0 32 32" fill="currentColor"><path d="M16 3c2.8 4.2 3.2 8.4 0 13-3.2-4.6-2.8-8.8 0-13zm0 13c4.8-1.2 8.8.6 11 4.8-4.6 1.6-8.6.4-11-4.8zm0 0c-4.8-1.2-8.8.6-11 4.8 4.6 1.6 8.6.4 11-4.8zm0 0c1.8 4.6.8 8.8-2.8 12.2C11.4 24.2 12.2 20 16 16zm0 0c-1.8 4.6-.8 8.8 2.8 12.2C20.6 24.2 19.8 20 16 16z"/></svg>';
+    var shades = ["#FF88B7", "#FFA8CC", "#FFD0E3", "#FF6FA5"];
+    var html = "";
+    for (var i = 0; i < 16; i++) {
+      var x = (i * 6.0 + 2.5) % 94;
+      var sz = 13 + (i % 4) * 4;
+      var dur = 11 + (i % 5) * 1.5;
+      var del = -(i * 0.85);
+      var sw = (i % 2 === 0 ? 1 : -1) * (16 + (i % 3) * 7);
+      var op = (0.55 + (i % 4) * 0.09).toFixed(2);
+      html += '<span class="petal" style="--x:' + x.toFixed(1) + "%;--sz:" + sz + "px;--dur:" + dur.toFixed(1) + "s;--del:" + del.toFixed(2) + "s;--sw:" + sw + "px;--op:" + op + ";--petal-col:" + shades[i % shades.length] + '">' + svg + "</span>";
+    }
+    host.innerHTML = html;
+  }
+  function applyStoreTheme(theme) {
+    var t = theme === "pink" ? "pink" : "turquoise";
+    document.documentElement.setAttribute("data-theme", t);
+    try {
+      localStorage.setItem("sc-theme-v5", t);
+      localStorage.setItem("smartcafe_theme", t);
+    } catch (e) {}
+    document.querySelectorAll("[data-store-theme]").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-store-theme") === t ? "true" : "false");
+    });
+    renderStorePetals(t === "pink");
+  }
+  document.querySelectorAll("[data-store-theme]").forEach(function (b) {
+    b.addEventListener("click", function () { applyStoreTheme(b.getAttribute("data-store-theme")); });
+  });
+  var initTheme = "turquoise";
+  try { initTheme = localStorage.getItem("sc-theme-v5") || localStorage.getItem("smartcafe_theme") || "turquoise"; } catch (e) {}
+  applyStoreTheme(initTheme);
+
   lang = readLang();
   loadCart();
   applyLang();

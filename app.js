@@ -5,7 +5,7 @@
   var A = SC.ASSETS;
   var store = {
     lang: localStorage.getItem("sc-lang") || ((navigator.language || "").toLowerCase().indexOf("fi") === 0 ? "fi" : "en"),
-    theme: localStorage.getItem("sc-theme-v5") || "pink",
+    theme: localStorage.getItem("sc-theme-v5") || localStorage.getItem("smartcafe_theme") || "pink",
     voice: localStorage.getItem("sc-voice") === "1",
     bag: []
   };
@@ -49,35 +49,50 @@
 
   function renderPetals() {
     var host = $("petals");
-    var pink = store.theme === "pink";
+    if (!host) return;
+    if (store.theme !== "pink") {
+      host.innerHTML = "";
+      return;
+    }
+    var shades = ["#FF88B7", "#FFA8CC", "#FFD0E3", "#FF6FA5"];
     var html = "";
-    for (var i = 0; i < 16; i++) {
-      var x = (i * 6.1 + 3) % 96;
+    for (var i = 0; i < 18; i++) {
+      var x = (i * 5.4 + 2.5) % 94;
       var sz = 14 + (i % 5) * 4;
-      var dur = 11 + (i % 6);
-      var del = -(i * 0.7);
-      var sw = (i % 2 === 0 ? 1 : -1) * (18 + (i % 4) * 8);
-      var op = 0.45 + (i % 4) * 0.1;
-      html += '<span class="petal" style="--x:' + x + "%;--sz:" + sz + "px;--dur:" + dur + "s;--del:" + del + "s;--sw:" + sw + "px;--op:" + op + '">' + petalSvg(pink) + "</span>";
+      var dur = 11 + (i % 6) * 1.4;
+      var del = -(i * 0.85);
+      var sw = (i % 2 === 0 ? 1 : -1) * (16 + (i % 4) * 7);
+      var op = (0.55 + (i % 4) * 0.1).toFixed(2);
+      var col = shades[i % shades.length];
+      html += '<span class="petal" style="--x:' + x.toFixed(1) + "%;--sz:" + sz + "px;--dur:" + dur.toFixed(1) + "s;--del:" + del.toFixed(2) + "s;--sw:" + sw + "px;--op:" + op + ";--petal-col:" + col + '">' + petalSvg(true) + "</span>";
     }
     host.innerHTML = html;
   }
 
   function setTheme(theme) {
     store.theme = theme === "pink" ? "pink" : "turquoise";
-    localStorage.setItem("sc-theme-v5", store.theme);
+    try {
+      localStorage.setItem("sc-theme-v5", store.theme);
+      localStorage.setItem("smartcafe_theme", store.theme);
+    } catch (e) {}
     document.documentElement.setAttribute("data-theme", store.theme);
-    document.querySelector('meta[name="theme-color"]').setAttribute("content", store.theme === "pink" ? "#db2777" : "#00C9D2");
+    var mc = document.querySelector('meta[name="theme-color"]');
+    if (mc) mc.setAttribute("content", store.theme === "pink" ? "#FF6FA5" : "#00C9D2");
     document.querySelectorAll("[data-theme-set]").forEach(function (btn) {
       btn.setAttribute("aria-pressed", btn.getAttribute("data-theme-set") === store.theme ? "true" : "false");
     });
-    var lumi = store.theme === "pink" ? A.lumiPink : A.lumi;
-    $("lumiFab").src = lumi;
-    $("lumiDialogAvatar").src = "icons/lumi-main.png"; /* SCA-84 paper-cup Lumi */
-    $("prepPhoto").src = A.prep;
-    $("handoffPhoto").src = A.handoff;
+    var lumiPaper = store.theme === "pink" ? "app/assets/lumi/lumi-pink.webp" : "app/assets/lumi/lumi-turquoise.webp";
+    if ($("lumiFab")) $("lumiFab").src = lumiPaper;
+    if ($("lumiDialogAvatar")) $("lumiDialogAvatar").src = lumiPaper;
+    var cornerImg = $("scv9LumiImg");
+    if (cornerImg) cornerImg.src = lumiPaper;
+    if ($("prepPhoto")) $("prepPhoto").src = A.prep;
+    if ($("handoffPhoto")) $("handoffPhoto").src = A.handoff;
     renderPetals();
     renderMenu();
+    try {
+      window.dispatchEvent(new CustomEvent("sc-theme-change", { detail: { theme: store.theme } }));
+    } catch (e) {}
   }
 
   function setLang(lang) {

@@ -275,115 +275,365 @@
     return notes.join(". ") + ".";
   }
 
+  /* ---------- Optional EUR 0 Live LLM Endpoint Hook (graceful fallback when unconfigured) ---------- */
+  var LUMI_LIVE_ENDPOINT = (typeof window.LUMI_LIVE_ENDPOINT === "string" ? window.LUMI_LIVE_ENDPOINT.trim() : "");
+  var convo = {
+    lastTopic: "",
+    lastDrinkIds: [],
+    lastDrinkId: "",
+    turn: 0
+  };
+
+  function detectQueryLang(q) {
+    if (/(in finnish|suomeksi|suomea|puhu suomea)/i.test(q)) return "fi";
+    if (/(in english|englanniksi|speak english)/i.test(q)) return "en";
+    if (/[äöå]|\b(mikä|mitä|onko|saako|haluan|suosittele|kahvi|juoma|kaura|jääjuoma|toimitus|hinta|missä|kiitos|moi|hei|terve|ilman|sokeriton|kofeiiniton|lahja|pussi)\b/i.test(q)) return "fi";
+    if (/\b(what|where|how|can|do you|want|recommend|iced|coffee|drink|oat|vegan|ship|shipping|price|delivery|thank|hello|menu|cold|sweet|matcha|bag)\b/i.test(q)) return "en";
+    return state.lang;
+  }
+
+  function drinkTags(d) {
+    var n = (d.en + " " + d.fi + " " + d.den + " " + d.dfi).toLowerCase();
+    var w = WELLNESS[d.id] || {};
+    var hasCoffee = /espresso|americano|cappuccino|latte|flat white|mocha|mocaccino|macchiato|coffee|au lait/.test(n) && !/matcha/.test(n) && d.id !== "pk" && !w.caffFree;
+    var sweet = /caramel|vanilla|hazelnut|mocha|chocolate|strawberry|mango|coconut|pink|white coffee|macchiato/.test(n);
+    var fruity = /strawberry|mango|pink|berry|coconut/.test(n);
+    var creamy = /latte|cappuccino|flat white|au lait|mocha|chocolate|matcha|milk|pink/.test(n);
+    var bold = /espresso|americano|flat white|dry cappuccino/.test(n);
+    return {
+      iced: !!(d.multi || d.id === "pk"),
+      hot: d.id !== "pk",
+      oat: !!w.oat,
+      zeroSugar: !!(w.zeroSugar || w.zero || w.noSugar || !sweet),
+      caffFree: !!(w.caffFree || w.caffeineFree || w.decaf) || d.id === "pk",
+      noCoffee: !hasCoffee,
+      matcha: /matcha|green tea/.test(n),
+      chocolate: /chocolate|mocha|mocaccino|cocoa|suklaa/.test(n),
+      caramel: /caramel|karamelli/.test(n),
+      vanilla: /vanilla|vanilja/.test(n),
+      hazelnut: /hazelnut|hassel/.test(n),
+      strawberry: /strawberry|mansikka/.test(n),
+      mango: /mango/.test(n),
+      coconut: /coconut|kookos/.test(n),
+      sweet: sweet,
+      fruity: fruity,
+      creamy: creamy,
+      bold: bold,
+      hay: n
+    };
+  }
+
+  function formatEuro(n, fi) {
+    if (n == null) return "";
+    return fi ? n.toFixed(2).replace(".", ",") + " €" : "€" + n.toFixed(2);
+  }
+
   function matchDrinks(query, chipId) {
-    var q = String(query || "").toLowerCase();
+    var q = String(query || "").toLowerCase().trim();
     var ids = [];
     var kind = "featured";
 
-    if (chipId === "oat-iced" || (/(oat|kaura)/.test(q) && /(iced|ice|jää|cold|kylm)/.test(q))) {
+    if (chipId === "oat-iced") {
       kind = "oat-iced";
-      MENU.forEach(function (d) {
-        var w = WELLNESS[d.id];
-        if (w && w.oat && (d.multi || d.id === "pk")) ids.push(d.id);
-      });
-    } else if (chipId === "zero-sugar" || /(0g|zero|no sugar|sugar.?free|sokeriton|lisättyä sokeria|ilman sokeria)/.test(q)) {
+      MENU.forEach(function (d) { var w = WELLNESS[d.id]; if (w && w.oat && (d.multi || d.id === "pk")) ids.push(d.id); });
+      return { kind: kind, ids: ids };
+    }
+    if (chipId === "zero-sugar") {
       kind = "zero-sugar";
-      MENU.forEach(function (d) {
-        var w = WELLNESS[d.id];
-        if (w && w.s === "zero") ids.push(d.id);
-      });
-    } else if (chipId === "matcha" || /(matcha|green tea|vihreä tee)/.test(q)) {
+      MENU.forEach(function (d) { var w = WELLNESS[d.id]; if (w && (w.zeroSugar || w.zero || w.noSugar)) ids.push(d.id); });
+      return { kind: kind, ids: ids };
+    }
+    if (chipId === "matcha") {
       kind = "matcha";
-      MENU.forEach(function (d) {
-        if (/matcha|green tea/i.test(d.en)) ids.push(d.id);
-      });
-    } else if (chipId === "caffeine-free" || /(caffeine.?free|decaf|no caffeine|kofeiiniton|ilman kofeiinia|kaakao|chocolate)/.test(q)) {
+      MENU.forEach(function (d) { if (/matcha|green tea/i.test(d.en)) ids.push(d.id); });
+      return { kind: kind, ids: ids };
+    }
+    if (chipId === "caffeine-free") {
       kind = "caffeine-free";
-      MENU.forEach(function (d) {
-        var w = WELLNESS[d.id];
-        if (w && w.c === "free") ids.push(d.id);
-      });
-    } else if (chipId === "hot-classics" || /(hot classic|kuumat klassikot|classic|espresso|americano|cappuccino|flat white|maitokahvi)/.test(q)) {
+      MENU.forEach(function (d) { var w = WELLNESS[d.id]; if (w && w.caffFree) ids.push(d.id); });
+      return { kind: kind, ids: ids };
+    }
+    if (chipId === "hot-classics") {
       kind = "hot-classics";
-      MENU.forEach(function (d) {
-        if (/^(01|02|03|04|05|06|07|08|09|10)$/.test(d.id)) ids.push(d.id);
-      });
-    } else if (/(iced|ice|jää|cold|kylm|pink)/.test(q)) {
-      kind = "iced";
-      MENU.forEach(function (d) {
-        if (d.multi || d.id === "pk") ids.push(d.id);
-      });
-    } else if (/(oat|kaura|vegan|vegaan|plant)/.test(q)) {
-      kind = "oat";
-      MENU.forEach(function (d) {
-        var w = WELLNESS[d.id];
-        if (w && w.oat) ids.push(d.id);
-      });
-    } else if (/(mocha|mokka|caramel|karamelli|vanilla|vanilja|hazelnut|hassel|latte|menu|drink|juoma|coffee|kahvi|recommend|suosittele)/.test(q)) {
-      kind = "search";
-      MENU.forEach(function (d) {
-        var hay = (d.en + " " + d.fi + " " + d.den + " " + d.dfi).toLowerCase();
-        var tokens = q.split(/s+/).filter(function (t) { return t.length > 2; });
-        var hit = tokens.some(function (tok) { return hay.indexOf(tok) !== -1; });
-        if (hit) ids.push(d.id);
-      });
-      if (!ids.length) ids = ["pk", "21", "10", "11", "15", "30"];
+      ids = ["01", "02", "06", "09", "10", "03"];
+      return { kind: kind, ids: ids };
     }
 
-    return { kind: kind, ids: ids };
+    var wantIced = /(iced|ice|cold|chilled|refresh|jää|kylm|raikas|viile)/.test(q);
+    var wantHot = /(hot|warm|cozy|kuuma|lämmin)/.test(q);
+    var wantOat = /(oat|vegan|dairy.?free|lactose|plant.?milk|kaura|vegaan|maidot|laktoosit)/.test(q);
+    var wantZeroSugar = /(0g|zero sugar|no sugar|sugar.?free|not too sweet|less sweet|unsweet|ei.*makea|vähemmän makea|sokerit|ilman sokeri)/.test(q);
+    var wantNoCoffee = /(no coffee|don'?t drink coffee|without coffee|non.?coffee|ilman kahvi|ei kahvi|en juo kahvi)/.test(q);
+    var wantCaffFree = /(caffeine.?free|decaf|no caffeine|kofeiinit|ilman kofeiin)/.test(q);
+    var wantMatcha = /(matcha|green tea|vihreä tee)/.test(q);
+    var wantChoc = /(choc|mocha|mokka|cocoa|kaakao|suklaa)/.test(q);
+    var wantCaramel = /(caramel|karamelli|sea salt|suolakaramelli)/.test(q);
+    var wantVanilla = /(vanilla|vanilja)/.test(q);
+    var wantHazelnut = /(hazelnut|hassel)/.test(q);
+    var wantFruit = /(strawberr|mansikk|mango|berry|marja|fruit|hedelm|coconut|kookos|pink)/.test(q);
+    var wantBold = /(strong|bold|black coffee|espresso|americano|wahva|vahva|musta kahvi)/.test(q);
+    var wantSweet = !wantZeroSugar && /(sweet|dessert|treat|creamy|makea|herkku|pehmeä)/.test(q);
+
+    var tokens = q.replace(/[^a-z0-9äöå\s-]/g, " ").split(/\s+/).filter(function (w) {
+      return w.length > 2 && !/^(the|and|for|with|you|have|any|can|get|want|something|good|drink|drinks|what|that|this|from|your|are|does|not|too|less|cold|hot|iced|ice|sweet|sugar|coffee|milk|oat|vegan|without|haluan|onko|mikä|mitä|jokin|hyvä|juoma|makea|kylmä|kuuma|ilman|sokeriton|raikas)$/.test(w);
+    });
+
+    var scored = [];
+    MENU.forEach(function (d) {
+      var tg = drinkTags(d);
+      var sc = 0;
+      if (wantIced && tg.iced) sc += 4;
+      if (wantIced && !tg.iced) sc -= 5;
+      if (wantHot && tg.hot) sc += 3;
+      if (wantOat && tg.oat) sc += 4;
+      if (wantOat && !tg.oat) sc -= 3;
+      if (wantZeroSugar && tg.zeroSugar) sc += 12;
+      if (wantZeroSugar && !tg.zeroSugar) sc -= 12;
+      if (wantZeroSugar && tg.sweet) sc -= 20;
+      if (wantNoCoffee && tg.noCoffee) sc += 6;
+      if (wantNoCoffee && !tg.noCoffee) sc -= 6;
+      if (wantCaffFree && tg.caffFree) sc += 6;
+      if (wantCaffFree && !tg.caffFree) sc -= 6;
+      if (wantMatcha && tg.matcha) sc += 6;
+      if (wantChoc && tg.chocolate) sc += 6;
+      if (wantCaramel && tg.caramel) sc += 6;
+      if (wantVanilla && tg.vanilla) sc += 6;
+      if (wantHazelnut && tg.hazelnut) sc += 6;
+      if (wantFruit && tg.fruity) sc += 5;
+      if (wantBold && tg.bold) sc += 5;
+      if (wantSweet && tg.sweet) sc += 3;
+
+      tokens.forEach(function (tok) {
+        if (d.en.toLowerCase().indexOf(tok) !== -1 || d.fi.toLowerCase().indexOf(tok) !== -1) sc += 7;
+        else if (tg.hay.indexOf(tok) !== -1) sc += 3;
+      });
+      if (sc > 0) scored.push({ id: d.id, score: sc, d: d });
+    });
+
+    scored.sort(function (a, b) { return b.score - a.score; });
+    ids = scored.slice(0, 6).map(function (x) { return x.id; });
+    if (wantOat && wantIced) kind = "oat-iced";
+    else if (wantZeroSugar) kind = "zero-sugar";
+    else if (wantNoCoffee || wantCaffFree) kind = "caffeine-free";
+    else if (wantMatcha) kind = "matcha";
+    else if (ids.length) kind = "scored";
+    return { kind: kind, ids: ids, top: scored[0] ? scored[0].d : null };
   }
 
   function buildReply(query, chipId) {
-    var L = COPY[state.lang];
-    var q = String(query || "").toLowerCase();
+    var q = String(query || "").trim();
+    var ql = q.toLowerCase();
+    var lang = detectQueryLang(ql);
+    var fi = lang === "fi";
+    convo.turn += 1;
 
-    if (/(refund|money|pay.?issue|complain|complaint|legal|lawyer|hyvit|raha|reklamaatio|valit|laki)/.test(q)) {
-      return { text: L.rContact, ids: null };
-    }
-    if (/(pilot|location|uusimaa|where|missä|sijaint|open|avoin)/.test(q)) {
-      return { text: L.rPilot, ids: null };
-    }
-    if (/(no app|walk up|tap to pay|apple pay|google pay|mobilepay|lähimaks|sovellu)/.test(q)) {
-      return { text: L.rWalkup, ids: null };
-    }
-    if (/^(hi|hello|hey|hei|moi|terve)\b/.test(q) && q.length < 24) {
-      return { text: L.intro, ids: null };
+    /* 1. Escalation: money, refunds, complaints, legal */
+    if (/(refund|money|charged|pay.?issue|complain|complaint|legal|lawyer|gdpr|privacy request|hyvit|raha|reklamaatio|valit|laki|tietosuoja)/.test(ql)) {
+      convo.lastTopic = "contact";
+      return { text: COPY[lang].rContact, ids: null };
     }
 
-    var match = matchDrinks(query, chipId);
+    /* 2. Follow-up turns using conversation memory */
+    var isFollowUp = /^(and |what about |how about |is it |is that |how much|tell me more|what else|anything else|more info|entä |miten |onko se |paljonko|kerro lisää|muuta|suomeksi|in finnish|in english)/i.test(ql) && ql.length < 48;
+    if (isFollowUp && convo.lastTopic) {
+      if (/(how much|price|cost|paljonko|hinta|maksa)/.test(ql) && convo.lastDrinkId) {
+        var ld = byId(convo.lastDrinkId);
+        if (ld) {
+          var nm = fi ? ld.fi : ld.en;
+          if (ld.price != null) {
+            return {
+              text: fi
+                ? nm + ": suunniteltu hinta on " + formatEuro(ld.price, true) + " ja avajaishinta " + formatEuro(ld.open, true) + "."
+                : nm + " has a planned price of " + formatEuro(ld.price, false) + " (opening price " + formatEuro(ld.open, false) + ").",
+              ids: [ld.id]
+            };
+          }
+          return {
+            text: fi
+              ? nm + " kuuluu erikoisvalikoimaamme — sen lopullinen hinta vahvistetaan avauksen yhteydessä."
+              : nm + " is one of our signature creations — its final price will be confirmed at launch.",
+            ids: [ld.id]
+          };
+        }
+      }
+      if (/(iced|cold|hot|jää|kylm|kuuma)/.test(ql) && convo.lastDrinkId) {
+        var ld2 = byId(convo.lastDrinkId);
+        if (ld2) {
+          var nm2 = fi ? ld2.fi : ld2.en;
+          var serveTxt = ld2.id === "pk"
+            ? (fi ? nm2 + " tarjoillaan jääjuomana kirkkaassa kupissa." : nm2 + " is served iced in our clear iced cup.")
+            : ld2.multi
+              ? (fi ? "Kyllä! " + nm2 + " on saatavilla sekä kuumana paperikupissa että jäillä kirkkaassa kupissa." : "Yes! " + nm2 + " is available both hot in a paper cup and iced in a clear iced cup.")
+              : (fi ? nm2 + " on suunniteltu kuumaksi juomaksi paperikupissa." : nm2 + " is crafted as a hot drink in our paper hot cup.");
+          return { text: serveTxt, ids: [ld2.id] };
+        }
+      }
+      if (/(oat|vegan|milk|dairy|kaura|vegaan|maito)/.test(ql) && convo.lastDrinkId) {
+        var ld3 = byId(convo.lastDrinkId);
+        if (ld3) {
+          var w3 = WELLNESS[ld3.id] || {};
+          var nm3 = fi ? ld3.fi : ld3.en;
+          return {
+            text: w3.oat
+              ? (fi ? "Kyllä — " + nm3 + " on kauraystävällinen, eli voit valita siihen kaurajuoman maidon sijaan." : "Yes — " + nm3 + " is oat-friendly, so you can choose oat drink instead of dairy milk.")
+              : (fi ? nm3 + " valmistetaan vakiona ilman lisättyä maitoa." : nm3 + " is prepared with no added milk by default."),
+            ids: [ld3.id]
+          };
+        }
+      }
+      if (/(what else|anything else|more|tell me more|kerro lisää|muuta)/.test(ql) && convo.lastDrinkIds.length > 1) {
+        var rest = convo.lastDrinkIds.slice(1, 4).map(function (id) { var x = byId(id); return x ? (fi ? x.fi : x.en) : ""; }).filter(Boolean);
+        if (rest.length) {
+          return {
+            text: fi
+              ? "Voit myös kokeilla näitä: " + rest.join(", ") + ". Napauta kuppia alta nähdäksesi ainekset ja allergeenit!"
+              : "You might also love " + rest.join(", ") + ". Tap any cup below to see ingredients and allergens!",
+            ids: convo.lastDrinkIds
+          };
+        }
+      }
+    }
+
+    /* 3. Worldwide Shipping, VAT, Export Savings & Customs */
+    if (/(ship|shipping|deliver|delivery|worldwide|international|customs|duty|duties|vat|tax|export|usa|us |uk |japan|australia|europe|eu |norway|switzerland|toimit|kuljet|maailm|tulli|alv|vero|vienti|posti|ups|postnord|matkahuolto)/.test(ql)) {
+      convo.lastTopic = "shipping";
+      return {
+        text: fi
+          ? "Toimitamme kahvipussimme Suomesta koko maailmaan! Suomessa ja EU:ssa hinnat sisältävät 13,5 % ALV:n (Posti, Matkahuolto, PostNord tai UPS). EU:n ulkopuolelle kuten USA:han, Japaniin, Norjaan ja Sveitsiin lähetämme Worldwide Express -kuljetuksella (seurattava UPS Express Saver / Posti EMS) 0 % Suomen ALV:lla — eli noin 11,9 % verovapaalla vientisäästöllä. Vastaanottaja maksaa mahdolliset paikalliset tuontitullit ja verot."
+          : "We ship our coffee bags worldwide from Finland! Finland and EU orders include 13.5% Finnish VAT (Posti, Matkahuolto, PostNord or UPS). Outside the EU — including the US, UK, Japan, Norway & Switzerland — Worldwide Express ships via tracked UPS Express Saver or Posti EMS with 0% Finnish VAT (about 11.9% tax-free export savings); recipients pay any local import duties or taxes.",
+        ids: null
+      };
+    }
+
+    /* 4. Coffee Bags, Online Store, Subscription & Gifts */
+    if (/(bag|bags|pouch|store|shop|beans|whole bean|filter|grind|roast|250|500|1 ?kg|trio|discovery|box|gift|subscri|monthly|pussi|kauppa|papu|suodatin|jauhat|lahja|tilaus|kuukausi)/.test(ql)) {
+      convo.lastTopic = "store";
+      return {
+        text: fi
+          ? "Verkkokaupastamme (/store/) löydät 5 mattamustaa 100 % Arabica -kahvipussia: Metallic Duo Edition 250 g, Nordic Turquoise 250 g, Sakura Pink 250 g, Lumi Duo Reserve 500 g ja Office Blend 1 kg — sekä Nordic Trio Discovery Boxin (3 × 250 g) lahjaksi Suomesta. Saatavilla kokonaisina papuina tai suodatinjauhatuksena, ja ennakkovarauksessa voit liittyä myös maksuttomalle kuukausitilauksen jonotuslistalle."
+          : "In our online store (/store/), we offer 5 matte-black 100% Arabica pouches: Metallic Duo Edition 250 g, Nordic Turquoise 250 g, Sakura Pink 250 g, Lumi Duo Reserve 500 g, and Office Blend 1 kg — plus the Nordic Trio Discovery Box (3 × 250 g) as a gift from Finland. Choose whole bean or filter ground, and you can also join our free monthly coffee subscription waitlist inside pre-order!",
+        ids: null
+      };
+    }
+
+    /* 5. B2B, Offices, Campuses, Hotels, Hospitals & Hosting a Smart Café */
+    if (/(b2b|office|workplace|campus|university|hotel|hospital|airport|station|venue|host|partner|franchise|mall|toimist|työpaik|kampus|hotelli|sairaala|kumppan|tila|isännöi)/.test(ql)) {
+      convo.lastTopic = "b2b";
+      return {
+        text: fi
+          ? "Smart Café tuo kompaktin, itsepalvelutoimisen erikoiskahvibaarin toimistoihin, kampuksille, hotelleihin, sairaaloihin ja liikenteen solmukohtiin — vain noin 2,5 m² tilaan, 24/7 ja yli 30 juomalla. Laita meille viestiä osoitteeseen info@smartcafe.fi tai soita +358 41 312 7330, niin jutellaan kohteestanne!"
+          : "Smart Café brings a compact (~2.5 m²), 24/7 self-automated specialty coffee bar with 30+ drinks to offices, campuses, hotels, hospitals, shopping centres and transit hubs. Reach our team at info@smartcafe.fi or +358 41 312 7330 and we will be happy to discuss your venue!",
+        ids: null
+      };
+    }
+
+    /* 6. Launch Status, Locations & Finland / Uusimaa */
+    if (/(pilot|location|locations|uusimaa|helsinki|espoo|vantaa|where|open|when|launch|missä|sijaint|avoin|auki|milloin|avaat|suomi|finland)/.test(ql) && !/(ship|toimit)/.test(ql)) {
+      convo.lastTopic = "location";
+      return {
+        text: fi
+          ? "Meillä on tällä hetkellä 0 avointa toimipistettä — avaamme pian ensimmäisen 24/7-pilottimme Uudellamaalla Helsingin seudulla! Sovellusta ei tarvita: kävele pisteelle ja maksa lähimaksulla (Apple Pay, Google Pay, MobilePay tai kortti)."
+          : "We have 0 open locations right now — our first 24/7 pilot is launching soon in Uusimaa / Helsinki region, Finland! No app is required: just walk up and tap Apple Pay, Google Pay, MobilePay or card.",
+        ids: null
+      };
+    }
+
+    /* 7. Walk-up & Payments */
+    if (/(no app|walk up|tap to pay|apple pay|google pay|mobilepay|card|payment|lähimaks|sovellu|maksu|kortti)/.test(ql)) {
+      convo.lastTopic = "walkup";
+      return { text: COPY[lang].rWalkup, ids: null };
+    }
+
+    /* 8. Calories / Nutrition / Macros (honest — never invent unpublished numbers) */
+    if (/(calor|kcal|macro|protein|carb|fat|nutrition|kalor|ravinto|proteiin|hiilihydr)/.test(ql)) {
+      convo.lastTopic = "nutrition";
+      return {
+        text: fi
+          ? "Emme ole vielä julkaisseet tarkkoja kaloritaulukoita, mutta julkaisemme juomakohtaiset ravinto- ja allergeenitiedot ennen avausta. Jos etsit kevyempää vaihtoehtoa, meillä on useita 0 g lisättyä sokeria -juomia ja kaurajuomavaihtoehtoja!"
+          : "We haven't published exact calorie or macro tables yet — full per-drink nutrition & allergen charts will go live at launch. If you want a lighter cup, we have several 0g added sugar drinks and oat-friendly options ready to browse!",
+        ids: ["01", "02", "09", "10", "06"]
+      };
+    }
+
+    /* 9. Greetings & Thanks */
+    if (/^(hi|hello|hey|good morning|good afternoon|hei|moi|moikka|terve|huomenta)\b/.test(ql) && ql.length < 30) {
+      convo.lastTopic = "greet";
+      return { text: COPY[lang].intro, ids: null };
+    }
+    if (/(thank|thanks|kiitos|kiitti|awesome|great|nice|mahtava|hienoa)/.test(ql) && ql.length < 40) {
+      return {
+        text: fi
+          ? "Eipä kestä! Kysy rohkeasti lisää juomista, kahvipusseista tai toimituksesta — autamme mielellämme."
+          : "You're very welcome! Ask us anything else about our drinks, coffee bags, or worldwide shipping — we're always happy to help.",
+        ids: null
+      };
+    }
+
+    /* 10. Smart Drink Matching & Personalized Recommendations */
+    var match = matchDrinks(q, chipId);
     if (match.ids.length) {
-      var n = match.ids.length;
-      var fi = state.lang === "fi";
+      convo.lastTopic = "drinks";
+      convo.lastDrinkIds = match.ids;
+      convo.lastDrinkId = match.ids[0];
+      var top = match.top || byId(match.ids[0]);
+      var topNames = match.ids.slice(0, 3).map(function (id) { var x = byId(id); return x ? (fi ? x.fi : x.en) : ""; }).filter(Boolean);
       var msg = "";
       if (match.kind === "oat-iced") {
         msg = fi
-          ? "Tässä ovat " + n + " kauraystävällistä jääjuomaamme kirkkaissa jääkupeissa — napauta mitä tahansa kuppia nähdäksesi ainekset ja allergeenit."
-          : "Here are our " + n + " oat-friendly iced drinks served in clear iced cups — tap any cup for ingredients and allergens.";
+          ? "Kauraystävällisistä jääjuomista suosittelemme erityisesti: " + topNames.join(", ") + " (kaikkiaan " + match.ids.length + " vaihtoehtoa kirkkaissa jääkupeissa). Napauta kuppia nähdäksesi ainekset ja allergeenit!"
+          : "For oat-friendly iced drinks, we especially recommend " + topNames.join(", ") + " (" + match.ids.length + " options in clear iced cups). Tap any cup below for ingredients and allergens!";
       } else if (match.kind === "zero-sugar") {
         msg = fi
-          ? "Löysimme " + n + " juomaa, joissa on 0g lisättyä sokeria. Napauta kuppia nähdäksesi tarkemmat tiedot."
-          : "We found " + n + " drinks marked 0g added sugar. Tap any cup to inspect details.";
-      } else if (match.kind === "matcha") {
-        msg = fi
-          ? "Tässä on matcha- ja vihreä tee -valikoimamme (" + n + " juomaa) — saatavilla sekä kuumana että jäillä."
-          : "Here is our matcha and green tea lineup (" + n + " drinks) — available hot or over ice.";
+          ? "Jos et halua liian makeaa, kokeile 0 g lisättyä sokeria -juomiamme kuten " + topNames.join(", ") + ". Napauta kuppia nähdäksesi tarkemmat tiedot!"
+          : "If you prefer something not too sweet, try our 0g added sugar picks like " + topNames.join(", ") + ". Tap any cup below for ingredients and serve options!";
       } else if (match.kind === "caffeine-free") {
         msg = fi
-          ? "Tässä ovat " + n + " kofeiinitonta vaihtoehtoamme — pehmeät suklaa- ja hasselpähkinämaitojuomat."
-          : "Here are our " + n + " caffeine-free options — smooth chocolate and hazelnut milk drinks.";
-      } else if (match.kind === "hot-classics") {
+          ? "Ilman kahvia tai kofeiinia suosittelemme: " + topNames.join(", ") + " — pehmeitä ja täyteläisiä vaihtoehtoja! Napauta kuppia alta nähdäksesi ainekset."
+          : "Great without coffee or caffeine: try " + topNames.join(", ") + " — smooth, delicious picks with no espresso! Tap any cup below for details.";
+      } else if (match.kind === "matcha") {
         msg = fi
-          ? "Tässä ovat " + n + " kuumaa klassikkoamme paperikupeissa — espressosta flat whiteen ja italialaiseen latteen."
-          : "Here are our " + n + " hot classics in paper cups — from espresso to flat white and Italian latte.";
+          ? "Matcha- ja vihreä tee -valikoimastamme löytyvät " + topNames.join(", ") + " — saatavilla kuumana tai jäillä ja kaurajuomalla!"
+          : "Our matcha and green tea lineup includes " + topNames.join(", ") + " — available hot or iced and oat-friendly!";
+      } else if (top && match.ids.length <= 2) {
+        var tName = fi ? top.fi : top.en;
+        var tDesc = fi ? top.dfi : top.den;
+        var tPrice = top.price != null ? (fi ? " Suunniteltu hinta " + formatEuro(top.price, true) + "." : " Planned price " + formatEuro(top.price, false) + ".") : "";
+        msg = tName + ": " + tDesc + tPrice + (fi ? " Napauta kuppia nähdäksesi ainekset ja allergeenit." : " Tap the cup below for ingredients and allergens.");
       } else {
         msg = fi
-          ? "Löysimme " + n + " sinulle sopivaa Smart Café -juomaa. Napauta kuppia alta nähdäksesi ainekset ja allergeenit."
-          : "We found " + n + " matching Smart Café drinks for you. Tap any cup below for ingredients and allergens.";
+          ? "Suosittelemme sinulle: " + topNames.join(", ") + " (" + match.ids.length + " sopivaa juomaa). Napauta kuppia alta nähdäksesi ainekset, allergeenit ja hinnan!"
+          : "We'd recommend " + topNames.join(", ") + " (" + match.ids.length + " great matches). Tap any cup below to inspect ingredients, allergens and pricing!";
       }
       return { text: msg, ids: match.ids };
     }
 
-    return { text: L.rFallback, ids: ["pk", "21", "10", "15", "09", "30"] };
+    /* 11. Warm, helpful conversational guide if question is truly broad/off-menu */
+    return {
+      text: fi
+        ? "Autamme mielellämme! Kerro esimerkiksi pidätkö kuumasta vai jääjuomasta, kauramaidosta, matchasta tai kofeiinittomasta — tai kysy 100 % Arabica -kahvipusseistamme, kansainvälisestä toimituksesta tai toimistokumppanuudesta."
+        : "We'd love to help! Tell us if you're craving something hot or iced, oat-friendly, matcha, or caffeine-free — or ask about our 100% Arabica coffee bags, worldwide shipping, Uusimaa launch, or office partnerships.",
+      ids: ["pk", "21", "10", "15", "09", "30"]
+    };
+  }
+
+  function fetchLiveLumiAnswer(query, lang) {
+    if (!LUMI_LIVE_ENDPOINT || typeof window.fetch !== "function") return Promise.resolve(null);
+    var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 2500) : null;
+    return window.fetch(LUMI_LIVE_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query: query, lang: lang, side: state.side }),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (r) {
+      if (timer) clearTimeout(timer);
+      return r.ok ? r.json() : null;
+    }).then(function (data) {
+      return data && typeof data.text === "string" && data.text.trim() ? data : null;
+    }).catch(function () {
+      if (timer) clearTimeout(timer);
+      return null;
+    });
   }
 
   /* ---------- Build Upgraded Live Two-Way Lumi DOM inside #lumiPanel ---------- */
@@ -464,7 +714,7 @@
             '<div class="lumi-depth-orbit" aria-hidden="true"></div>' +
             '<div class="ll-halo-glow" aria-hidden="true"></div>' +
             '<div class="ll-avatar-frame" id="llAvatarFrame">' +
-              '<img src="icons/lumi-main.png" alt="Lumi">' +
+              '<img id="llAvatarImg" src="app/assets/lumi/lumi-pink.webp" alt="Pink Lumi">' +
               '<span class="ll-blink-overlay" aria-hidden="true"></span>' +
             '</div>' +
             '<div class="lumi-depth-sheen" aria-hidden="true"></div>' +
@@ -946,12 +1196,7 @@
     }).join("");
   }
 
-  function handlePrompt(text, chipId) {
-    interruptAll(false);
-    closeDrinkDetail();
-    state.activeChip = chipId || "";
-    renderChips();
-    var res = buildReply(text, chipId);
+  function deliverReply(text, res) {
     if (res.ids && res.ids.length) {
       state.activeDrinks = res.ids;
       state.canvasIsMatches = true;
@@ -959,14 +1204,29 @@
       setMenuOpen(true);
       setTypeOpen(false); /* keep Lumi face-to-face above the slide-up menu */
     }
-    /* Briefly show what the visitor asked, then Lumi's answer as the live caption */
     setSubtitle(text, "user");
     if (state.subtitleTimer) clearTimeout(state.subtitleTimer);
     state.subtitleTimer = setTimeout(function () {
       state.subtitleTimer = null;
       setSubtitle(res.text, "lumi");
-    }, 900);
+    }, 450);
     speakText(res.text);
+  }
+
+  function handlePrompt(text, chipId) {
+    interruptAll(false);
+    closeDrinkDetail();
+    state.activeChip = chipId || "";
+    renderChips();
+    var localRes = buildReply(text, chipId);
+    if (LUMI_LIVE_ENDPOINT && !chipId) {
+      setSubtitle(text, "user");
+      fetchLiveLumiAnswer(text, detectQueryLang(String(text || "").toLowerCase())).then(function (live) {
+        deliverReply(text, live ? { text: live.text, ids: live.ids || localRes.ids } : localRes);
+      });
+      return;
+    }
+    deliverReply(text, localRes);
   }
 
   /* ---------- Call Card states ---------- */
@@ -1240,6 +1500,13 @@
     closeBtn.setAttribute("aria-label", L.closeLabel);
     micBtn.setAttribute("aria-label", L.micLabel);
     panel.setAttribute("data-ll-side", state.side);
+    var avImg = card.querySelector("#llAvatarImg");
+    if (avImg) {
+      var targetSrc = state.side === "turquoise" ? "app/assets/lumi/lumi-turquoise.webp" : "app/assets/lumi/lumi-pink.webp";
+      if (avImg.getAttribute("src") !== targetSrc) avImg.setAttribute("src", targetSrc);
+      avImg.setAttribute("alt", state.side === "turquoise" ? "Turquoise Lumi" : "Pink Lumi");
+    }
+    if (homeVfx && homeVfx.setSide) homeVfx.setSide(state.side);
     setMode(state.mode);
     renderChips();
     renderCanvas();
@@ -1250,10 +1517,23 @@
     }
   }
 
-  function setSide(side) {
+  function setSide(side, skipThemeSync) {
     interruptAll(false);
     state.side = side === "turquoise" ? "turquoise" : "pink";
     syncUI();
+    if (homeVfx && homeVfx.burst) homeVfx.burst(18);
+    if (!skipThemeSync && getPageTheme() !== state.side) {
+      var themeBtn = document.querySelector('[data-theme-set="' + state.side + '"]');
+      if (themeBtn) {
+        themeBtn.click();
+      } else {
+        document.documentElement.setAttribute("data-theme", state.side);
+        try {
+          localStorage.setItem("sc-theme-v5", state.side);
+          localStorage.setItem("smartcafe_theme", state.side);
+        } catch (e) {}
+      }
+    }
   }
 
   function setSiteLang(lang) {
@@ -1401,7 +1681,7 @@
     var rx = 0, ry = 0, trx = 0, trY = 0;
     var speaking = false, wasSpeaking = false, rippleClock = 0;
     var W = 0, H = 0, dpr = 1, bound = false;
-    var PINK = "255,111,165", TURQ = "0,201,210", ICE = "235,244,255";
+    var PINK = "255,111,165", TURQ = "0,201,210", ICE = "235,244,255"; var vfxSide = "pink";
 
     function visible() {
       if (document.hidden || !stage || !canvas) return false;
@@ -1478,7 +1758,7 @@
         var sx = (s.x + Math.sin(t * s.sp + s.ph) * s.sway) * W;
         var sy = s.y * H;
         var tw = 0.45 + 0.4 * Math.sin(t * 1.8 + s.ph);
-        var col = s.c === 0 ? PINK : s.c === 1 ? TURQ : ICE;
+        var col = vfxSide === "turquoise" ? (s.c === 0 ? TURQ : s.c === 1 ? "125,247,255" : ICE) : (s.c === 0 ? PINK : s.c === 1 ? "255,174,208" : "255,232,242");
         var rad = s.r * 3.2;
         var g = ctx.createRadialGradient(sx, sy, 0, sx, sy, rad);
         g.addColorStop(0, "rgba(" + col + "," + Math.max(0.25, tw).toFixed(3) + ")");
@@ -1666,6 +1946,7 @@
         speaking = v;
         wasSpeaking = v;
       },
+      setSide: function (s) { vfxSide = s === "turquoise" ? "turquoise" : "pink"; },
       sync: function () { if (visible()) start(); else stop(); }
     };
   }
@@ -1692,8 +1973,12 @@
       window.speechSynthesis.addEventListener("voiceschanged", loadVoices);
     }
     new MutationObserver(function () {
-      if (panel && panel.getAttribute("data-ll-mounted") === "1") syncUI();
-    }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+      if (panel && panel.getAttribute("data-ll-mounted") === "1") {
+        var pt = getPageTheme();
+        if (state.side !== pt) state.side = pt;
+        syncUI();
+      }
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang", "data-theme"] });
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
