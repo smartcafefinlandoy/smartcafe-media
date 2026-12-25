@@ -608,6 +608,19 @@
       '</div></article>';
   }
 
+  /* Pink Lumi Edition shipping boxes in Pink mode; original board in Turquoise mode */
+  function boxShowcaseSrc() {
+    return document.documentElement.getAttribute("data-theme") === "pink"
+      ? "assets/store/shipping-boxes-3-sizes-pink.webp"
+      : "assets/store/shipping-boxes-3-sizes.webp";
+  }
+  function syncBoxShowcase() {
+    var img = document.getElementById("appBoxImg");
+    if (!img) return;
+    var next = boxShowcaseSrc();
+    if (img.getAttribute("src") !== next) img.setAttribute("src", next);
+  }
+
   function regionBlock() {
     var R = REGIONS[region];
     return '<section class="glass-card shop-ship" aria-labelledby="shopShipTitle">' +
@@ -630,7 +643,7 @@
           '<h4>' + esc(t("boxTitle")) + '</h4>' +
         '</div>' +
         '<div class="box-media-3d" data-box-tilt="1">' +
-          '<img id="appBoxImg" src="assets/store/shipping-boxes-3-sizes.webp" alt="' + esc(t("boxTitle")) + '" loading="eager" decoding="async" width="1200" height="675">' +
+          '<img id="appBoxImg" src="' + boxShowcaseSrc() + '" alt="' + esc(t("boxTitle")) + '" loading="eager" decoding="async" width="1200" height="675">' +
           '<span class="pouch-3d-sheen" aria-hidden="true"></span>' +
         '</div>' +
         boxChoiceHtml() +
@@ -1052,6 +1065,7 @@
     new MutationObserver(function () {
       var img = document.querySelector("#shopRoot .brew-lumi");
       if (img) img.src = document.documentElement.getAttribute("data-theme") === "pink" ? "assets/lumi/lumi-pink.webp" : "assets/lumi/lumi-turquoise.webp";
+      syncBoxShowcase();
     }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   }
 

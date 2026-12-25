@@ -818,6 +818,16 @@
       b.setAttribute("aria-pressed", b.getAttribute("data-store-theme") === t ? "true" : "false");
     });
     renderStorePetals(t === "pink");
+    syncStoreBoxImg();
+  }
+  /* Pink Lumi Edition shipping boxes in Pink mode; original board in Turquoise mode */
+  function syncStoreBoxImg() {
+    var img = $("boxImg");
+    if (!img) return;
+    var next = document.documentElement.getAttribute("data-theme") === "pink"
+      ? "assets/shipping-boxes-3-sizes-pink.webp"
+      : "assets/shipping-boxes-3-sizes.webp";
+    if (img.getAttribute("src") !== next) img.setAttribute("src", next);
   }
   document.querySelectorAll("[data-store-theme]").forEach(function (b) {
     b.addEventListener("click", function () { applyStoreTheme(b.getAttribute("data-store-theme")); });
@@ -825,6 +835,11 @@
   var initTheme = "turquoise";
   try { initTheme = localStorage.getItem("sc-theme-v5") || localStorage.getItem("smartcafe_theme") || "turquoise"; } catch (e) {}
   applyStoreTheme(initTheme);
+  syncStoreBoxImg();
+  if (window.MutationObserver) {
+    new MutationObserver(function () { syncStoreBoxImg(); })
+      .observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  }
 
   window.addEventListener("sc:langchange", function (ev) {
     var next = (ev && ev.detail && ev.detail.lang) || (SC_G ? SC_G.getLang() : "en");
