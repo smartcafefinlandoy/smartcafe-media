@@ -1668,3 +1668,23 @@ html[data-theme="pink"] #lumiPanel.ll-active .ll-rec-opt:hover,
 #lumiPanel.ll-active[data-ll-side="pink"] .ll-rec-opt:hover {
   background: rgba(255, 111, 165, 0.32);
 }
+
+/* PR #33 (2026-12-25): homepage Ask Lumi (#scv9LumiCorner) clearance from 769px upward.
+   PR #31 clearance stopped at max-width 768px, but above 768px the launcher still shows the wider "Ask Lumi" /
+   "Kysy Lumilta" tag while the content column keeps growing toward the right screen edge, so the Lumi Reveal copy
+   (stacked 769-820px, right-hand column from 821px) ran under the launcher up to ~1400px, the menu search field up to
+   ~1559px, and the 3D foam-print feature / Sensory Pour text at several tablet and small-desktop widths.
+   Right-lane padding only (no layout restructure); <=768px rules and the >=1440px Lumi Reveal layout stay as before. */
+@media (min-width: 769px) and (max-width: 1559px) {
+  #menu .scx-tools, .scx-dr .scx-tools, .scx-tools { padding-right: 120px !important; box-sizing: border-box; }
+}
+@media (min-width: 769px) and (max-width: 1439px) {
+  #v10-lumi-reveal .v10-lr-copy { padding-right: 72px; box-sizing: border-box; }
+}
+@media (min-width: 769px) and (max-width: 1280px) {
+  #foamFeature { padding-right: 112px; box-sizing: border-box; }
+  #menu .sca85-menu-foam .sca85-mf-txt { padding-right: 96px; }
+}
+@media (min-width: 769px) and (max-width: 1200px) {
+  #sensory-pour .sp-card { padding-right: 112px; box-sizing: border-box; }
+}
