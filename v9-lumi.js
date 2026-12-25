@@ -33,9 +33,10 @@
   }
 
   function lumiSrc(theme){
-    /* SCA-84: approved paper-cup Lumi (icons/lumi-main.png) */
-    if (document.getElementById("lumiPanel")) return "icons/lumi-main.png";
-    return "https://smartcafe.fi/icons/lumi-main.png";
+    var isPink = theme === "pink";
+    var rel = isPink ? "app/assets/lumi/lumi-pink.webp" : "app/assets/lumi/lumi-turquoise.webp";
+    if (document.getElementById("lumiPanel")) return rel;
+    return "https://smartcafe.fi/" + rel;
   }
 
   function setSpeakingState(on){

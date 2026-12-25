@@ -151,3 +151,164 @@ html[data-theme="turquoise"] .scv .hero > .v10-aurora{opacity:.7}
 @media (prefers-reduced-motion: reduce) {
   .scv9-lumi-corner .scv9-corner-wrap::before { animation: none; }
 }
+
+/* ==========================================================================
+   LOCKED THEME SPLIT:
+   - html[data-theme="turquoise"]: Keeps exact dark spatial Liquid Glass untouched (no petals)
+   - html[data-theme="pink"]: Full Cherry Blossom (Sakura) Liquid Glass theme + falling petals
+   ========================================================================== */
+html[data-theme="turquoise"] .petals {
+  display: none !important;
+  opacity: 0 !important;
+}
+
+html[data-theme="pink"] {
+  --x-deep: #1e0715;
+  --x-ink: #160510;
+  --x-ac: #FF6FA5;
+  --x-ac2: #FF9EC5;
+  --bg: #1a0613;
+  --bg-2: #24091a;
+  --accent: #FF6FA5;
+  --accent-deep: #FFA8CB;
+  --petal: #FFA6CC;
+  --hero-glow: rgba(255, 111, 165, 0.36);
+  --sc-border-glow: rgba(255, 111, 165, 0.44);
+  --sc-shadow-glow: 0 0 38px rgba(255, 111, 165, 0.34);
+  background: #1a0613 !important;
+}
+
+html[data-theme="pink"] body {
+  background:
+    radial-gradient(ellipse 85% 48% at 15% 6%, rgba(255, 111, 165, 0.30), transparent 62%),
+    radial-gradient(ellipse 75% 46% at 88% 18%, rgba(255, 158, 197, 0.22), transparent 60%),
+    radial-gradient(ellipse 70% 50% at 50% 62%, rgba(219, 39, 119, 0.16), transparent 65%),
+    linear-gradient(180deg, #1d0715 0%, #14040f 55%, #1a0613 100%) !important;
+}
+
+html[data-theme="pink"] .scv .hero > .v10-aurora {
+  opacity: 0.86;
+  background:
+    radial-gradient(ellipse 70% 50% at 24% 26%, rgba(255, 111, 165, 0.42), transparent 68%),
+    radial-gradient(ellipse 65% 45% at 78% 36%, rgba(255, 174, 208, 0.32), transparent 66%);
+}
+
+html[data-theme="pink"] .site-header {
+  background: rgba(34, 8, 23, 0.84) !important;
+  border-bottom: 1px solid rgba(255, 111, 165, 0.28);
+  box-shadow: 0 10px 32px rgba(20, 3, 14, 0.45), 0 1px 0 rgba(255, 158, 197, 0.16);
+}
+
+html[data-theme="pink"] .seg {
+  background: rgba(255, 111, 165, 0.12);
+  border: 1px solid rgba(255, 111, 165, 0.28);
+}
+
+html[data-theme="pink"] .seg button[aria-pressed="true"] {
+  background: linear-gradient(135deg, #FF6FA5 0%, #FFA3C7 100%) !important;
+  color: #1c0511 !important;
+  box-shadow: 0 0 16px rgba(255, 111, 165, 0.45);
+}
+
+html[data-theme="pink"] .nav-desktop a.nav-store {
+  border-color: rgba(255, 111, 165, 0.65) !important;
+  background: linear-gradient(135deg, rgba(255, 111, 165, 0.30), rgba(255, 168, 203, 0.18)) !important;
+  box-shadow: 0 0 18px rgba(255, 111, 165, 0.28);
+}
+
+html[data-theme="pink"] .ghost-btn {
+  background: rgba(255, 111, 165, 0.14);
+  border-color: rgba(255, 158, 197, 0.38);
+}
+
+html[data-theme="pink"] .solid-btn,
+html[data-theme="pink"] .scv .buy .cta {
+  background: linear-gradient(135deg, #FF6FA5 0%, #FF9EC5 100%) !important;
+  color: #1d0512 !important;
+  box-shadow: 0 0 32px rgba(255, 111, 165, 0.52) !important;
+}
+
+html[data-theme="pink"] .v10-walkup {
+  background: linear-gradient(135deg, rgba(44, 11, 30, 0.80), rgba(28, 7, 20, 0.72));
+  border-color: rgba(255, 148, 190, 0.38);
+  box-shadow: inset 0 1px 0 rgba(255, 210, 230, 0.26), 0 12px 34px rgba(0, 0, 0, 0.42), 0 0 30px rgba(255, 111, 165, 0.28);
+}
+
+html[data-theme="pink"] .v10-walkup__ico {
+  background: linear-gradient(135deg, #FF6FA5, #FFB3D1);
+  box-shadow: 0 0 20px rgba(255, 111, 165, 0.58);
+}
+
+html[data-theme="pink"] .card,
+html[data-theme="pink"] .stat,
+html[data-theme="pink"] .card.specs,
+html[data-theme="pink"] .wa-band,
+html[data-theme="pink"] .v10-lr-card {
+  background: linear-gradient(155deg, rgba(255, 111, 165, 0.16), rgba(34, 9, 24, 0.72)) !important;
+  border-color: rgba(255, 148, 190, 0.30) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 212, 230, 0.18), 0 18px 44px rgba(15, 2, 10, 0.42), 0 0 28px rgba(255, 111, 165, 0.12);
+}
+
+html[data-theme="pink"] .chip[aria-pressed="true"],
+html[data-theme="pink"] .opt button[aria-pressed="true"] {
+  background: linear-gradient(135deg, #FF6FA5, #FFA3C7) !important;
+  color: #1c0511 !important;
+}
+
+html[data-theme="pink"] .end-banner {
+  background:
+    radial-gradient(ellipse 85% 110% at 75% 0%, rgba(255, 111, 165, 0.42), transparent 68%),
+    radial-gradient(ellipse 65% 90% at 20% 80%, rgba(255, 158, 197, 0.24), transparent 70%),
+    linear-gradient(#210817, #10030b) !important;
+}
+
+html[data-theme="pink"] .dock {
+  background: rgba(32, 7, 21, 0.90) !important;
+  border-top: 1px solid rgba(255, 111, 165, 0.32);
+}
+
+html[data-theme="pink"] .scv9-lumi-corner {
+  border-color: rgba(255, 148, 190, 0.65) !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48), 0 0 26px rgba(255, 111, 165, 0.55) !important;
+}
+
+/* Cherry Blossom (Sakura) falling petals — Pink theme only, zero overflow, smooth on iPhone */
+html[data-theme="pink"] .petals {
+  display: block !important;
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100%;
+  height: 100%;
+  overflow: hidden !important;
+  pointer-events: none !important;
+  z-index: 38 !important;
+  opacity: 0.84 !important;
+}
+
+html[data-theme="pink"] .petal {
+  position: absolute;
+  top: -10%;
+  left: var(--x);
+  width: var(--sz);
+  height: var(--sz);
+  color: var(--petal-col, #FF9EC5);
+  opacity: var(--op, 0.72);
+  filter: drop-shadow(0 0 8px rgba(255, 111, 165, 0.55));
+  will-change: transform;
+  animation: sakuraDrift var(--dur, 14s) linear infinite;
+  animation-delay: var(--del, 0s);
+}
+
+@keyframes sakuraDrift {
+  0%   { transform: translate3d(0, -10vh, 0) rotate(0deg) scale(0.92); }
+  50%  { transform: translate3d(var(--sw, 26px), 54vh, 0) rotate(185deg) scale(1.06); }
+  100% { transform: translate3d(calc(var(--sw, 26px) * -0.4), 114vh, 0) rotate(360deg) scale(0.92); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme="pink"] .petals,
+  html[data-theme="pink"] .petal {
+    display: none !important;
+    animation: none !important;
+  }
+}

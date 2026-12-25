@@ -1123,3 +1123,124 @@ input, textarea, select, .field, .chat-form input { font-size: 16px !important; 
 @media (prefers-reduced-motion: reduce) {
   .lumi-fab, .lumi-fab::before { animation: none; }
 }
+
+/* ==========================================================================
+   LOCKED THEME SPLIT FOR /app/:
+   - Default / html[data-theme="turquoise"]: exact dark spatial Liquid Glass Turquoise untouched
+   - html[data-theme="pink"]: Cherry Blossom (Sakura) Liquid Glass theme + gentle sakura petals
+   ========================================================================== */
+.topbar-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.theme-toggle {
+  display: inline-flex;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 3px;
+  backdrop-filter: blur(18px);
+}
+.theme-btn {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+.theme-btn[data-app-theme="turquoise"][aria-pressed="true"] {
+  background: linear-gradient(135deg, var(--turquoise), #3CE7EE);
+  color: #031518;
+}
+.theme-btn[data-app-theme="pink"][aria-pressed="true"] {
+  background: linear-gradient(135deg, var(--pink), #FFA3C7);
+  color: #1c0511;
+}
+
+.petals {
+  display: none;
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 25;
+}
+
+html[data-theme="pink"],
+html[data-theme="pink"] body {
+  --border-glow: rgba(255, 111, 165, 0.44);
+  --glass: rgba(42, 12, 30, 0.68);
+  --glass-strong: rgba(48, 13, 34, 0.88);
+  background:
+    radial-gradient(circle at 14% 8%, rgba(255, 111, 165, 0.34), transparent 46%),
+    radial-gradient(circle at 86% 18%, rgba(255, 158, 197, 0.26), transparent 48%),
+    radial-gradient(circle at 50% 90%, rgba(219, 39, 119, 0.20), transparent 52%),
+    linear-gradient(180deg, #1d0715 0%, #12040d 100%) !important;
+}
+
+html[data-theme="pink"] .brand-lockup img {
+  border-color: rgba(255, 111, 165, 0.55);
+  box-shadow: 0 4px 16px rgba(255, 111, 165, 0.38);
+}
+
+html[data-theme="pink"] .lang-btn.active,
+html[data-theme="pink"] .btn-primary {
+  background: linear-gradient(135deg, #FF6FA5, #FFA3C7) !important;
+  color: #1c0511 !important;
+  box-shadow: 0 8px 24px rgba(255, 111, 165, 0.38);
+}
+
+html[data-theme="pink"] .pulse-dot {
+  background: var(--pink);
+  box-shadow: 0 0 10px var(--pink);
+}
+
+html[data-theme="pink"] .glass-card,
+html[data-theme="pink"] .kpi-box,
+html[data-theme="pink"] .status-pill,
+html[data-theme="pink"] .bottom-nav {
+  border-color: rgba(255, 148, 190, 0.32) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 212, 230, 0.16), 0 14px 36px rgba(14, 2, 9, 0.46), 0 0 22px rgba(255, 111, 165, 0.12);
+}
+
+html[data-theme="pink"] .nav-btn.active {
+  color: #FF9EC5 !important;
+}
+
+html[data-theme="pink"] .petals {
+  display: block;
+}
+
+html[data-theme="pink"] .petal {
+  position: absolute;
+  top: -10%;
+  left: var(--x);
+  width: var(--sz);
+  height: var(--sz);
+  color: var(--petal-col, #FF9EC5);
+  opacity: var(--op, 0.72);
+  filter: drop-shadow(0 0 7px rgba(255, 111, 165, 0.52));
+  will-change: transform;
+  animation: appSakuraDrift var(--dur, 14s) linear infinite;
+  animation-delay: var(--del, 0s);
+}
+html[data-theme="pink"] .petal svg { width: 100%; height: 100%; display: block; }
+
+@keyframes appSakuraDrift {
+  0%   { transform: translate3d(0, -10vh, 0) rotate(0deg) scale(0.92); }
+  50%  { transform: translate3d(var(--sw, 22px), 54vh, 0) rotate(185deg) scale(1.05); }
+  100% { transform: translate3d(calc(var(--sw, 22px) * -0.4), 114vh, 0) rotate(360deg) scale(0.92); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme="pink"] .petals,
+  html[data-theme="pink"] .petal {
+    display: none !important;
+    animation: none !important;
+  }
+}
