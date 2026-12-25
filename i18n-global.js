@@ -1,4 +1,4 @@
-/* Smart Café Finland Oy — Global 10-Language Engine (€0 in-house) */
+/* Smart Café Finland Oy — Global language engine */
 (function (global) {
   "use strict";
 

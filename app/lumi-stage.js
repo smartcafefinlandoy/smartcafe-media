@@ -190,7 +190,7 @@
   }
 
 
-  /* PR #34: clean speech text — strip markdown/symbols/emoji and never speak "Lumi AI" / "AI Barista" */
+  /* PR #34: clean speech text — strip markdown/symbols/emoji and never speak banned Lumi labels */
   function cleanSpeechText(text) {
     var s = String(text == null ? "" : text);
     s = s.replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1");
