@@ -9,14 +9,14 @@ var GLOW={pk:"#F9A8D4","01":"#D9924A","02":"#A8623A","03":"#E3B98A","04":"#E2BC8
 var ORDER=["pk","21","16","06","22","15","09","23","01","26","11","19","10","03","18","30","12","02","20","17","14","25","08","05","24","04","28","13","07","27","29"];
 var FOAM=["03","04","05","06","07","08","09","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30"];
 var HOTPIC=["01","03","04","06","07","08","09","17","19","27","29","30"],MATCHA=["19","20","21","22","23","24","25","26"];
-var SUPPORTED=["en","fi","sv","de","fr","es","ja","ko","zh","ar"];
+var SUPPORTED=["en","fi"];
 var COMMA_LANGS={fi:1,sv:1,de:1,fr:1,es:1};
 var T={
 en:{word:"Barista",barH:"One Barista. Two colours.",barP:"Every cup is made behind glass, in full view.",
  pink:"Sakura Pink",turquoise:"Nordic Turquoise",both:"Side by side",edition:"Barista edition",
  cPink:"Sakura Pink Edition",cPinkP:"Cherry blossom details, with Pink Lumi on the glowing ledge.",cTurq:"Nordic Turquoise Edition",cTurqP:"Our signature turquoise, with Lumi in a matching hat and scarf.",
  s:[["24/7","Self-automated"],["~55 s","Average fresh brew"],["30","Hot & iced drinks"],["Uusimaa","First pilot coming soon"]],
- greet:"Hi, we're Lumi from Smart Café. From the happiest country in the world, Finland.",ask:"Ask Lumi",lang:"40+ kiosk languages · 10 live now.",
+ greet:"Hi, we're Lumi from Smart Café. From the happiest country in the world, Finland.",ask:"Ask Lumi",lang:"40+ kiosk languages · EN & FI live now.",
  drH:"Hot & Iced Collection",drP:"Our planned menu, from a quiet espresso to layered iced matcha.",f:{all:"All",iced:"Iced",hot:"Hot",matcha:"Matcha"},filter:"Filter drinks",
  search:"Search drinks",none:"No drinks match that search.",more:"Show the full menu",less:"Show fewer",hot:"Hot",multi:"Hot, light ice or iced",iced:"Iced",tbc:"Price to be confirmed",op:"at opening",custom:"Customise",close:"Close",serve:"Served",reg:"Planned price",opn:"Planned opening price",
  foamPill:"3D Foam Print",foamDesc:"3D Edible Foam Printing available on hot foam drinks — add Lumi, your logo, or a custom photo.",
@@ -25,7 +25,7 @@ fi:{word:"Barista",barH:"Yksi Barista. Kaksi väriä.",barP:"Jokainen kuppi valm
  pink:"Sakura-pinkki",turquoise:"Pohjoisen turkoosi",both:"Rinnakkain",edition:"Baristan väri",
  cPink:"Sakura Pink Edition",cPinkP:"Kirsikankukkien sävyt ja Pink Lumi valaistulla reunalla.",cTurq:"Nordic Turquoise Edition",cTurqP:"Tunnusomainen turkoosimme sekä Lumi pipo ja huivi yllään.",
  s:[["24/7","Itsenäinen"],["~55 s","Tuore kuppi"],["30","Kuumat ja jäiset"],["Uusimaa","Ensimmäinen pilotti tulossa"]],
- greet:"Hei, olemme Lumi Smart Cafésta. Maailman onnellisimmasta maasta, Suomesta.",ask:"Kysy Lumilta",lang:"40+ kioskin kieltä · 10 livenä nyt.",
+ greet:"Hei, olemme Lumi Smart Cafésta. Maailman onnellisimmasta maasta, Suomesta.",ask:"Kysy Lumilta",lang:"40+ kioskin kieltä · EN ja FI livenä nyt.",
  drH:"Kuumat ja jäiset juomat",drP:"Suunniteltu valikoimamme rauhallisesta espressosta kerrokselliseen jäämatchaan.",f:{all:"Kaikki",iced:"Jäiset",hot:"Kuumat",matcha:"Matcha"},filter:"Suodata juomia",
  search:"Hae juomia",none:"Hakua vastaavia juomia ei löytynyt.",more:"Näytä koko valikoima",less:"Näytä vähemmän",hot:"Kuuma",multi:"Kuuma, vähän jäätä tai jäillä",iced:"Jäillä",tbc:"Hinta vahvistetaan",op:"avaushinta",custom:"Muokkaa",close:"Sulje",serve:"Tarjoilu",reg:"Suunniteltu hinta",opn:"Suunniteltu avaushinta",
  foamPill:"3D-vaahtoprintti",foamDesc:"3D-vaahtoprintti saatavilla kuumiin maitovaahtojuomiin — lisää Lumi, oma logo tai kuva.",

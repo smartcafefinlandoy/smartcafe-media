@@ -3,7 +3,7 @@
 if(window.__scVerseBooted)return;
 window.__scVerseBooted=true;
 var BASE=(window.SCV_BASE||"assets/verse/").replace(/\/?$/,"/");
-var SUPPORTED=["en","fi","sv","de","fr","es","ja","ko","zh","ar"];
+var SUPPORTED=["en","fi"];
 function normLang(raw){
   var c=String(raw||"en").toLowerCase().trim().replace("_","-").split("-")[0];
   return SUPPORTED.indexOf(c)!==-1?c:"en";
