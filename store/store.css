@@ -246,3 +246,25 @@ textarea:focus-visible{outline:3px solid var(--sc-turquoise-soft);outline-offset
 .courier-pills{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0}
 .courier-pills li{font-size:13px;font-weight:700;padding:5px 11px;border-radius:999px;border:1px solid var(--sc-border-turquoise);background:rgba(0,201,210,.10);color:var(--sc-text);white-space:nowrap}
 .courier-pills li:nth-child(even){border-color:var(--sc-border-pink);background:rgba(255,111,165,.10)}
+
+/* Delivery country selector + export savings + subscription waitlist */
+select{width:100%;font:inherit;font-size:16px;min-height:48px;padding:10px 40px 10px 14px;border-radius:14px;color:var(--sc-text);
+  background-color:rgba(4,7,15,.6);border:1px solid var(--sc-border-strong);appearance:none;-webkit-appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,var(--sc-turquoise) 50%),linear-gradient(135deg,var(--sc-turquoise) 50%,transparent 50%);
+  background-position:calc(100% - 22px) 50%,calc(100% - 16px) 50%;background-size:6px 6px,6px 6px;background-repeat:no-repeat}
+select option{background:#0b1226;color:#fff;font-size:16px}
+select:focus-visible{outline:3px solid var(--sc-turquoise-soft);outline-offset:2px}
+select[aria-invalid="true"]{border-color:var(--sc-pink)}
+.export-save{margin:10px 0 4px;padding:12px 14px;border-radius:16px;border:1px solid rgba(0,201,210,.45);
+  background:linear-gradient(135deg,rgba(0,201,210,.14),rgba(255,111,165,.10));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.export-save[hidden]{display:none}
+.export-save p{margin:0}
+.export-save-pct{font-weight:750;color:#9ff3f6}
+.export-save-dap{margin-top:4px!important;color:var(--sc-text-muted);font-size:14px}
+.breakdown .export-dd{color:#9ff3f6;font-weight:650}
+.sub-wait{margin-top:14px}
+.sub-fields{margin-top:10px;display:grid;gap:8px}
+.sub-fields[hidden]{display:none}
+.sub-kind-label{margin:0;font-size:14px;color:var(--sc-text-muted)}
+.sub-choice{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 12px;border-radius:12px;border:1px solid var(--sc-border-strong);cursor:pointer}
+.sub-choice input{width:20px;height:20px;min-height:0;flex:0 0 auto;accent-color:var(--sc-pink);margin:0}

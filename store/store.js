@@ -20,6 +20,7 @@
   var SELLER_EMAIL = "info@smartcafe.fi";
   var CART_KEY = "sc-store-preorder";
   var REGION_KEY = "sc-store-region";
+  var COUNTRY_KEY = "sc-store-country";
   var MAX_QTY = 20;
 
   var IMG = {
@@ -116,6 +117,45 @@
 
   var REGIONS = ["fi", "eu", "world"];
 
+  /* Delivery countries. zone: fi = Finland, eu = EU member, world = non-EU (0% Finnish VAT export).
+     Norway and Switzerland are outside the EU, so they are export destinations. */
+  var COUNTRIES = [
+    { code: "fi", zone: "fi", en: "Finland", fi: "Suomi" },
+    { code: "se", zone: "eu", en: "Sweden", fi: "Ruotsi" },
+    { code: "ee", zone: "eu", en: "Estonia", fi: "Viro" },
+    { code: "no", zone: "world", en: "Norway", fi: "Norja" },
+    { code: "dk", zone: "eu", en: "Denmark", fi: "Tanska" },
+    { code: "de", zone: "eu", en: "Germany", fi: "Saksa" },
+    { code: "fr", zone: "eu", en: "France", fi: "Ranska" },
+    { code: "nl", zone: "eu", en: "Netherlands", fi: "Alankomaat" },
+    { code: "eu-other", zone: "eu", en: "Other EU country", fi: "Muu EU-maa" },
+    { code: "gb", zone: "world", en: "United Kingdom", fi: "Yhdistynyt kuningaskunta" },
+    { code: "us", zone: "world", en: "United States", fi: "Yhdysvallat" },
+    { code: "jp", zone: "world", en: "Japan", fi: "Japani" },
+    { code: "sg", zone: "world", en: "Singapore", fi: "Singapore" },
+    { code: "ca", zone: "world", en: "Canada", fi: "Kanada" },
+    { code: "au", zone: "world", en: "Australia", fi: "Australia" },
+    { code: "ch", zone: "world", en: "Switzerland", fi: "Sveitsi" },
+    { code: "world-other", zone: "world", en: "Other non-EU country", fi: "Muu EU:n ulkopuolinen maa" }
+  ];
+  function countryInfo(code) { for (var i = 0; i < COUNTRIES.length; i++) if (COUNTRIES[i].code === code) return COUNTRIES[i]; return null; }
+  function countryLabel(code) { var c = countryInfo(code); return c ? c[lang] : ""; }
+  function zoneOf(code) { var c = countryInfo(code); return c ? c.zone : ""; }
+  function defaultCountryFor(reg) { return reg === "fi" ? "fi" : reg === "eu" ? "eu-other" : "world-other"; }
+  function saveCountry() { try { localStorage.setItem(COUNTRY_KEY, country); } catch (e) {} }
+  function renderCountrySelect() {
+    var sel = $("fCountry");
+    if (!sel) return;
+    sel.innerHTML = '<option value="">' + esc(t("chooseCountry")) + '</option>' + COUNTRIES.map(function (c) {
+      return '<option value="' + c.code + '">' + esc(c[lang]) + '</option>';
+    }).join("");
+    sel.value = countryInfo(country) ? country : "";
+  }
+  function setRegionValue(reg) {
+    region = reg;
+    try { localStorage.setItem(REGION_KEY, region); } catch (e) {}
+  }
+
   var T = {
     en: {
       title: "Smart Café Store · Coffee bags · Smart Café Finland Oy",
@@ -165,7 +205,7 @@
       fName: "Name", fEmail: "Email", fCountry: "Country", fCity: "Delivery city", fPost: "Postal code",
       privacyNote: "Your details are used only to confirm your pre-order. Nothing is charged.",
       reserveBtn: "Reserve pre-order", paypalBtn: "Pay with PayPal",
-      eName: "Please enter your name.", eEmail: "Please enter a valid email address.", eCountry: "Please enter the delivery country.", eCity: "Please enter your delivery city.",
+      eName: "Please enter your name.", eEmail: "Please enter a valid email address.", eCountry: "Please choose the delivery country.", eCity: "Please enter your delivery city.",
       ePost: "Please enter your postal code.", ePostFi: "Please enter a 5-digit Finnish postal code.", eTray: "Please add at least one coffee bag or the Discovery Box to your pre-order.",
       confirmTitle: "Your pre-order reservation summary",
       confirmLead: "Nothing has been charged and no order has been placed yet. Send the summary to us by email, or copy it and send it later.",
@@ -193,7 +233,20 @@
       vatExportNote: "0% Finnish VAT (tax-free export outside the EU). Any local import duties or taxes are handled at destination.",
       heroNoteWorld: "Price confirmed on pre-order. 0% Finnish VAT (tax-free export outside the EU). Any local import duties or taxes are handled at destination.",
       bestWorld: "Best Value Worldwide",
-      mVatExport: "VAT: 0% Finnish VAT · Tax-Free Export. Any local import duties or taxes are handled at destination."
+      mVatExport: "VAT: 0% Finnish VAT · Tax-Free Export. Any local import duties or taxes are handled at destination.",
+      exportSave: "Save ~11.9% with 0% Finnish VAT (tax-free export outside the EU)",
+      recipientPays: "Recipient handles any local import duties or taxes at destination",
+      mExportSave: "Export saving: Save ~11.9% with 0% Finnish VAT (tax-free export outside the EU)",
+      mRecipient: "Recipient handles any local import duties or taxes at destination",
+      subTitle: "Join monthly coffee subscription & gift-subscription waitlist",
+      subSub: "Optional — we let you know by email when monthly deliveries open",
+      subKindLabel: "Which monthly option interests you?",
+      subPersonal: "Personal monthly delivery",
+      subGift: "Monthly gift subscription",
+      mSub: "Monthly coffee subscription & gift-subscription waitlist: yes",
+      mSubKind: "Waitlist preference",
+      chooseCountry: "Choose delivery country",
+      bExportSave: "Export saving", bImport: "Import duties & taxes"
     },
     fi: {
       title: "Smart Café Kauppa · Kahvipussit · Smart Café Finland Oy",
@@ -218,14 +271,14 @@
       brewTitle: "Jokainen laatikko avaa kasvokkaisen hetken Lumin kanssa",
       brewText: "Skannaa Smart Café -laatikon koodi puhelimesi kameralla, niin Lumi tervehtii sinua kasvokkain smartcafe.fi-sivustolla ja opastaa kahvin valmistuksessa vaihe vaiheelta — kuumana paperikupissa tai jääkylmänä kirkkaassa kupissa.",
       brewHot: "Kuuma · paperikuppi", brewIced: "Jääkahvi · kirkas kuppi", brewLang: "Suomi & englanti",
-      shipTitle: "Toimitusalue", regionFi: "Suomi", regionEu: "Pohjoismaat & EU", regionWorld: "Worldwide Express",
+      shipTitle: "Toimitusalue", regionFi: "Suomi", regionEu: "Pohjoismaat & EU", regionWorld: "Maailmanlaajuinen pikatoimitus",
       noteFi: "Toimitus Suomessa. Toimituskulut ja toimitusaika vahvistetaan ennakkotilauksessa.",
       noteEu: "Toimitus Pohjoismaihin ja EU-maihin. Toimituskulut ja toimitusaika vahvistetaan ennakkotilauksessa.",
-      noteWorld: "Worldwide Express Helsingistä. Toimituskulut ja toimitusaika vahvistetaan ennakkotilauksessa.",
+      noteWorld: "Maailmanlaajuinen pikatoimitus Helsingistä. Toimituskulut ja toimitusaika vahvistetaan ennakkotilauksessa.",
       vatFi: "Hinnat sisältävät 13,5 %:n arvonlisäveron (ALV 13,5 %).",
       vatEu: "EU:n sisäiset tilaukset sisältävät 13,5 %:n arvonlisäveron (ALV 13,5 %).",
       vatWorldNote: "Kohdemaassa voi tulla maksettavaksi tulleja, tuonnin arvonlisäveroa ja maksuja, jotka vahvistetaan ennakkotilauksessa.",
-      transitFi: "Suomi: arvio 1–2 päivää", transitEu: "Pohjoismaat & EU: arvio 2–4 päivää", transitWorld: "Worldwide Express: arvio 3–5 päivää Helsingistä",
+      transitFi: "Suomi: arvio 1–2 päivää", transitEu: "Pohjoismaat & EU: arvio 2–4 päivää", transitWorld: "Maailmanlaajuinen pikatoimitus: arvio 3–5 päivää Helsingistä",
       boxTitle: "Kolme lähetyslaatikkokokoa",
       boxS: "Pieni S: 220×160×90 mm", boxSCap: "1–2 × 250 g",
       boxM: "Keskikoko M: 310×230×125 mm", boxMCap: "4–6 × 250 g tai 2 × 500 g",
@@ -243,7 +296,7 @@
       fName: "Nimi", fEmail: "Sähköposti", fCountry: "Maa", fCity: "Toimituskaupunki", fPost: "Postinumero",
       privacyNote: "Tietojasi käytetään vain ennakkotilauksesi vahvistamiseen. Mitään ei veloiteta.",
       reserveBtn: "Varaa ennakkotilaus", paypalBtn: "Maksa PayPalilla",
-      eName: "Anna nimesi.", eEmail: "Anna kelvollinen sähköpostiosoite.", eCountry: "Anna toimitusmaa.", eCity: "Anna toimituskaupunki.",
+      eName: "Anna nimesi.", eEmail: "Anna kelvollinen sähköpostiosoite.", eCountry: "Valitse toimitusmaa.", eCity: "Anna toimituskaupunki.",
       ePost: "Anna postinumero.", ePostFi: "Anna 5-numeroinen suomalainen postinumero.", eTray: "Lisää vähintään yksi kahvipussi tai Discovery Box ennakkotilaukseen.",
       confirmTitle: "Ennakkotilausvarauksesi yhteenveto",
       confirmLead: "Mitään ei ole veloitettu eikä tilausta ole vielä tehty. Lähetä yhteenveto meille sähköpostitse tai kopioi se ja lähetä myöhemmin.",
@@ -271,7 +324,20 @@
       vatExportNote: "Suomen ALV 0 % (veroton vienti EU:n ulkopuolelle). Mahdolliset paikalliset tullit tai verot hoidetaan kohdemaassa.",
       heroNoteWorld: "Hinta vahvistetaan ennakkotilauksessa. Suomen ALV 0 % (veroton vienti EU:n ulkopuolelle). Mahdolliset paikalliset tullit tai verot hoidetaan kohdemaassa.",
       bestWorld: "Paras kansainvälinen valinta",
-      mVatExport: "ALV: ALV 0 % · Veroton vienti EU:n ulkopuolelle. Mahdolliset paikalliset tullit tai verot hoidetaan kohdemaassa."
+      mVatExport: "ALV: ALV 0 % · Veroton vienti EU:n ulkopuolelle. Mahdolliset paikalliset tullit tai verot hoidetaan kohdemaassa.",
+      exportSave: "Säästä ~11,9 % verottomalla viennillä (Suomen ALV 0 % EU:n ulkopuolelle)",
+      recipientPays: "Vastaanottaja vastaa mahdollisista paikallisista tulleista ja veroista kohdemaassa",
+      mExportSave: "Vientisäästö: Säästä ~11,9 % verottomalla viennillä (Suomen ALV 0 % EU:n ulkopuolelle)",
+      mRecipient: "Vastaanottaja vastaa mahdollisista paikallisista tulleista ja veroista kohdemaassa",
+      subTitle: "Liity kuukausittaisen kahvitilauksen ja lahjatilauksen jonotuslistalle",
+      subSub: "Valinnainen — ilmoitamme sähköpostitse, kun kuukausitoimitukset avautuvat",
+      subKindLabel: "Mikä kuukausivaihtoehto kiinnostaa sinua?",
+      subPersonal: "Henkilökohtainen kuukausitoimitus",
+      subGift: "Kuukausittainen lahjatilaus",
+      mSub: "Kuukausittaisen kahvitilauksen ja lahjatilauksen jonotuslista: kyllä",
+      mSubKind: "Jonotuslistan toive",
+      chooseCountry: "Valitse toimitusmaa",
+      bExportSave: "Vientisäästö", bImport: "Tullit ja verot"
     }
   };
 
@@ -280,6 +346,8 @@
   var cart = [];
   var picks = {};
   var gift = false;
+  var sub = false;
+  var country = "fi";
   var lastSummary = "";
   var lastData = null;
 
@@ -310,6 +378,10 @@
         .map(function (l) { return { id: l.id, grind: l.grind, qty: Math.min(MAX_QTY, Math.max(1, parseInt(l.qty, 10) || 1)) }; });
     } catch (e) { cart = []; }
     try { var r = localStorage.getItem(REGION_KEY); if (REGIONS.indexOf(r) >= 0) region = r; } catch (e) {}
+    var c = null;
+    try { c = localStorage.getItem(COUNTRY_KEY); } catch (e) {}
+    if (c && countryInfo(c) && zoneOf(c) === region) country = c;
+    else country = defaultCountryFor(region);
   }
   function saveCart() { try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (e) {} }
 
@@ -387,6 +459,11 @@
       $("heroVatChip").classList.toggle("vat-export", isWorld());
     }
     if ($("heroNote")) $("heroNote").textContent = isWorld() ? t("heroNoteWorld") : t("heroNote");
+    if ($("exportSave")) {
+      $("exportSave").hidden = !isWorld();
+      $("exportSavePct").textContent = t("exportSave");
+      $("exportSaveDap").textContent = t("recipientPays");
+    }
     $("transitBadge").textContent = transitText();
     $("trayTransit").textContent = transitText();
     $("boxImg").alt = t("boxAlt");
@@ -413,8 +490,19 @@
       '<dt>' + esc(t("bPrice")) + '</dt><dd>' + esc(t("tbd")) + '</dd>' +
       '<dt>' + esc(t("bVatRate")) + '</dt><dd id="bdVatRate">' + vatPct + '</dd>' +
       '<dt>' + esc(t("bVat")) + '</dt><dd id="bdVat">' + esc(isWorld() ? t("vatExport") : t("vatIncludedTbd")) + '</dd>' +
+      (isWorld() ? '<dt class="export-dt">' + esc(t("bExportSave")) + '</dt><dd class="export-dd" id="bdExportSave">' + esc(t("exportSave")) + '</dd>' +
+        '<dt class="export-dt">' + esc(t("bImport")) + '</dt><dd class="export-dd" id="bdRecipient">' + esc(t("recipientPays")) + '</dd>' : '') +
       '<dt class="total">' + esc(t("bTotal")) + '</dt><dd class="total">' + esc(t("tbd")) + (isWorld() ? ' · ' + esc(t("vatExport")) : ' · ' + esc(t("vat"))) + '</dd>';
     updatePrimaryButton();
+  }
+
+  function renderSub() {
+    $("subToggle").checked = sub;
+    $("subFields").hidden = !sub;
+  }
+  function subKind() {
+    var el = document.querySelector('input[name="subKind"]:checked');
+    return el && el.value === "gift" ? "gift" : "personal";
   }
 
   function renderGift() {
@@ -444,12 +532,12 @@
     document.querySelectorAll("[data-t]").forEach(function (el) { el.innerHTML = esc(t(el.getAttribute("data-t"))); });
     document.querySelectorAll("[data-lang]").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-lang") === lang ? "true" : "false"); });
     $("withdrawLink").href = "mailto:" + SELLER_EMAIL + "?subject=" + encodeURIComponent(t("wdSubject"));
-    var c = $("fCountry");
-    if (!c.value || c.value === T.en.countryFi || c.value === T.fi.countryFi) { if (region === "fi") c.value = t("countryFi"); else if (c.value === T.en.countryFi || c.value === T.fi.countryFi) c.value = ""; }
+    renderCountrySelect();
     renderProducts();
     renderRegion();
     renderTray();
     renderGift();
+    renderSub();
     if (!$("confirm").hidden && lastSummary) refreshSummary();
     clearErrors();
   }
@@ -471,10 +559,14 @@
       t("mRegion") + ": " + regionName(), t("mTransit") + ": " + transitText(), "", t("mItems") + ":"];
     cart.forEach(function (l) { lines.push("- " + product(l.id).name[lang] + " · " + GRINDS[l.grind][lang] + " × " + l.qty); });
     lines.push(t("mBags") + ": " + totalBags(), t("mPrice"), isWorld() ? t("mVatExport") : t("mVatIncl"));
+    if (isWorld()) lines.push(t("mExportSave"), t("mRecipient"));
     if (gift) {
       lines.push("", t("mGift"), t("lumiGreet"));
       var msg = $("giftMsg").value.trim();
       if (msg) lines.push(t("mGiftMsg") + ": " + msg);
+    }
+    if (sub) {
+      lines.push("", t("mSub"), t("mSubKind") + ": " + t(subKind() === "gift" ? "subGift" : "subPersonal"));
     }
     lines.push("", t("mNote"));
     return lines.join("\n");
@@ -494,16 +586,16 @@
     var d = {
       name: $("fName").value.trim(),
       email: $("fEmail").value.trim(),
-      country: $("fCountry").value.trim(),
+      country: countryLabel($("fCountry").value),
       city: $("fCity").value.trim(),
       postal: $("fPost").value.trim()
     };
     var ok = true, first = null;
     if (d.name.length < 2) { setErr("fName", "eName", "eName"); ok = false; first = first || "fName"; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email)) { setErr("fEmail", "eEmail", "eEmail"); ok = false; first = first || "fEmail"; }
-    if (d.country.length < 2) { setErr("fCountry", "eCountry", "eCountry"); ok = false; first = first || "fCountry"; }
+    if (!$("fCountry").value || !countryInfo($("fCountry").value)) { setErr("fCountry", "eCountry", "eCountry"); ok = false; first = first || "fCountry"; }
     if (d.city.length < 2) { setErr("fCity", "eCity", "eCity"); ok = false; first = first || "fCity"; }
-    var finland = region === "fi" || /^(finland|suomi)$/i.test(d.country);
+    var finland = $("fCountry").value === "fi";
     if (finland ? !/^[0-9]{5}$/.test(d.postal) : !/^[A-Za-z0-9][A-Za-z0-9 \-]{1,11}$/.test(d.postal)) {
       setErr("fPost", "ePost", finland ? "ePostFi" : "ePost"); ok = false; first = first || "fPost";
     }
@@ -539,13 +631,11 @@
     if (lb) { lang = lb.getAttribute("data-lang") === "fi" ? "fi" : "en"; saveLang(lang); applyLang(); return; }
     var rb = ev.target.closest("[data-region]");
     if (rb) {
-      var prev = region;
-      region = rb.getAttribute("data-region");
-      try { localStorage.setItem(REGION_KEY, region); } catch (e) {}
-      var c = $("fCountry");
-      if (region === "fi") { if (!c.value) { c.value = t("countryFi"); c.dataset.auto = "1"; } }
-      else if (c.value === T.en.countryFi || c.value === T.fi.countryFi) { c.value = ""; c.dataset.auto = ""; }
-      if (region !== "fi" && c.dataset.auto === "1") { c.value = ""; c.dataset.auto = ""; }
+      var next = rb.getAttribute("data-region");
+      if (REGIONS.indexOf(next) < 0) return;
+      setRegionValue(next);
+      if (zoneOf(country) !== next) { country = defaultCountryFor(next); saveCountry(); }
+      renderCountrySelect();
       renderProducts(); renderRegion(); renderTray();
       if (!$("confirm").hidden) refreshSummary();
       return;
@@ -576,7 +666,20 @@
 
   $("giftToggle").addEventListener("change", function () { gift = $("giftToggle").checked; renderGift(); if (!$("confirm").hidden) refreshSummary(); });
   $("giftMsg").addEventListener("input", function () { if (!$("confirm").hidden) refreshSummary(); });
-  $("fCountry").addEventListener("input", function () { $("fCountry").dataset.auto = ""; });
+  $("fCountry").addEventListener("change", function () {
+    var code = $("fCountry").value;
+    setErr("fCountry", "eCountry");
+    if (!countryInfo(code)) { country = ""; saveCountry(); return; }
+    country = code;
+    saveCountry();
+    setRegionValue(zoneOf(code));
+    renderProducts(); renderRegion(); renderTray();
+    if (!$("confirm").hidden) refreshSummary();
+  });
+  $("subToggle").addEventListener("change", function () { sub = $("subToggle").checked; renderSub(); if (!$("confirm").hidden) refreshSummary(); });
+  document.querySelectorAll('input[name="subKind"]').forEach(function (r) {
+    r.addEventListener("change", function () { if (!$("confirm").hidden) refreshSummary(); });
+  });
   $("reserveForm").addEventListener("submit", onSubmit);
   $("copyBtn").addEventListener("click", copySummary);
 
