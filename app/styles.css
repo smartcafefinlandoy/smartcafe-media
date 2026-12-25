@@ -1596,3 +1596,15 @@ html[data-theme="pink"] .drink-back-btn.drink-details-btn {
   #view-store .shop-grid .shop-card,
   #view-store .shop-grid .shop-bundle { overflow: hidden; }
 }
+
+/* PR #29 (2026-12-25): phones <=520px — /app/ home CTAs (Explore 30-Drink Menu / Tutustu 30 juoman menuun / Avaa Kahvikauppa)
+   keep a right lane so the fixed bottom-right Ask Lumi button never covers the buttons or their labels at any scroll position */
+@media (max-width: 520px) {
+  #view-home .cta-stack { padding-right: 64px; }
+}
+
+/* PR #29 (2026-12-25): small phones <=380px — long Finnish drink names (Suolakaramellikaakao, Suolakaramellimokka) stay inside
+   their right-column Menu card and left of the Ask Lumi lane; flip faces unchanged */
+@media (max-width: 420px) {
+  #view-menu .drink-name { font-size: 12px; max-width: 100%; overflow-wrap: break-word; word-break: normal; hyphens: manual; -webkit-hyphens: manual; }
+}

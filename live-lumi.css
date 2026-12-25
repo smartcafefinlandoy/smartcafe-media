@@ -1512,3 +1512,13 @@ html[data-theme="pink"] #lumiPanel.ll-active[data-ll-state="listening"] .ll-avat
   #v10-lumi-reveal .v10-lr-copy { padding-right: 76px; }
   footer.site-footer { padding-bottom: calc(176px + env(safe-area-inset-bottom, 0px)); }
 }
+
+/* PR #29 (2026-12-25): phones <=520px — Ask Lumi (#scv9LumiCorner) clearance on the homepage:
+   Lumi Reveal pause button moves to the bottom-left of the video card; menu filter strip and the 3D foam-print
+   sentence keep a right lane so chips and text stay left of the launcher */
+@media (max-width: 520px) {
+  #v10-lumi-reveal .v10-lr-toggle { right: auto; left: 12px; }
+  #menu .scx-tools, .scx-dr .scx-tools, .scx-tools { padding-right: 76px !important; box-sizing: border-box; }
+  #menu .sca85-menu-foam .sca85-mf-txt { padding-right: 64px; }
+  #foamFeature { padding-right: 76px; }
+}

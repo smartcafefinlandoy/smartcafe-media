@@ -494,7 +494,7 @@ function renderMenu() {
             <span class="flip-hint" aria-hidden="true">↻ ${t("tapToFlip")}</span>
           </div>
           <div class="drink-front-info">
-            <div class="drink-name">${name}</div>
+            <div class="drink-name">${fi ? String(name).replace(/(Suola|Hassel|Karamelli|Mansikka|Kookos|Mango|Vanilja)(?=karamelli|pähkinä|macchiato|matcha)/g, "$1\u00ad").replace(/(karamelli|pähkinä)(?=latte|kaakao|mokka|maito|macchiato)/g, "$1\u00ad") : name}</div>
             <div class="drink-meta">
               <span class="temp-tag ${d.ice ? "" : "hot-only"}">${d.ice ? t("hotOrIced") : t("hotOnly")}</span>
               <span>${t("tbdPrice")}</span>
