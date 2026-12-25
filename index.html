@@ -31,6 +31,7 @@
   <link rel="stylesheet" href="live-lumi.css">
   <link rel="stylesheet" href="i18n-global.css">
   <link rel="stylesheet" href="payments.css?v=27">
+  <link rel="stylesheet" href="sensory-pour.css?v=28">
 <style>.sc-soc{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;margin:14px 0 4px}.sc-soc a.sc-si{width:44px;height:44px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 4px rgba(0,0,0,.25),0 4px 14px rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.14);transition:transform .2s,box-shadow .2s}.sc-soc a.sc-si:hover,.sc-soc a.sc-si:focus-visible{transform:translateY(-3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 0 0 2px rgba(0,201,210,.55),0 8px 22px rgba(0,201,210,.35),0 0 18px rgba(255,143,184,.3)}.sc-soc a.sc-si svg{width:24px;height:24px;display:block}@media(max-width:600px){.sc-soc a.sc-si{width:40px;height:40px}.sc-soc a.sc-si svg{width:22px;height:22px}}</style><style>.nav-desktop a.nav-store{padding:6px 12px;border-radius:999px;border:1px solid rgba(0,201,210,.55);background:linear-gradient(135deg,rgba(255,111,165,.18),rgba(0,201,210,.18));color:#fff}.dock{grid-template-columns:repeat(6,1fr)}.dock a,.dock button{text-align:center;white-space:nowrap;min-width:0}@media(max-width:380px){.dock a,.dock button{font-size:.66rem;padding:8px 2px}}.nav-desktop{align-items:center}.nav-desktop a.nav-store{align-self:center;white-space:nowrap;line-height:1.2}@media(min-width:760px) and (max-width:1179px){.site-header{gap:8px;padding-left:12px;padding-right:12px}.nav-desktop{gap:12px}.brand-text{white-space:nowrap}.header-tools{gap:6px}}@media(min-width:760px) and (max-width:1179px){.brand,.brand img{flex-shrink:0}}@media(min-width:760px) and (max-width:979px){.brand-text{display:none}.brand img.logo-round{display:block}.nav-desktop{gap:10px}.nav-desktop a.nav-store{padding:6px 10px}}@media(min-width:760px) and (max-width:979px){.site-header{gap:6px;padding-left:8px;padding-right:8px}.nav-desktop{gap:7px}.nav-desktop a{font-size:.86rem}.header-tools{gap:4px}.header-tools .seg button{padding-left:6px;padding-right:6px;font-size:.74rem}.header-tools .ghost-btn{padding-left:9px;padding-right:9px;font-size:.86rem}.nav-desktop a.nav-store{padding:5px 8px}}</style></head>
 <body>
   <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
@@ -100,6 +101,41 @@
       </dialog>
     </section>
     <section id="kiosks"><div id="scx-barista"></div></section>
+    <!-- PR #28: Grounded Sensory Pour & Liquid-Swirl (EN/FI) -->
+    <section class="wrap sensory-pour" id="sensory-pour" data-sp-mode="espresso" aria-labelledby="spTitle">
+      <div class="sp-card">
+        <div class="sp-head">
+          <p class="sp-kicker"><span class="sp-en">Sensory pour</span><span class="sp-fi">Aistillinen kaato</span></p>
+          <h2 class="sp-title" id="spTitle"><span class="sp-en">Grounded Sensory Pour &amp; Liquid Swirl</span><span class="sp-fi">Tukeva aistikaato ja nestepyörre</span></h2>
+          <p class="sp-lead"><span class="sp-en">Watch the espresso pour into our grounded Smart Café paper cup, then choose a flavour and ripple the liquid-glass stage yourself.</span><span class="sp-fi">Katso, kuinka espresso kaatuu tukevaan Smart Café -kartonkikuppiimme, valitse sitten maku ja väreile nestemäistä lasilavaa itse.</span></p>
+        </div>
+        <div class="sp-modes" role="tablist" aria-label="Flavour modes / Makutilat">
+          <button type="button" class="sp-mode" role="tab" data-sp-mode="espresso" aria-selected="true"><span class="sp-en">Velvet Espresso Pour</span><span class="sp-fi">Samettinen espressokaato</span></button>
+          <button type="button" class="sp-mode" role="tab" data-sp-mode="matcha" aria-selected="false" tabindex="-1"><span class="sp-en">Creamy Matcha Swirl</span><span class="sp-fi">Kermainen matchapyörre</span></button>
+          <button type="button" class="sp-mode" role="tab" data-sp-mode="sakura" aria-selected="false" tabindex="-1"><span class="sp-en">Sakura Berry Iced Pour</span><span class="sp-fi">Sakura-marjajääkaato</span></button>
+        </div>
+        <div class="sp-grid">
+          <figure class="sp-cinema">
+            <video class="sp-video" autoplay muted loop playsinline preload="metadata" poster="assets/video/sensory-pour-poster.webp" aria-label="Espresso pour into a grounded Smart Café paper cup / Espresson kaato tukevaan Smart Café -kartonkikuppiin">
+              <source src="assets/video/sensory-pour-loop.webm" type="video/webm">
+              <source src="assets/video/sensory-pour-loop.mp4" type="video/mp4">
+            </video>
+            <button type="button" class="sp-toggle" data-playing="true" aria-label="Pause pour video"><span class="sp-ico" aria-hidden="true"></span><span class="sp-toggle-text">Pause</span></button>
+          </figure>
+          <div class="sp-stage" role="img" aria-label="Interactive liquid-swirl stage with grounded Smart Café cups / Interaktiivinen nestepyörrelava, jossa tukevat Smart Café -kupit">
+            <canvas class="sp-canvas" aria-hidden="true"></canvas>
+            <p class="sp-hint"><span class="sp-en">Tap or move to ripple</span><span class="sp-fi">Napauta tai liikuta väreilemään</span></p>
+            <div class="sp-floor" aria-hidden="true"></div>
+            <div class="sp-cups">
+              <span class="sp-cup sp-cup-hot is-active"><img src="app/assets/cups/hot-latte.png" alt="Smart Café matte-white paper hot cup" width="360" height="360" loading="lazy" decoding="async"></span>
+              <span class="sp-cup sp-cup-iced"><img src="app/assets/cups/iced-pink-hero.png" alt="Smart Café clear plastic iced cup" width="360" height="360" loading="lazy" decoding="async"></span>
+            </div>
+          </div>
+        </div>
+        <p class="sp-desc" aria-live="polite"><strong>Velvet Espresso Pour</strong><span>A slow golden stream of espresso settles into warm crema swirls. Tap or move across the stage to send ripples through the crema.</span></p>
+      </div>
+    </section>
+
     <section id="menu"><div id="scx-drinks"></div></section>
 
     <section class="wrap about" id="home">
@@ -325,5 +361,6 @@
   <script src="design-system/motion.js" defer></script>
   <script src="v10.js" defer></script>
   <script src="live-lumi.js" defer></script>
+  <script src="sensory-pour.js?v=28" defer></script>
 </body>
 </html>

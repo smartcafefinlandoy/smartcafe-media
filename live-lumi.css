@@ -1506,3 +1506,9 @@ html[data-theme="pink"] #lumiPanel.ll-active[data-ll-state="listening"] .ll-avat
 @media (max-width: 520px) {
   #menu .scx-card .v10-wb span { white-space: normal; max-width: 100%; min-width: 0; }
 }
+
+/* PR #28 (2026-12-25): iPhone Ask Lumi (#scv9LumiCorner) clearance — Lumi Reveal heading + homepage footer disclaimer */
+@media (max-width: 520px) {
+  #v10-lumi-reveal .v10-lr-copy { padding-right: 76px; }
+  footer.site-footer { padding-bottom: calc(176px + env(safe-area-inset-bottom, 0px)); }
+}
