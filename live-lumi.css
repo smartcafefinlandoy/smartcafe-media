@@ -1318,3 +1318,127 @@ html[data-theme="pink"] .lumi-depth-orbit::after { border-color: rgba(255, 179, 
 html[data-theme="pink"] .lumi-depth-sheen {
   background: linear-gradient(128deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.06) 26%, transparent 46%, transparent 70%, rgba(255, 179, 209, 0.12) 100%);
 }
+
+
+/* ==========================================================================
+   PR #16 — iOS Safari / WebKit Lumi layering fix (25 Dec 2026)
+   WebKit sorts preserve-3d children by true 3D depth, so the front half of the
+   rotateX(64deg) orbital disc painted across Lumi's face. Everything inside the
+   stage is now flattened (transform-style: flat) and stacked with plain z-index:
+   nebula/halo 0 < rings 1 < aurora canvas 2 < Lumi avatar 5. No ring, disc,
+   sheen or glow can paint in front of Lumi. The outer tilt stays (flat group).
+   Also: the circular avatar frame no longer crops the beanie pom-pom / cup.
+   ========================================================================== */
+.ll-portrait-wrap.lumi-spatial-stage {
+  transform-style: flat;
+  isolation: isolate;
+}
+.ll-portrait-wrap.lumi-spatial-stage .lumi-spatial-tilt {
+  transform-style: flat !important;
+  isolation: isolate;
+}
+.lumi-spatial-tilt > .lumi-depth-nebula {
+  transform: translate(-50%, -50%);
+  z-index: 0;
+}
+.lumi-spatial-tilt > .ll-halo-glow {
+  transform: none;
+  z-index: 0;
+}
+.lumi-spatial-tilt > .lumi-depth-orbit {
+  /* pure 2D ellipse: cos(64deg) ~= 0.4384, same silhouette as the old rotateX(64deg) */
+  transform: translate(-50%, -50%) scaleY(0.4384);
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow:
+    0 0 22px rgba(0, 201, 210, 0.22),
+    0 0 0 6px rgba(255, 255, 255, 0.025);
+  pointer-events: none;
+  z-index: 1;
+}
+.lumi-spatial-tilt > .lumi-depth-sheen {
+  transform: translate(-50%, -50%);
+  z-index: 1;
+}
+.lumi-spatial-tilt > .lumi-vfx-canvas {
+  transform: none;
+  pointer-events: none;
+  z-index: 2;
+}
+.lumi-spatial-tilt > .ll-avatar-frame {
+  position: relative;
+  transform: none;
+  transform-style: flat;
+  z-index: 5;
+}
+/* Speaking pulse: outer glow only (no inset fill that could read as a solid oval) */
+.lumi-spatial-stage.is-speaking .lumi-depth-orbit {
+  box-shadow: 0 0 30px rgba(255, 111, 165, 0.45), 0 0 0 7px rgba(255, 111, 165, 0.08);
+}
+#lumiPanel.ll-active[data-ll-side="turquoise"] .lumi-spatial-stage.is-speaking .lumi-depth-orbit {
+  box-shadow: 0 0 30px rgba(0, 201, 210, 0.45), 0 0 0 7px rgba(0, 201, 210, 0.08);
+}
+
+/* Beanie pom-pom + cup fully visible: full-body Lumi, no circular crop */
+#lumiPanel.ll-active .ll-portrait-wrap {
+  overflow: visible;
+}
+#lumiPanel.ll-active .ll-avatar-frame {
+  overflow: visible;
+  border-radius: 0;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  -webkit-mask-image: none;
+  mask-image: none;
+  width: min(300px, 74vw, 44dvh);
+  height: min(340px, 84vw, 48dvh);
+  max-width: 100%;
+  max-height: 100%;
+  aspect-ratio: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 0;
+}
+#lumiPanel.ll-active .ll-avatar-frame img {
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: center center;
+  filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 22px rgba(255, 111, 165, 0.32));
+}
+#lumiPanel.ll-active[data-ll-side="turquoise"] .ll-avatar-frame img {
+  filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 22px rgba(0, 201, 210, 0.36));
+}
+#lumiPanel.ll-active[data-ll-menu="open"] .ll-avatar-frame {
+  width: min(150px, 40vw, 20dvh);
+  height: min(170px, 44vw, 22dvh);
+}
+@media (max-width: 520px), (max-height: 700px) {
+  #lumiPanel.ll-active .ll-avatar-frame {
+    width: min(280px, 70vw, 40dvh);
+    height: min(320px, 80vw, 44dvh);
+  }
+}
+@media (max-height: 700px) {
+  #lumiPanel.ll-active .ll-avatar-frame {
+    width: min(250px, 64vw, 36dvh);
+    height: min(280px, 72vw, 40dvh);
+  }
+}
+/* The old circular frame's glow/border would paint as a rectangle once the
+   frame is un-cropped, so drop it in every state (idle, listening, speaking,
+   turquoise side). The image keeps its own soft drop-shadow. */
+#lumiPanel.ll-active .ll-avatar-frame,
+#lumiPanel.ll-active[data-ll-side="turquoise"] .ll-avatar-frame,
+#lumiPanel.ll-active[data-ll-state="listening"] .ll-avatar-frame,
+#lumiPanel.ll-active[data-ll-state="speaking"] .ll-avatar-frame,
+#lumiPanel.ll-active[data-ll-side="turquoise"][data-ll-state="speaking"] .ll-avatar-frame,
+html[data-theme="pink"] #lumiPanel.ll-active[data-ll-state="listening"] .ll-avatar-frame {
+  box-shadow: none !important;
+  border-color: transparent !important;
+  background: transparent !important;
+}
