@@ -9,16 +9,16 @@
       pink: "Sakura Pink · Female", turq: "Nordic Turquoise · Male",
       start: "Start conversation",
       intro: "Hi, we're Lumi from Smart Café. From the happiest country in the world, Finland.",
-      voice: "Voice", menu: "Menu", type: "Type", end: "End", talk: "Talk to Lumi",
+      voice: "Voice", menu: "Menu", type: "Type", end: "End", talk: "Talk to Lumi", stop: "Stop", listen: "Listen", recSkip: "Skip", recOpenStore: "Open Store", recOpenMenu: "View details",
       mute: "Mute Lumi's voice", unmute: "Unmute Lumi's voice",
       placeholder: "Ask Lumi about coffee, bags or brewing…", send: "Send",
       menuTitle: "Coffee bags & menu", hide: "Hide",
       chips: [
+        { label: "Recommend for me", q: "recommend" },
         { label: "Coffee bags", q: "coffee bags" },
-        { label: "Worldwide shipping", q: "shipping worldwide" },
+        { label: "Payments & shipping", q: "payments" },
         { label: "How to brew", q: "how do I brew" },
-        { label: "Menu", q: "menu" },
-        { label: "Allergens", q: "allergens" }
+        { label: "B2B & screen ads", q: "advertise on screens" }
       ],
       rBags: "Our Coffee Store has five 100% matte-black pouches: Metallic Duo Edition 250 g, Nordic Turquoise 250 g, Sakura Pink 250 g, Lumi Duo Reserve 500 g and Office Blend 1 kg — plus The Nordic Trio Discovery Box. Whole bean or filter ground, shipped from Finland worldwide.",
       rShip: "Choose your shipping region in the Store: Finland, Nordics & EU, or Worldwide Express. Shipping cost and delivery time are confirmed on pre-order.",
@@ -42,16 +42,16 @@
       pink: "Sakura Pink · Nainen", turq: "Nordic Turquoise · Mies",
       start: "Aloita keskustelu",
       intro: "Hei, me olemme Lumi Smart Cafesta, maailman onnellisimmasta maasta, Suomesta.",
-      voice: "Ääni", menu: "Valikko", type: "Kirjoita", end: "Lopeta", talk: "Puhu Lumille",
+      voice: "Ääni", menu: "Valikko", type: "Kirjoita", end: "Lopeta", talk: "Puhu Lumille", stop: "Lopeta", listen: "Kuuntele", recSkip: "Ohita", recOpenStore: "Avaa kauppa", recOpenMenu: "Katso tiedot",
       mute: "Mykistä Lumin ääni", unmute: "Poista Lumin äänen mykistys",
       placeholder: "Kysy Lumilta kahvista, pusseista tai valmistuksesta…", send: "Lähetä",
       menuTitle: "Kahvipussit & menu", hide: "Piilota",
       chips: [
+        { label: "Suosittele minulle", q: "suosittele" },
         { label: "Kahvipussit", q: "kahvipussit" },
-        { label: "Toimitus maailmalle", q: "toimitus maailmalle" },
+        { label: "Maksutavat ja toimitus", q: "maksutavat" },
         { label: "Valmistusohje", q: "miten valmistan kahvin" },
-        { label: "Menu", q: "menu" },
-        { label: "Allergeenit", q: "allergeenit" }
+        { label: "Yrityksille & mainonta", q: "voimmeko mainostaa näytöillänne" }
       ],
       rBags: "Kahvikaupassamme on viisi 100 % mattamustaa pussia: Metallic Duo Edition 250 g, Nordic Turquoise 250 g, Sakura Pink 250 g, Lumi Duo Reserve 500 g ja Office Blend 1 kg — sekä Nordic Trio -tutustumislaatikko. Kokopapu tai suodatinjauhatus, toimitus Suomesta maailmanlaajuisesti.",
       rShip: "Valitse toimitusalue Kaupassa: Suomi, Pohjoismaat & EU tai Worldwide Express. Toimituskulut ja toimitusaika vahvistetaan ennakkotilauksen yhteydessä.",
@@ -79,7 +79,7 @@
     ["assets/store/bag-office-blend-1kg.webp", { en: "Office Blend — 1 kg", fi: "Office Blend — 1 kg" }]
   ];
 
-  var st = { started: false, persona: "pink", muted: false, mode: "idle", recog: null, listening: false, menuOpen: false, typeOpen: false, speakTimer: null, subtitle: "", who: "lumi" };
+  var st = { started: false, persona: "pink", muted: false, mode: "idle", recog: null, listening: false, menuOpen: false, typeOpen: false, speakTimer: null, subtitle: "", who: "lumi", talkingMode: false, silentTurns: 0, lastSpokenText: "", lastSpokenLang: "en", recOpen: false, recStep: 0, recPrefs: {}, lastActions: [], lastBags: [], lastDrinks: [], lastFallbackChips: [] };
 
   function $(id) { return document.getElementById(id); }
   var SC_G = window.SC_I18N_GLOBAL;
@@ -133,7 +133,7 @@
           '<div class="lf-menu-head"><strong id="lfMenuTitle"></strong><button type="button" class="lf-hide" id="lfMenuHide"></button></div>' +
           '<div class="lf-menu-scroll" id="lfMenuScroll"></div>' +
         '</div>' +
-        '<div class="lf-type" id="lfType" hidden>' +
+        '<div class="lf-type" id="lfType" hidden><div class="lf-rec-box" id="lfRecBox" role="region" aria-live="polite" hidden></div><div class="lf-action-row" id="lfActionRow" hidden></div>' +
           '<div class="lf-chips" id="lfChips"></div>' +
           '<p class="lf-mic-note" id="lfMicNote" role="status"></p>' +
           '<form class="lf-form" id="lfForm"><input id="lfInput" type="text" maxlength="220" autocomplete="off"><button type="submit" id="lfSend"></button></form>' +
@@ -163,6 +163,8 @@
     var l = L();
     s.textContent = m === "listening" ? l.listening : m === "speaking" ? l.speaking : (st.started ? l.live : l.status);
     if (appVfx) appVfx.setSpeaking(m === "speaking");
+    var sb = $("lfStopBtn");
+    if (sb) { var showStop = (m === "listening" || m === "speaking" || st.talkingMode); sb.hidden = !showStop; sb.style.display = showStop ? "" : "none"; }
   }
 
   function setSubtitle(text, who) {
@@ -175,148 +177,155 @@
     box.classList.toggle("you", who === "you");
   }
 
-  function speak(text) {
+  function syncVoiceCapabilities() {
+    var B = window.SCLumiBrain;
+    var hasSR = B ? B.hasSpeechRecognition() : !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+    var hasTTS = B ? B.hasSpeechSynthesis() : !!(window.speechSynthesis && typeof window.SpeechSynthesisUtterance === "function");
+    var mb = $("lfMicBtn");
+    if (mb) { mb.hidden = !hasSR; mb.style.display = hasSR ? "" : "none"; }
+    var mute = $("lfMute");
+    if (mute) { mute.hidden = !hasTTS; mute.style.display = hasTTS ? "" : "none"; }
+    var lb = $("lfListenBtn");
+    if (lb) { lb.hidden = !hasTTS; lb.style.display = hasTTS ? "" : "none"; }
+  }
+
+  function speak(text, speakLang) {
     if (st.speakTimer) { clearTimeout(st.speakTimer); st.speakTimer = null; }
+    var lg = speakLang || lang();
+    st.lastSpokenText = String(text || "");
+    st.lastSpokenLang = lg;
+    var B = window.SCLumiBrain;
+    var hasTTS = B ? B.hasSpeechSynthesis() : !!(window.speechSynthesis && typeof window.SpeechSynthesisUtterance === "function");
+    if (st.muted || !text || !hasTTS) {
+      setMode("idle");
+      return;
+    }
     setMode("speaking");
     var words = String(text).split(/\s+/).length;
     var est = Math.min(14000, Math.max(2200, words * 380));
-    if (!st.muted && "speechSynthesis" in window) {
+    function finishSpeak() {
+      if (st.speakTimer) { clearTimeout(st.speakTimer); st.speakTimer = null; }
+      if (st.mode === "speaking") setMode("idle");
+      if (st.talkingMode && st.started && !st.muted && st.silentTurns < 2 && B && B.hasSpeechRecognition()) {
+        setTimeout(function () {
+          if (st.talkingMode && st.started && st.mode === "idle") startMic(true);
+        }, 260);
+      }
+    }
+    var side = st.persona === "pink" ? "pink" : "turquoise";
+    if (B && typeof B.speak === "function") {
+      B.speak(text, { lang: lg, side: side, onEnd: finishSpeak });
+    } else if (window.speechSynthesis) {
       try {
         window.speechSynthesis.cancel();
         var u = new SpeechSynthesisUtterance(text);
-        u.lang = SC_G ? SC_G.getBcp47(lang()) : (lang() === "fi" ? "fi-FI" : "en-US");
-        u.pitch = st.persona === "pink" ? 1.15 : 0.82;
-        u.rate = 0.98;
-        var vs = window.speechSynthesis.getVoices() || [];
-        var pre = lang() === "fi" ? "fi" : "en";
-        var m = vs.filter(function (v) { return v.lang && v.lang.toLowerCase().indexOf(pre) === 0; });
-        if (m.length) {
-          var fem = /female|nainen|satu|samantha|karen|zira|anna|elsa/i;
-          var pick = m.filter(function (v) { return st.persona === "pink" ? fem.test(v.name) : !fem.test(v.name); })[0] || m[0];
-          u.voice = pick;
-        }
-        u.onend = function () { if (st.mode === "speaking") setMode("idle"); };
+        u.lang = lg === "fi" ? "fi-FI" : "en-US";
+        u.pitch = side === "pink" ? 1.02 : 0.90;
+        u.rate = side === "pink" ? 0.98 : 0.95;
+        u.onend = u.onerror = finishSpeak;
         window.speechSynthesis.speak(u);
       } catch (e) {}
     }
-    st.speakTimer = setTimeout(function () { st.speakTimer = null; if (st.mode === "speaking") setMode("idle"); }, est);
+    st.speakTimer = setTimeout(finishSpeak, est);
   }
 
   var LUMI_LIVE_ENDPOINT = (typeof window.LUMI_LIVE_ENDPOINT === "string" ? window.LUMI_LIVE_ENDPOINT.trim() : "");
-  var appConvo = { lastTopic: "", lastDrink: "", turn: 0 };
 
   function detectLang(q) {
-    if (/(in finnish|suomeksi|suomea)/i.test(q)) return "fi";
-    if (/(in english|englanniksi)/i.test(q)) return "en";
-    if (/[äöå]|\b(mikä|mitä|onko|saako|haluan|suosittele|kahvi|juoma|kaura|jääjuoma|toimitus|hinta|missä|kiitos|moi|hei|terve|ilman|sokeriton|kofeiiniton|lahja|pussi)\b/i.test(q)) return "fi";
-    if (/\b(what|where|how|can|do you|want|recommend|iced|coffee|drink|oat|vegan|ship|shipping|price|delivery|thank|hello|menu|cold|sweet|matcha|bag)\b/i.test(q)) return "en";
-    return lang();
+    var B = window.SCLumiBrain;
+    return B ? B.detectLang(q, lang()) : lang();
+  }
+
+  function replyObj(q) {
+    var B = window.SCLumiBrain;
+    if (B && typeof B.answer === "function") {
+      return B.answer(q, { lang: lang(), surface: "app" });
+    }
+    return { lang: lang(), text: L().rFallback, ids: [], bags: [], actions: [], chips: [] };
   }
 
   function reply(q) {
-    var s = String(q || "").trim().toLowerCase();
-    var lg = detectLang(s);
-    var fi = lg === "fi";
-    appConvo.turn += 1;
+    return replyObj(q).text;
+  }
 
-    if (/(refund|money|charged|billing|complain|complaint|legal|lawyer|gdpr|hyvit|lasku|raha|reklama|valit|laki)/.test(s)) {
-      appConvo.lastTopic = "contact";
-      return fi
-        ? "Maksu-, hyvitys-, reklamaatio- tai lakiasioissa tavoitat tiimimme numerosta +358 41 312 7330 tai info@smartcafe.fi."
-        : "For payments, refunds, complaints, or legal questions, please reach our team at +358 41 312 7330 or info@smartcafe.fi.";
+  function renderActionRow() {
+    var row = $("lfActionRow");
+    if (!row) return;
+    var l = L();
+    var html = "";
+    if (st.lastActions && st.lastActions.length) {
+      html += st.lastActions.map(function (a) {
+        return '<a class="lf-action-pill" href="' + esc(a.href) + '">' + esc(a.label) + '</a>';
+      }).join("");
     }
-    if (/(ship|shipping|deliver|worldwide|international|customs|duty|vat|tax|export|usa|uk |japan|norway|switzerland|toimit|maailm|tulli|alv|vero|vienti|posti|ups|postnord|matkahuolto)/.test(s)) {
-      appConvo.lastTopic = "shipping";
-      return fi
-        ? "Toimitamme kahvipussit Suomesta koko maailmaan! Suomessa ja EU:ssa hinnat sisältävät 13,5 % ALV:n (Posti, Matkahuolto, PostNord tai UPS). EU:n ulkopuolelle (mm. USA, Japani, Norja, Sveitsi) Worldwide Express kulkee seurattavana UPS Express Saver / Posti EMS -lähetyksenä 0 % Suomen ALV:lla (~11,9 % verovapaa vientisäästö); vastaanottaja maksaa paikalliset tuontitullit ja verot."
-        : "We ship coffee bags worldwide from Finland! Finland & EU orders include 13.5% Finnish VAT (Posti, Matkahuolto, PostNord or UPS). Outside the EU (US, UK, Japan, Norway, Switzerland), Worldwide Express ships via tracked UPS Express Saver or Posti EMS with 0% Finnish VAT (~11.9% tax-free export savings); recipients pay any local import duties or taxes.";
+    if (st.lastDrinks && st.lastDrinks.length && window.SCLumiBrain) {
+      html += st.lastDrinks.slice(0, 3).map(function (id) {
+        var d = window.SCLumiBrain.byId(id);
+        if (!d) return "";
+        var nm = lang() === "fi" ? d.fi : d.en;
+        return '<button type="button" class="lf-action-pill" data-lf-drink-open="' + esc(id) + '">' + esc(nm) + ' · ' + esc(l.recOpenMenu) + '</button>';
+      }).join("");
     }
-    if (/(bag|bags|pouch|store|shop|250|500|1 ?kg|bean|grind|trio|discovery|box|gift|subscri|monthly|puss|kauppa|papu|jauhat|lahja|tilaus|kuukausi)/.test(s)) {
-      appConvo.lastTopic = "store";
-      return fi
-        ? "Kaupastamme löytyy 5 mattamustaa 100 % Arabica -pussia (Metallic Duo Edition 250 g, Nordic Turquoise 250 g, Sakura Pink 250 g, Lumi Duo Reserve 500 g, Office Blend 1 kg) sekä Nordic Trio Discovery Box (3 × 250 g) lahjaksi Suomesta — kokonaisina papuina tai suodatinjauhatuksena, ja mukana on myös maksuton kuukausitilauksen jonotuslista."
-        : "Our store offers 5 matte-black 100% Arabica pouches (Metallic Duo Edition 250 g, Nordic Turquoise 250 g, Sakura Pink 250 g, Lumi Duo Reserve 500 g, Office Blend 1 kg) plus the Nordic Trio Discovery Box (3 × 250 g) as a gift from Finland — whole bean or filter ground, plus a free monthly subscription waitlist!";
+    if (st.lastBags && st.lastBags.length) {
+      html += st.lastBags.slice(0, 3).map(function (b) {
+        var nm = lang() === "fi" ? b.fi : b.en;
+        return '<button type="button" class="lf-action-pill" data-lf-open-store="1">' + esc(nm) + ' · ' + esc(l.recOpenStore) + '</button>';
+      }).join("");
     }
-    if (/(b2b|office|campus|hotel|hospital|venue|host|partner|toimist|kampus|hotelli|sairaala|kumppan)/.test(s)) {
-      appConvo.lastTopic = "b2b";
-      return fi
-        ? "Smart Café tuo kompaktin (~2,5 m²), 24/7 itsepalvelukahvibaarin toimistoihin, kampuksille, hotelleihin ja sairaaloihin. Ota yhteyttä: info@smartcafe.fi tai +358 41 312 7330!"
-        : "Smart Café brings a compact (~2.5 m²), 24/7 self-automated specialty coffee bar to offices, campuses, hotels, and hospitals. Reach us at info@smartcafe.fi or +358 41 312 7330!";
+    if (st.lastFallbackChips && st.lastFallbackChips.length) {
+      html += st.lastFallbackChips.map(function (c) {
+        return '<button type="button" class="lf-action-pill" data-q="' + esc(c.id === "recommend" ? "recommend" : c.label) + '">' + esc(c.label) + '</button>';
+      }).join("");
     }
-    if (/(pilot|location|uusimaa|helsinki|where|open|when|launch|missä|sijaint|avoin|auki|milloin)/.test(s)) {
-      appConvo.lastTopic = "location";
-      return fi
-        ? "Meillä on 0 avointa toimipistettä tällä hetkellä — ensimmäinen 24/7-pilotti avautuu pian Uudellamaalla! Sovellusta ei tarvita: kävele pisteelle ja maksa Apple Paylla, Google Paylla, MobilePaylla tai kortilla."
-        : "We have 0 open locations right now — our first 24/7 pilot is launching soon in Uusimaa, Finland! No app is required: walk up and tap Apple Pay, Google Pay, MobilePay or card.";
-    }
-    if (/(calor|kcal|macro|protein|nutrition|kalor|ravinto)/.test(s)) {
-      return fi
-        ? "Julkaisemme tarkat juomakohtaiset kaloritaulukot avauksen yhteydessä. Kevyempään hetkeen suosittelemme 0 g lisättyä sokeria -juomiamme ja kaurajuomavaihtoehtoja!"
-        : "Full per-drink calorie & nutrition tables will be published at launch. For a lighter cup today, check our 0g added sugar classics and oat-friendly options!";
-    }
-    if (/(no coffee|don'?t drink coffee|without coffee|caffeine.?free|decaf|ilman kahvi|kofeiinit|ei kahvi)/.test(s)) {
-      appConvo.lastTopic = "drinks"; appConvo.lastDrink = "Pink Iced Latte";
-      return fi
-        ? "Ilman kahvia tai kofeiinia suosittelemme: Pink Iced Latte (marjaisa jääjuoma), suklaa- ja hasselpähkinämaitojuomat sekä kauraystävälliset matchajuomat (vihreä tee). Kaikki kustomoitavissa kaurajuomalla!"
-        : "Great without coffee or caffeine: try our Pink Iced Latte (berry-inspired iced cup), velvety chocolate & hazelnut milk drinks, or our oat-friendly matcha drinks (green tea)!";
-    }
-    if (/(not too sweet|less sweet|0g|zero sugar|no sugar|sokerit|ei.*makea)/.test(s)) {
-      appConvo.lastTopic = "drinks"; appConvo.lastDrink = "Iced Americano / Flat White";
-      return fi
-        ? "Jos et halua liian makeaa, suosittelemme 0 g lisättyä sokeria -juomia: Jää-Americano, Flat White, Cappuccino tai Italialainen latte (myös jäillä ja kaurajuomalla)."
-        : "If you prefer something not too sweet, try our 0g added sugar picks: Iced Americano, Flat White, Cappuccino, or Italian Latte — available hot or iced and oat-friendly!";
-    }
-    if (/(oat|vegan|dairy.?free|lactose|kaura|vegaan|maidot)/.test(s)) {
-      appConvo.lastTopic = "drinks";
-      return fi
-        ? "Kyllä! Kaurajuoma on saatavilla kaikissa maito- ja matchajuomissamme — esimerkiksi Pink Iced Latte, Mansikka-Matcha, Italialainen latte ja Flat White. Musta espresso ja Americano ovat luonnostaan maidottomia."
-        : "Yes! Oat drink is available across our milk & matcha lineup — including Pink Iced Latte, Strawberry Matcha Latte, Italian Latte, and Flat White. Espresso and Americano are naturally dairy-free.";
-    }
-    if (/(matcha|strawberr|mansikk|green tea|vihreä tee)/.test(s)) {
-      appConvo.lastTopic = "drinks"; appConvo.lastDrink = "Strawberry Matcha Latte";
-      return fi
-        ? "Matcha-valikoimastamme löydät Matcha Latten ja Mansikka-Matcha Latten — saatavilla kuumana paperikupissa tai jäillä kirkkaassa kupissa, myös kaurajuomalla!"
-        : "Our matcha lineup features Matcha Latte and Strawberry Matcha Latte — available hot in a paper cup or iced in a clear cup, and oat-friendly!";
-    }
-    if (/(iced|cold|refresh|jää|kylm|raikas|pink)/.test(s)) {
-      appConvo.lastTopic = "drinks"; appConvo.lastDrink = "Pink Iced Latte";
-      return fi
-        ? "Raikkaisiin jääjuomiimme kirkkaissa jääkupeissa kuuluvat Pink Iced Latte, Mansikka-Matcha Latte, Jää-Americano, Jää-Karamellilatte ja Jää-Flat White — kaikki saatavilla myös kaurajuomalla!"
-        : "For refreshing iced drinks in clear iced cups, try Pink Iced Latte, Strawberry Matcha Latte, Iced Americano, Iced Caramel Latte, or Iced Flat White — all oat-friendly!";
-    }
-    if (/(brew|scan|skannaa|valmist|keitt|cup|kuppi)/.test(s)) {
-      return fi
-        ? "Avaa Valmistus-välilehti saadaksesi pussikohtaiset valmistusohjeet (suodatin, pour-over, espresso ja pressopannu) 100 % Arabica -pavuillemme."
-        : "Open the Brew tab for bag-specific recipes (filter, pour-over, espresso & French press) tuned for our 100% Arabica roasts.";
-    }
-    if (/(menu|drink|juoma|latte|espresso|caramel|mocha|vanilla|hazelnut|recommend|suosittele)/.test(s)) {
-      appConvo.lastTopic = "drinks";
-      return fi
-        ? "Suunnittelemme 30 tuoretta kuumaa ja jäistä juomaa: klassikot (Espresso, Americano, Flat White, Cappuccino, Italialainen latte), makulattet (Karamelli, Suolakaramelli, Vanilja, Hasselpähkinä, Mokka), Matcha & Mansikka-Matcha sekä Pink Iced Latte. Kerro, haluatko kuumaa, jäistä, kauramaidolla vai ilman kahvia!"
-        : "We're planning 30 freshly crafted hot & iced drinks: classics (Espresso, Americano, Flat White, Cappuccino, Italian Latte), flavoured lattes (Caramel, Sea Salt Caramel, Vanilla, Hazelnut, Mocha), Matcha & Strawberry Matcha, and Pink Iced Latte. Tell us if you want hot, iced, oat milk, or coffee-free!";
-    }
-    if (/(allerg)/.test(s)) {
-      return fi
-        ? "Jokaisen juoman allergeenit (maito / valinnainen kaurajuoma, pähkinämakusiirapit, kaakao) näkyvät suoraan Menu-välilehdellä ennen tilausta."
-        : "Full allergen details for every drink (dairy milk / oat option, hazelnut flavouring, cocoa) are shown clearly in the Menu tab before ordering.";
-    }
-    if (/^(and |what about |is it |is that |how much|tell me more|entä |onko se |paljonko|kerro lisää)/.test(s) && appConvo.lastTopic) {
-      if (appConvo.lastTopic === "drinks") {
-        return fi
-          ? "Kaikki jääjuomamme tarjoillaan kirkkaissa jääkupeissa ja kuumat juomat paperikupeissa, kaurajuomavaihtoehdolla ja ilman sovelluspakkoa. Napauta Menu-välilehteä nähdäksesi kaikki 30 juomaa!"
-          : "All our iced drinks are served in clear iced cups and hot drinks in paper cups, with oat milk options and walk-up tap-to-pay. Tap the Menu tab to explore all 30 drinks!";
-      }
-      if (appConvo.lastTopic === "store" || appConvo.lastTopic === "shipping") {
-        return fi
-          ? "Voit valita toimitusmaan suoraan Kauppa-välilehdellä, jolloin ALV (13,5 % Suomessa/EU:ssa tai 0 % EU:n ulkopuolelle) ja toimitustapa päivittyvät automaattisesti!"
-          : "You can pick your delivery country right in the Shop tab and VAT (13.5% FI/EU or 0% tax-free export outside the EU) & shipping update automatically!";
-      }
-    }
-    if (/^(hi|hello|hey|hei|moi|terve)\b/.test(s)) return L().intro;
-    if (/(thank|kiitos)/.test(s)) return L().rThanks;
-    return fi
-      ? "Autamme mielellämme! Kerro esimerkiksi haluatko kuuman vai jääjuoman, kauramaitoa, matchaa vai kahvipusseja kotiin tai lahjaksi."
-      : "We'd love to help! Tell us if you're looking for a hot or iced drink, oat milk, matcha, coffee bags, or worldwide shipping from Finland.";
+    row.innerHTML = html;
+    row.hidden = !html;
+  }
+
+  function openRecommender() {
+    st.recOpen = true;
+    st.recStep = 0;
+    st.recPrefs = {};
+    setType(true, false);
+    renderRecommender();
+  }
+
+  function closeRecommender() {
+    st.recOpen = false;
+    var box = $("lfRecBox");
+    if (box) { box.hidden = true; box.innerHTML = ""; }
+  }
+
+  function renderRecommender() {
+    var box = $("lfRecBox");
+    if (!box) return;
+    if (!st.recOpen || !window.SCLumiBrain) { box.hidden = true; return; }
+    var B = window.SCLumiBrain;
+    var l = L();
+    var stepObj = (st.recPrefs.mode === "home" && st.recStep === 1)
+      ? B.getHomeBagStep(lang())
+      : B.getRecommenderSteps(lang())[st.recStep];
+    if (!stepObj) { finishRecommender(); return; }
+    var btns = stepObj.options.map(function (o) {
+      return '<button type="button" class="lf-rec-opt" data-lf-rec-key="' + esc(stepObj.key) + '" data-lf-rec-val="' + esc(o.value) + '">' + esc(o.label) + '</button>';
+    }).join("");
+    var skipBtn = st.recStep > 0 ? '<button type="button" class="lf-rec-skip" data-lf-rec-skip="1">' + esc(l.recSkip) + '</button>' : '';
+    box.innerHTML = '<div class="lf-rec-head"><span>' + esc(stepObj.title) + '</span>' + skipBtn + '</div><div class="lf-rec-opts">' + btns + '</div>';
+    box.hidden = false;
+  }
+
+  function finishRecommender() {
+    var B = window.SCLumiBrain;
+    if (!B) return;
+    var res = B.recommend(st.recPrefs, lang());
+    closeRecommender();
+    st.lastActions = [];
+    st.lastFallbackChips = [];
+    st.lastDrinks = (res.drinks || []).map(function (d) { return d.id; });
+    st.lastBags = res.bags || [];
+    renderActionRow();
+    setType(true, false);
+    setSubtitle(res.text, "lumi");
+    speak(res.text, lang());
   }
 
   function fetchLiveEndpoint(q, lg) {
@@ -474,8 +483,11 @@
   }
   function micNote(code) { $("lfMicNote").textContent = code ? micMsg(code) : ""; }
 
-  function startMic() {
-    if (st.listening || st.recog) { stopMic(); return; }
+  function startMic(isAutoRestart) {
+    if (!isAutoRestart) {
+      if (st.listening || st.recog) { st.talkingMode = false; st.silentTurns = 0; stopMic(); return; }
+      st.talkingMode = true; st.silentTurns = 0;
+    } else if (st.listening || st.recog) { return; }
     /* Cancel any active speech synchronously before rec.start() to avoid an audio-session conflict */
     if (st.speakTimer) { clearTimeout(st.speakTimer); st.speakTimer = null; }
     if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
@@ -496,7 +508,7 @@
       var interim = "", fin = "";
       for (var i = ev.resultIndex; i < ev.results.length; i++) { var tr = ev.results[i][0].transcript; if (ev.results[i].isFinal) fin += tr; else interim += tr; }
       if (interim) setSubtitle(interim, "you");
-      if (fin.trim()) { st.recog = null; st.listening = false; detach(r); $("lfMicBtn").setAttribute("aria-pressed", "false"); handlePrompt(fin.trim()); }
+      if (fin.trim()) { st.silentTurns = 0; st.recog = null; st.listening = false; detach(r); $("lfMicBtn").setAttribute("aria-pressed", "false"); handlePrompt(fin.trim()); }
     };
     r.onerror = function (ev) {
       if (st.recog !== r) return;
@@ -504,6 +516,7 @@
       st.recog = null; st.listening = false;
       $("lfMicBtn").setAttribute("aria-pressed", "false");
       setMode("idle");
+      if (code === "no-speech") { st.silentTurns += 1; if (st.silentTurns >= 2) st.talkingMode = false; } else { st.talkingMode = false; }
       if (code === "aborted") { micNote(""); return; }
       micNote(code);
       if (code === "service-not-allowed" || code === "audio-capture") { setType(true, true); }
@@ -541,6 +554,11 @@
     $("lfTypeLbl").textContent = l.type;
     $("lfEndLbl").textContent = l.end;
     $("lfMicBtn").setAttribute("aria-label", l.talk);
+    if ($("lfListenBtn")) { $("lfListenBtn").setAttribute("aria-label", l.listen); $("lfListenBtn").setAttribute("title", l.listen); }
+    if ($("lfStopBtn")) { $("lfStopBtn").setAttribute("aria-label", l.stop); if ($("lfStopLbl")) $("lfStopLbl").textContent = l.stop; }
+    syncVoiceCapabilities();
+    if (st.recOpen) renderRecommender();
+    renderActionRow();
     $("lfInput").placeholder = l.placeholder;
     $("lfSend").textContent = l.send;
     $("lfMenuTitle").textContent = l.menuTitle;
@@ -564,7 +582,9 @@
   function bind() {
     $("lfStart").addEventListener("click", function () { startConversation(false); });
     $("lfMicBtn").addEventListener("click", function () { startMic(); });
-    $("lfEndBtn").addEventListener("click", endCall);
+    $("lfEndBtn").addEventListener("click", function () { st.talkingMode = false; st.silentTurns = 0; closeRecommender(); endCall(); });
+    if ($("lfStopBtn")) { $("lfStopBtn").addEventListener("click", function () { st.talkingMode = false; st.silentTurns = 0; stopMic(); if (window.SCLumiBrain) window.SCLumiBrain.stopSpeech(); else if (window.speechSynthesis) try { window.speechSynthesis.cancel(); } catch (e) {} setMode("idle"); }); }
+    if ($("lfListenBtn")) { $("lfListenBtn").addEventListener("click", function () { st.muted = false; refresh(); var txt = st.lastSpokenText || st.subtitle || L().intro; speak(txt, st.lastSpokenLang || lang()); }); }
     $("lfVoiceBtn").addEventListener("click", function () { setPersona(st.persona === "pink" ? "turq" : "pink"); });
     $("lfMenuBtn").addEventListener("click", function () { setMenu(!st.menuOpen); });
     $("lfMenuHide").addEventListener("click", function () { setMenu(false); });
@@ -589,6 +609,37 @@
     $("lfChips").addEventListener("click", function (e) {
       var c = e.target.closest("[data-q]"); if (c) handlePrompt(c.getAttribute("data-q"));
     });
+    if ($("lfRecBox")) {
+      $("lfRecBox").addEventListener("click", function (e) {
+        var opt = e.target.closest("[data-lf-rec-val]");
+        if (opt) {
+          var k = opt.getAttribute("data-lf-rec-key");
+          var v = opt.getAttribute("data-lf-rec-val");
+          st.recPrefs[k] = v;
+          if (k === "bagUse") finishRecommender(); else { st.recStep += 1; renderRecommender(); }
+          return;
+        }
+        if (e.target.closest("[data-lf-rec-skip]")) { st.recStep += 1; renderRecommender(); }
+      });
+    }
+    if ($("lfActionRow")) {
+      $("lfActionRow").addEventListener("click", function (e) {
+        var qBtn = e.target.closest("[data-q]");
+        if (qBtn) { handlePrompt(qBtn.getAttribute("data-q")); return; }
+        var storeBtn = e.target.closest("[data-lf-open-store]");
+        if (storeBtn) { var tab = document.querySelector('.nav-btn[data-tab="store"]'); if (tab) tab.click(); return; }
+        var drinkBtn = e.target.closest("[data-lf-drink-open]");
+        if (drinkBtn) {
+          var id = drinkBtn.getAttribute("data-lf-drink-open");
+          var mTab = document.querySelector('.nav-btn[data-tab="menu"]');
+          if (mTab) mTab.click();
+          setTimeout(function () {
+            var card = document.querySelector('[data-drink-id="' + id + '"]') || document.querySelector('.drink-card');
+            if (card) card.click();
+          }, 120);
+        }
+      });
+    }
     /* Leaving the Lumi tab stops the mic */
     document.querySelectorAll(".nav-btn").forEach(function (b) {
       b.addEventListener("click", function () { if (b.dataset.tab !== "lumi") stopMic(); });

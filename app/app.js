@@ -368,6 +368,7 @@ function copyReferral() {
 
 
 function speakLumi(text) {
+  if (window.SCLumiBrain) { window.SCLumiBrain.speak(text, { lang: state.lang, side: state.voicePersona === "pink" ? "pink" : "turquoise" }); return; }
   if (!state.voiceEnabled) return;
   try {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
@@ -678,6 +679,7 @@ function openLegalModal(kind) {
 
 /* Lumi Assistant */
 function getLumiReply(q) {
+  if (window.SCLumiBrain) return window.SCLumiBrain.answer(q, { lang: state.lang, surface: "app" }).text;
   const s = q.toLowerCase();
   const fi = state.lang === "fi";
   if (s.includes("refund") || s.includes("billing") || s.includes("complaint") || s.includes("legal") || s.includes("hyvitys") || s.includes("laskut") || s.includes("reklamaatio")) {
@@ -711,6 +713,7 @@ function getLumiReply(q) {
 }
 
 function renderLumiChat() {
+  if (!document.getElementById("lumiChatLog")) return;
   const log = document.getElementById("lumiChatLog");
   log.innerHTML = "";
   const msgs = [{ from: "lumi", text: t("lumiGreeting") }, ...state.messages];
@@ -787,37 +790,15 @@ function init() {
   bindClose("drinkSheetBackdrop", "closeDrinkSheet");
   bindClose("storeSheetBackdrop", "closeStoreSheet");
   bindClose("legalSheetBackdrop", "closeLegalSheet");
-  bindClose("lumiSheetBackdrop", "closeLumiSheet");
 
-  // Lumi opens ONLY on explicit tap
-  document.getElementById("lumiFab").onclick = () => {
-    renderLumiChat();
-    document.getElementById("lumiSheetBackdrop").classList.add("open");
-  };
-
-  // Voice persona buttons
-  document.getElementById("voicePinkBtn").onclick = () => {
-    state.voicePersona = "pink";
-    document.getElementById("voicePinkBtn").classList.add("active");
-    document.getElementById("voiceTurqBtn").classList.remove("active");
-  };
-  document.getElementById("voiceTurqBtn").onclick = () => {
-    state.voicePersona = "turq";
-    document.getElementById("voiceTurqBtn").classList.add("active");
-    document.getElementById("voicePinkBtn").classList.remove("active");
-  };
-  document.getElementById("voiceSpeakBtn").onclick = () => {
-    state.voiceEnabled = !state.voiceEnabled;
-    renderTextBindings();
-    if (state.voiceEnabled) speakLumi(t("lumiGreeting"));
-  };
-
-  document.getElementById("lumiForm").onsubmit = (e) => {
-    e.preventDefault();
-    const input = document.getElementById("lumiInput");
-    sendLumiMessage(input.value);
-    input.value = "";
-  };
+  // Lumi FAB opens the live Lumi v2.0 tab (legacy sheet removed in PR #32)
+  const lumiFabEl = document.getElementById("lumiFab");
+  if (lumiFabEl) {
+    lumiFabEl.onclick = () => {
+      const lumiTabBtn = document.querySelector('.nav-btn[data-tab="lumi"]');
+      if (lumiTabBtn) lumiTabBtn.click();
+    };
+  }
 
   document.getElementById("clubForm").onsubmit = (e) => {
     e.preventDefault();

@@ -13,6 +13,8 @@
   <link rel="stylesheet" href="../design-system/tokens.css">
   <link rel="stylesheet" href="store.css">
   <link rel="stylesheet" href="../i18n-global.css">
+  <link rel="stylesheet" href="../v9-lumi.css">
+  <link rel="stylesheet" href="../live-lumi.css">
 </head>
 <body>
   <div class="petals" id="storePetals" aria-hidden="true"></div>
@@ -257,7 +259,21 @@
     <p>© 2026 Smart Café Finland Oy · <span data-t="bid">Business ID</span> 3657319-3 · <a href="../">smartcafe.fi</a></p>
   </footer>
 
+
+  <button type="button" id="scv9LumiCorner" class="scv9-lumi-corner scv9-turq" data-open-lumi="1" aria-label="Ask Lumi">
+    <span class="scv9-corner-wrap">
+      <span class="scv9-lumi-aura" aria-hidden="true"></span>
+      <span class="scv9-lumi-body">
+        <img id="storeLumiCornerImg" src="../app/assets/lumi/lumi-turquoise.webp" alt="Lumi" width="68" height="68" style="width:100%;height:auto;display:block;border-radius:50%;object-fit:cover;">
+      </span>
+      <span class="scv9-lumi-tag" id="storeLumiCornerTag" data-t="askLumi">Ask Lumi</span>
+    </span>
+  </button>
+  <div id="lumiPanel" class="panel" hidden></div>
+
   <script src="../i18n-global.js"></script>
+  <script src="../lumi-brain.js" defer></script>
+  <script src="../live-lumi.js" defer></script>
   <script src="store.js" defer></script>
 </body>
 </html>
