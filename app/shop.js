@@ -137,10 +137,12 @@
       singles: "Single bags · 250 g, 500 g & 1 kg",
       bundleIncludes: "Includes",
       shipTitle: "Shipping region",
-      boxTitle: "Our 3 shipping box sizes",
-      boxS: "Small S: 220×160×90 mm", boxSCap: "1–2 × 250 g bags",
-      boxM: "Medium M: 310×230×125 mm", boxMCap: "4–6 × 250 g bags, or 2 × 500 g",
-      boxL: "Large L / B2B: 420×320×240 mm", boxLCap: "10–12 × 250 g bags, or 6 × 1 kg",
+      spinHint: "3D · Tap to spin",
+      boxEyebrow: "3 Branded Sizes · S / M / L",
+      boxTitle: "Smart Café Matte-Black Shipping Boxes",
+      boxS: "Small (S)", boxSDim: "220 × 160 × 90 mm", boxSCap: "Fits 1–2 × 250 g pouches",
+      boxM: "Medium (M)", boxMDim: "310 × 230 × 125 mm", boxMCap: "Fits 4–6 × 250 g or 2 × 500 g (or Nordic Trio Box)",
+      boxL: "Large (L / B2B)", boxLDim: "420 × 320 × 240 mm", boxLCap: "Fits 10–12 × 250 g or 6 × 1 kg",
       boxPick: "The box is chosen to fit your pre-order. Shipping cost and delivery time are confirmed on pre-order.",
       brewEyebrow: "Scan & Brew with Live Lumi",
       brewTitle: "Every box connects to Face-to-Face Lumi",
@@ -207,10 +209,12 @@
       singles: "Yksittäiset pussit · 250 g, 500 g & 1 kg",
       bundleIncludes: "Sisältää",
       shipTitle: "Toimitusalue",
-      boxTitle: "Kolme lähetyslaatikkokokoa",
-      boxS: "Pieni S: 220×160×90 mm", boxSCap: "1–2 × 250 g pussia",
-      boxM: "Keskikoko M: 310×230×125 mm", boxMCap: "4–6 × 250 g pussia tai 2 × 500 g",
-      boxL: "Suuri L / B2B: 420×320×240 mm", boxLCap: "10–12 × 250 g pussia tai 6 × 1 kg",
+      spinHint: "3D · Pyöritä",
+      boxEyebrow: "3 brändättyä kokoa · S / M / L",
+      boxTitle: "Smart Café mattamustat lähetyslaatikot",
+      boxS: "Pieni (S)", boxSDim: "220 × 160 × 90 mm", boxSCap: "Mahtuu 1–2 × 250 g pussia",
+      boxM: "Keskikoko (M)", boxMDim: "310 × 230 × 125 mm", boxMCap: "Mahtuu 4–6 × 250 g tai 2 × 500 g (tai Nordic Trio -boksi)",
+      boxL: "Suuri (L / B2B)", boxLDim: "420 × 320 × 240 mm", boxLCap: "Mahtuu 10–12 × 250 g tai 6 × 1 kg",
       boxPick: "Laatikko valitaan ennakkotilauksesi mukaan. Toimituskulut ja toimitusaika vahvistetaan ennakkotilauksen yhteydessä.",
       brewEyebrow: "Skannaa ja valmista Live Lumin kanssa",
       brewTitle: "Jokainen laatikko yhdistää sinut kasvokkain Lumiin",
@@ -381,9 +385,16 @@
       '<button type="button" data-q="1" aria-label="' + esc(t("inc")) + '">+</button></div>';
   }
 
-  function productCard(p) {
-    return '<article class="shop-card glass-card accent-' + p.accent + (p.flagship ? " flagship" : "") + bestClass(p.id) + '" data-id="' + p.id + '">' +
-      '<div class="shop-media"><img src="' + p.img + '" alt="' + esc(L(p.alt)) + '" loading="lazy" decoding="async" width="960" height="720"></div>' +
+  function productCard(p, idx) {
+    var delay = (((idx || 0) % 5) * -1.1).toFixed(1) + "s";
+    return '<article class="shop-card glass-card accent-' + p.accent + (p.flagship ? " flagship" : "") + bestClass(p.id) + '" data-id="' + p.id + '" style="--pouch-delay:' + delay + '">' +
+      '<div class="shop-media pouch-3d-wrap" data-spin-stage="1" tabindex="0" role="button" aria-label="' + esc(L(p.name) + " — " + t("spinHint")) + '">' +
+        '<div class="pouch-3d-stage">' +
+          '<img src="' + p.img + '" alt="' + esc(L(p.alt)) + '" loading="eager" decoding="async" width="960" height="720">' +
+          '<span class="pouch-3d-sheen" aria-hidden="true"></span>' +
+        '</div>' +
+        '<span class="spin-3d-pill" aria-hidden="true">↻ ' + esc(t("spinHint")) + '</span>' +
+      '</div>' +
       '<div class="shop-body">' +
         '<div class="badge-row"><span class="chip ' + (p.accent === "pink" ? "pink" : "") + '">' + esc(L(p.badge)) + '</span><span class="chip vat-chip">' + esc(vatChipText()) + '</span>' + bestPill(p.id) + '</div>' +
         '<h3>' + esc(L(p.name)) + '</h3>' +
@@ -399,8 +410,12 @@
   function bundleCard() {
     var b = BUNDLE;
     return '<article class="shop-bundle glass-card' + bestClass(b.id) + '" data-id="' + b.id + '">' +
-      '<div class="bundle-media" aria-hidden="false">' +
-        '<div class="bundle-row">' + b.imgs.map(function (src, i) { return '<img class="bundle-bag b' + i + '" src="' + src + '" alt="" loading="lazy" decoding="async">'; }).join("") + '</div>' +
+      '<div class="bundle-media pouch-3d-wrap" data-spin-stage="1" tabindex="0" role="button" aria-label="' + esc(L(b.name) + " — " + t("spinHint")) + '">' +
+        '<div class="pouch-3d-stage bundle-3d-stage">' +
+          '<div class="bundle-row">' + b.imgs.map(function (src, i) { return '<img class="bundle-bag b' + i + '" src="' + src + '" alt="" loading="eager" decoding="async">'; }).join("") + '</div>' +
+          '<span class="pouch-3d-sheen" aria-hidden="true"></span>' +
+        '</div>' +
+        '<span class="spin-3d-pill" aria-hidden="true">↻ ' + esc(t("spinHint")) + '</span>' +
         '<span class="bundle-box-tag">M · 310×230×125 mm</span>' +
       '</div>' +
       '<div class="shop-body">' +
@@ -432,13 +447,21 @@
         '<select class="shop-field shop-select" id="shopCountry" autocomplete="country">' + countryOptions() + '</select></div>' +
       exportSaveBlock("shopExportSave") +
       courierStrip() +
-      '<div class="box-sizes">' +
-        '<img src="assets/store/shipping-boxes-3-sizes.webp" alt="' + esc(t("boxTitle")) + '" loading="lazy" decoding="async" width="1200" height="675">' +
-        '<div><h4>' + esc(t("boxTitle")) + '</h4><ul class="box-list">' +
-          '<li><strong>' + esc(t("boxS")) + '</strong> <span>' + esc(t("boxSCap")) + '</span></li>' +
-          '<li><strong>' + esc(t("boxM")) + '</strong> <span>' + esc(t("boxMCap")) + '</span></li>' +
-          '<li><strong>' + esc(t("boxL")) + '</strong> <span>' + esc(t("boxLCap")) + '</span></li>' +
-        '</ul><p class="tiny-note">' + esc(t("boxPick")) + '</p></div>' +
+      '<div class="box-showcase" id="shopBoxesShowcase">' +
+        '<div class="box-showcase-head">' +
+          '<span class="chip">' + esc(t("boxEyebrow")) + '</span>' +
+          '<h4>' + esc(t("boxTitle")) + '</h4>' +
+        '</div>' +
+        '<div class="box-media-3d" data-box-tilt="1">' +
+          '<img id="appBoxImg" src="assets/store/shipping-boxes-3-sizes.webp" alt="' + esc(t("boxTitle")) + '" loading="eager" decoding="async" width="1200" height="675">' +
+          '<span class="pouch-3d-sheen" aria-hidden="true"></span>' +
+        '</div>' +
+        '<div class="box-chips">' +
+          '<div class="box-chip"><span class="box-chip-size">' + esc(t("boxS")) + '</span><span class="box-chip-dim">' + esc(t("boxSDim")) + '</span><span class="box-chip-cap">' + esc(t("boxSCap")) + '</span></div>' +
+          '<div class="box-chip"><span class="box-chip-size">' + esc(t("boxM")) + '</span><span class="box-chip-dim">' + esc(t("boxMDim")) + '</span><span class="box-chip-cap">' + esc(t("boxMCap")) + '</span></div>' +
+          '<div class="box-chip"><span class="box-chip-size">' + esc(t("boxL")) + '</span><span class="box-chip-dim">' + esc(t("boxLDim")) + '</span><span class="box-chip-cap">' + esc(t("boxLCap")) + '</span></div>' +
+        '</div>' +
+        '<p class="tiny-note box-pick-note">' + esc(t("boxPick")) + '</p>' +
       '</div></section>';
   }
 
@@ -476,6 +499,56 @@
       '</div>';
     syncHeaderChip();
     updateBar();
+    bindShop3D();
+  }
+
+  function reducedMotion() {
+    return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
+  function triggerSpin(wrap) {
+    if (!wrap || reducedMotion()) return;
+    var stage = wrap.querySelector(".pouch-3d-stage");
+    if (!stage) return;
+    stage.classList.remove("is-spinning");
+    void stage.offsetWidth;
+    stage.classList.add("is-spinning");
+    clearTimeout(wrap._spinTimer);
+    wrap._spinTimer = setTimeout(function () { stage.classList.remove("is-spinning"); }, 920);
+  }
+
+  function bindShop3D() {
+    var root = $("shopRoot");
+    if (!root) return;
+    root.querySelectorAll("[data-spin-stage], [data-box-tilt]").forEach(function (wrap) {
+      if (wrap.dataset.shop3dBound === "1") return;
+      wrap.dataset.shop3dBound = "1";
+      wrap.addEventListener("pointermove", function (ev) {
+        if (reducedMotion()) return;
+        var r = wrap.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        var nx = (ev.clientX - r.left) / r.width - 0.5;
+        var ny = (ev.clientY - r.top) / r.height - 0.5;
+        wrap.style.setProperty("--rx", (-ny * 11).toFixed(2) + "deg");
+        wrap.style.setProperty("--ry", (nx * 16).toFixed(2) + "deg");
+        wrap.style.setProperty("--sx", ((nx + 0.5) * 100).toFixed(1) + "%");
+        wrap.style.setProperty("--sy", ((ny + 0.5) * 100).toFixed(1) + "%");
+        wrap.classList.add("is-tilting");
+      });
+      var reset = function () {
+        wrap.style.setProperty("--rx", "0deg");
+        wrap.style.setProperty("--ry", "0deg");
+        wrap.classList.remove("is-tilting");
+      };
+      wrap.addEventListener("pointerleave", reset);
+      wrap.addEventListener("pointercancel", reset);
+      if (wrap.hasAttribute("data-spin-stage")) {
+        wrap.addEventListener("click", function () { triggerSpin(wrap); });
+        wrap.addEventListener("keydown", function (ev) {
+          if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); triggerSpin(wrap); }
+        });
+      }
+    });
   }
 
   function updateBar() {
