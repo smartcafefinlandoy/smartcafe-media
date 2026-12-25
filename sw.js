@@ -1,4 +1,4 @@
-const CACHE = "smart-cafe-v34-pr37-upgrade";
+const CACHE = "smart-cafe-v35-pr38-lumi-security";
 const SHELL = [
   "./",
   "./index.html",
@@ -42,6 +42,7 @@ function isFreshAsset(req) {
   var dest = req.destination;
   if (dest === "document" || dest === "script" || dest === "style") return true;
   var path = new URL(req.url).pathname;
+  if (/lumi-brain\.js$|live-lumi\.js$|sc-analytics\.js$/.test(path)) return true;
   return /\.(?:html|js|css|webmanifest)$/.test(path);
 }
 

@@ -734,11 +734,14 @@ function build(host,opts){
  host.innerHTML='<div class="sc3d-glass"'+(opts&&opts.toggles===false?' data-notoggles':'')+'><div class="sc3d-bokeh" aria-hidden="true"></div>'+
   '<div class="sc3d-bar"><button type="button" data-l="en">EN</button><button type="button" data-l="fi">FI</button></div>'+
   '<div class="sc3d-stage"><div class="sc3d-tilt"><div class="sc3d-float">'+flakes(14,"back")+
-   '<div class="sc3d-imgwrap"><img class="sc3d-img" src="'+SRC+'" onerror="if(this.src!==\''+FB+'\')this.src=\''+FB+'\'" alt="Smart Café — From Peru to Finland, 3D Liquid Glass Finland map with the Lapland Aurora" width="864" height="1152" decoding="async">'+
+   '<div class="sc3d-imgwrap"><img class="sc3d-img" src="'+SRC+'" alt="Smart Café — From Peru to Finland, 3D Liquid Glass Finland map with the Lapland Aurora" width="864" height="1152" decoding="async">'+
    '<div class="sc3d-aurora" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i></div>'+pins+'</div>'+
    flakes(10,"front")+sparks()+'</div></div></div>'+
   '<div class="sc3d-info" role="status" aria-live="polite"></div>'+
   '<div class="sc3d-listlabel"></div><div class="sc3d-chips">'+chips+'</div><p class="sc3d-hint"></p></div>';
+ /* PR #38: CSP-safe image fallback (no inline onerror handler) */
+ var sc3dImg=host.querySelector(".sc3d-img");
+ if(sc3dImg){sc3dImg.addEventListener("error",function(){if(sc3dImg.getAttribute("src")!==FB)sc3dImg.src=FB;});}
  var cur="helsinki", L=lang();
  function city(id){for(var k=0;k<CITIES.length;k++)if(CITIES[k].id===id)return CITIES[k];return CITIES[6];}
  function render(pop){var c=city(cur);var info=host.querySelector(".sc3d-info");
