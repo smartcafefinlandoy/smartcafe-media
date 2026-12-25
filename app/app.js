@@ -57,15 +57,15 @@ const I18N = {
     storeChip1: "Worldwide shipping",
     storeChip2: "13.5% FI Food VAT",
     storeTitle: "Smart Café Coffee Store",
-    storeLead: "Unified coffee bag showcase powered by our single product catalog.  — prices confirmed at launch. Physical goods checkout via Paytrail & Apple Pay.",
-    storeBagSub: "Paytrail checkout  · No live charges",
-    storeCheckoutBtn: " Paytrail",
-    storeAddBtn: "Add to  Bag",
+    storeLead: "Unified coffee bag showcase powered by our single product catalog. Prices are confirmed on pre-order. Payment methods: Paytrail, Stripe, PayPal Business, Apple Pay, Google Pay, MobilePay and cards.",
+    storeBagSub: "Pre-order reservation · No live charges",
+    storeCheckoutBtn: "Reserve pre-order",
+    storeAddBtn: "Add to pre-order",
     storeDetailsBtn: "EU 1169 Details",
-    storeCheckoutTitle: "Paytrail Checkout ",
-    storeCheckoutChip: " Mode · No Live Charges",
-    storeCheckoutConfirm: "Simulate  Order",
-    storeCheckoutDone: " only: no payment was charged and no data left your device. At launch, physical coffee bags use Paytrail & Apple Pay with 13.5% Finnish food VAT.",
+    storeCheckoutTitle: "Payment methods",
+    storeCheckoutChip: "Pre-order · No live charges",
+    storeCheckoutConfirm: "Reserve pre-order",
+    storeCheckoutDone: "Pre-order reservation only: no payment was charged and no data left your device. When online checkout opens, physical coffee bags use Paytrail, Stripe, PayPal Business, Apple Pay, Google Pay, MobilePay and cards, with 13.5% Finnish food VAT.",
     baristaConceptBadge: "Concept / vision visual",
     baristaPilotBadge: "0 open locations · Uusimaa",
     baristaTitle: "Smart Café Barista",
@@ -128,7 +128,7 @@ const I18N = {
     ingConfirmedBeforeLaunch: "The full ingredient list is confirmed before launch.",
     quickQs: [
       { label: "30 drinks & combos", q: "Tell me about the menu" },
-      { label: "Coffee store & Paytrail", q: "Tell me about the coffee store" },
+      { label: "Coffee store & payment methods", q: "Tell me about the coffee store" },
       { label: "Allergens (EU 1169)", q: "What about allergens?" },
       { label: "Locations & opening", q: "Where are you open?" },
       { label: "Refund / complaint", q: "I have a billing or complaint question" }
@@ -190,15 +190,15 @@ const I18N = {
     storeChip1: "Toimitus maailmanlaajuisesti",
     storeChip2: "13,5 % elintarvike-ALV",
     storeTitle: "Smart Café Kauppa",
-    storeLead: "Yhtenäinen kahvipussivalikoima yhdestä tuotekatalogista.  — hinnat vahvistetaan julkaisussa. Fyysiset tuotteet maksetaan Paytrail- ja Apple Pay -kassalla.",
-    storeBagSub: "Paytrail-kassan  · Ei veloituksia",
-    storeCheckoutBtn: "Esikatsele Paytrail",
-    storeAddBtn: "Lisää ",
+    storeLead: "Yhtenäinen kahvipussivalikoima yhdestä tuotekatalogista. Hinnat vahvistetaan ennakkotilauksessa. Maksutavat: Paytrail, Stripe, PayPal Business, Apple Pay, Google Pay, MobilePay ja kortit.",
+    storeBagSub: "Ennakkotilausvaraus · Ei veloituksia",
+    storeCheckoutBtn: "Varaa ennakkotilaus",
+    storeAddBtn: "Lisää ennakkotilaukseen",
     storeDetailsBtn: "EU 1169 -tiedot",
-    storeCheckoutTitle: "Paytrail-kassan ",
-    storeCheckoutChip: " · Ei veloituksia",
-    storeCheckoutConfirm: "Simuloi ",
-    storeCheckoutDone: "Vain : maksua ei veloitettu eikä tietoja lähetetty. Julkaisussa fyysiset kahvipussit maksetaan Paytraililla ja Apple Paylla (13,5 % elintarvike-ALV).",
+    storeCheckoutTitle: "Maksutavat",
+    storeCheckoutChip: "Ennakkotilaus · Ei veloituksia",
+    storeCheckoutConfirm: "Varaa ennakkotilaus",
+    storeCheckoutDone: "Vain ennakkotilausvaraus: maksua ei veloitettu eikä tietoja lähetetty. Kun verkkomaksu avautuu, fyysiset kahvipussit maksetaan Paytraililla, Stripellä, PayPal Businessilla, Apple Paylla, Google Paylla, MobilePaylla ja korteilla (13,5 % elintarvike-ALV).",
     baristaConceptBadge: "Konsepti- / visiokuva",
     baristaPilotBadge: "0 avointa sijaintia · Uusimaa",
     baristaTitle: "Smart Café Barista",
@@ -261,7 +261,7 @@ const I18N = {
     ingConfirmedBeforeLaunch: "Täydellinen ainesosaluettelo vahvistetaan ennen avaamista.",
     quickQs: [
       { label: "30 juomaa & yhdistelmät", q: "Kerro menusta" },
-      { label: "Kahvikauppa & Paytrail", q: "Kerro kahvikaupasta" },
+      { label: "Kahvikauppa ja maksutavat", q: "Kerro kahvikaupasta" },
       { label: "Allergeenit (EU 1169)", q: "Entä allergeenit?" },
       { label: "Sijainnit & avaus", q: "Missä olette auki?" },
       { label: "Hyvitys / reklamaatio", q: "Minulla on reklamaatio tai laskutuskysymys" }
@@ -687,8 +687,8 @@ function getLumiReply(q) {
   }
   if (s.includes("store") || s.includes("kauppa") || s.includes("bag") || s.includes("pussi") || s.includes("paytrail")) {
     return fi
-      ? "Kahvikauppamme esittelee 100 % Arabica -kahvipussit (250 g, 500 g ja 1 kg). Hinnat vahvistetaan julkaisussa (13,5 % elintarvike-ALV) ja maksut hoituvat Paytraililla ja Apple Paylla."
-      : "Our Coffee Store offers our 100% Arabica coffee bags (250 g, 500 g, and 1 kg). Retail prices are confirmed at launch (13.5% Finnish food VAT) with direct Paytrail and Apple Pay checkout.";
+      ? "Kahvikauppamme esittelee 100 % Arabica -kahvipussit (250 g, 500 g ja 1 kg). Hinnat vahvistetaan julkaisussa (13,5 % elintarvike-ALV) ja kun verkkomaksu avautuu, maksutapoina ovat Paytrail, Stripe, PayPal Business, Apple Pay, Google Pay, MobilePay ja kortit."
+      : "Our Coffee Store offers our 100% Arabica coffee bags (250 g, 500 g, and 1 kg). Retail prices are confirmed at launch (13.5% Finnish food VAT) with payment by Paytrail, Stripe, PayPal Business, Apple Pay, Google Pay, MobilePay and cards once online checkout opens.";
   }
   if (s.includes("allergen") || s.includes("allergeen") || s.includes("1169") || s.includes("milk") || s.includes("maito")) {
     return fi

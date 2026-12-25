@@ -1,0 +1,30 @@
+/* PR #27 — unified payment methods strip (EN/FI, Turquoise + Sakura Pink) */
+.pm-strip .pm-en, .pm-strip .pm-fi { display: inline; }
+html[lang="fi"] .pm-strip .pm-en, html:not([lang="fi"]) .pm-strip .pm-fi { display: none !important; }
+.pm-strip .pm-card { position: relative; overflow: hidden; border-radius: 28px; padding: clamp(20px, 3vw, 36px);
+  background: linear-gradient(135deg, rgba(255,255,255,.10), rgba(255,255,255,.03) 55%, rgba(255,255,255,.06)), radial-gradient(120% 140% at 0% 0%, rgba(0,201,210,.14), transparent 55%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid rgba(0,201,210,.32); box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 20px 50px rgba(0,0,0,.45); color: #f6f7f9; }
+.pm-strip .pm-title { margin: 0 0 8px; font-size: clamp(1.5rem, 4vw, 2.2rem); letter-spacing: -0.03em; }
+.pm-strip .pm-lead, .pm-strip .pm-note { margin: 0 0 16px; color: rgba(255,255,255,.78); line-height: 1.5; }
+.pm-strip .pm-note { margin: 14px 0 0; font-size: 14.5px; }
+.pm-strip .pm-groups { display: grid; grid-template-columns: 1fr; gap: 14px; }
+.pm-strip .pm-group { padding: 14px; border-radius: 18px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.12); }
+.pm-strip .pm-group-title { margin: 0 0 10px; font-size: 16px; color: #6FE6EC; }
+.pm-strip .pm-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.pm-strip .pm-list li { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; padding: 12px 14px; border-radius: 14px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.10); }
+.pm-strip .pm-list li span { color: rgba(255,255,255,.76); font-size: 14.5px; line-height: 1.45; }
+.pm-strip .pm-pill { font-style: normal; font-size: 12.5px; font-weight: 650; padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(0,201,210,.5); color: #6FE6EC; }
+.pm-strip .pm-chips { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; padding: 0; }
+.pm-strip .pm-chips li { font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(0,201,210,.45); background: rgba(0,201,210,.10); }
+@media (min-width: 820px) { .pm-strip .pm-groups { grid-template-columns: 1fr 1fr; } }
+html[data-theme="pink"] .pm-strip .pm-card { border-color: rgba(255,111,165,.40);
+  background: linear-gradient(135deg, rgba(255,255,255,.10), rgba(255,255,255,.03) 55%, rgba(255,255,255,.06)), radial-gradient(120% 140% at 0% 0%, rgba(255,111,165,.16), transparent 55%); }
+html[data-theme="pink"] .pm-strip .pm-group-title, html[data-theme="pink"] .pm-strip .pm-pill { color: #FFB3D1; }
+html[data-theme="pink"] .pm-strip .pm-pill { border-color: rgba(255,148,190,.55); }
+html[data-theme="pink"] .pm-strip .pm-chips li { border-color: rgba(255,148,190,.50); background: rgba(255,111,165,.14); }
+
+.pm-app { margin: 18px 0 28px; }
+
+/* PR #27: keep the fixed bottom-right Ask Lumi launcher clear of the homepage payment-methods text on phones and tablets */
+@media (max-width: 1024px) { #payments.pm-strip .pm-card { padding-right: 92px; } }

@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="shop.css">
   <link rel="stylesheet" href="lumi-stage.css">
   <link rel="stylesheet" href="../i18n-global.css">
+  <link rel="stylesheet" href="../payments.css?v=27">
 </head>
 <body>
   <div class="petals" id="appPetals" aria-hidden="true"></div>
@@ -121,6 +122,33 @@
         <p class="muted" id="shopLead"></p>
       </section>
       <div id="shopRoot"></div>
+    <!-- PR #27: unified payment methods (EN/FI) -->
+    <section class="pm-app pm-strip" id="payments" aria-labelledby="pmTitle">
+      <div class="pm-card">
+        <h2 class="pm-title" id="pmTitle"><span class="pm-en">Payment methods</span><span class="pm-fi">Maksutavat</span></h2>
+        <p class="pm-lead"><span class="pm-en">One payment setup for the website, the app and the store.</span><span class="pm-fi">Yhtenäiset maksutavat verkkosivulla, sovelluksessa ja kaupassa.</span></p>
+        <div class="pm-groups">
+          <div class="pm-group">
+            <h3 class="pm-group-title"><span class="pm-en">Finland &amp; Nordics</span><span class="pm-fi">Suomi ja Pohjoismaat</span></h3>
+            <ul class="pm-list">
+              <li><strong>Paytrail</strong><span><span class="pm-en">Finnish online banks, MobilePay, Apple Pay, Visa and Mastercard</span><span class="pm-fi">Suomalaiset verkkomaksut, MobilePay, Apple Pay, Visa ja Mastercard</span></span><em class="pm-pill"><span class="pm-en">Checkout activation pending</span><span class="pm-fi">Kassan käyttöönotto kesken</span></em></li>
+              <li><strong><span class="pm-en">Walk-up contactless</span><span class="pm-fi">Lähimaksu kioskilla</span></strong><span><span class="pm-en">Apple Pay, MobilePay and contactless cards at our kiosks</span><span class="pm-fi">Apple Pay, MobilePay ja lähimaksukortit kioskeillamme</span></span></li>
+            </ul>
+          </div>
+          <div class="pm-group">
+            <h3 class="pm-group-title"><span class="pm-en">Worldwide</span><span class="pm-fi">Maailmanlaajuisesti</span></h3>
+            <ul class="pm-list">
+              <li><strong>Stripe</strong><span><span class="pm-en">Global Visa and Mastercard, Apple Pay and Google Pay</span><span class="pm-fi">Kansainväliset Visa- ja Mastercard-kortit, Apple Pay ja Google Pay</span></span><em class="pm-pill"><span class="pm-en">Checkout activation pending</span><span class="pm-fi">Kassan käyttöönotto kesken</span></em></li>
+              <li><strong>PayPal Business</strong><span><span class="pm-en">International checkout</span><span class="pm-fi">Kansainvälinen verkkomaksu</span></span><em class="pm-pill"><span class="pm-en">Opens as soon as PayPal Business checkout verification is complete</span><span class="pm-fi">Avautuu heti, kun PayPal Business -kassan vahvistus on valmis</span></em></li>
+            </ul>
+          </div>
+        </div>
+        <ul class="pm-chips" aria-label="Payment methods / Maksutavat">
+          <li>Paytrail</li><li>Stripe</li><li>PayPal Business</li><li>Apple Pay</li><li>Google Pay</li><li>MobilePay</li><li><span class="pm-en">Visa &amp; Mastercard</span><span class="pm-fi">Visa ja Mastercard</span></li>
+        </ul>
+        <p class="pm-note"><span class="pm-en">Until online payment opens, pre-order reservations are free of charge and without obligation. Nothing is charged.</span><span class="pm-fi">Kunnes verkkomaksu avautuu, ennakkotilausvaraukset ovat maksuttomia ja sitoumuksettomia. Mitään ei veloiteta.</span></p>
+      </div>
+    </section>
     </main>
 
     <!-- LUMI FACE-TO-FACE VIEW (rendered by lumi-stage.js) -->

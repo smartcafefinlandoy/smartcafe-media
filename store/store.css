@@ -453,3 +453,18 @@ html[data-theme="pink"] .tray-box-size:focus-visible{outline-color:#FFB8D4}
 .box-list .box-sel-pill, .box-list .box-sel-pill span, .box-list .box-sel-pill [data-t]{color:#031218}
 html[data-theme="pink"] .box-list .box-sel-pill, html[data-theme="pink"] .box-list .box-sel-pill span{color:#1c0511}
 html:not([data-theme="pink"]) .box-add-btn.btn.primary{background:linear-gradient(135deg,#00C9D2,#4DF0F6);color:#031218;box-shadow:0 8px 26px rgba(0,201,210,.30)}
+
+/* PR #27 — unified payment methods (Finland & Nordics + Worldwide) */
+.pay-lead{margin:-4px 0 14px}
+.pay-groups{display:grid;grid-template-columns:1fr;gap:14px;margin:0 0 14px}
+.pay-group{padding:14px;border-radius:18px;background:rgba(255,255,255,.035);border:1px solid var(--sc-border)}
+.pay-group-title{margin:0 0 10px;font-size:16px;letter-spacing:.01em;color:var(--sc-turquoise-soft)}
+.pay-group .pay-list{margin:0}
+.pay-group .pay-list li{align-items:flex-start;flex-direction:column;gap:6px}
+.pay-desc{color:var(--sc-text-muted);font-size:14.5px;line-height:1.45}
+.pay-chips{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;padding:0}
+.pay-chips li{font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;border:1px solid var(--sc-border-turquoise);background:rgba(0,201,210,.10);color:var(--sc-text)}
+@media (min-width:820px){.pay-groups{grid-template-columns:1fr 1fr}}
+html[data-theme="pink"] .pay-group{border-color:rgba(255,148,190,.40);background:rgba(255,111,165,.05)}
+html[data-theme="pink"] .pay-group-title{color:#FFB3D1}
+html[data-theme="pink"] .pay-chips li{border-color:rgba(255,148,190,.46);background:rgba(255,111,165,.14)}
