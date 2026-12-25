@@ -581,3 +581,11 @@ html[data-theme="turquoise"] .sca85-menu-foam .sca85-mf-pill,html[data-theme="tu
 .sca85-menu-foam .sca85-mf-pill{align-self:center;}
 .sca85-menu-foam p{font-size:15px;}
 @media(max-width:520px){.sca85-menu-foam{gap:10px;padding:8px 8px 14px;border-radius:22px;margin:14px 2px 6px;}.sca85-menu-foam img{width:100%;height:auto;border-radius:16px;}.sca85-menu-foam p{font-size:14px;}}
+
+/* PR #15: Pink Lumi 3D Foam Print — CSS-driven theme swap (zero layout shift) */
+.sca85-menu-foam img.sca85-mf-img-turq{display:block;}
+.sca85-menu-foam img.sca85-mf-img-pink{display:none;}
+html[data-theme="pink"] .sca85-menu-foam img.sca85-mf-img-turq,.sc-root[data-sc-theme="pink"] .sca85-menu-foam img.sca85-mf-img-turq{display:none;}
+html[data-theme="pink"] .sca85-menu-foam img.sca85-mf-img-pink,.sc-root[data-sc-theme="pink"] .sca85-menu-foam img.sca85-mf-img-pink{display:block;}
+html[data-theme="pink"] .sca85-menu-foam{background:linear-gradient(160deg,rgba(255,255,255,0.12),rgba(255,255,255,0.03)),rgba(34,18,28,0.46);border-color:rgba(255,111,165,0.55);box-shadow:inset 0 1px 0 rgba(255,255,255,0.32),inset 0 -1px 0 rgba(255,255,255,0.08),0 18px 44px rgba(0,0,0,0.36),0 0 36px rgba(255,111,165,0.24);}
+html[data-theme="pink"] .sca85-menu-foam .sca85-mf-pill,html[data-theme="pink"] .sca85-foam-badge{background:linear-gradient(135deg,rgba(255,111,165,0.48),rgba(255,155,193,0.16));border-color:rgba(255,155,193,0.55);}
