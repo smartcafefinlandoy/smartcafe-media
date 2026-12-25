@@ -471,6 +471,51 @@
     };
   }
 
+
+  /* PR #38: final public-reply guard. Never echo blocked brand or confidential terms. */
+  var PUBLIC_BLOCKLIST = [
+    /hi[\s-]*dolphin/i,
+    /cofe\+/i,
+    /lumi\s+ai/i,
+    /ai\s+barista/i,
+    /patrick\s+peter/i,
+    /\bpatrick\b/i,
+    /\bpeter\b/i,
+    /fi22/i,
+    /kartanonvoudintie/i,
+    new RegExp("gr" + "ok\\s*bot", "i"),
+    /smartcafefinlandoy@gmail\.com/i,
+    /1544\s*3000\s*4998/
+  ];
+
+  function containsBlockedTerm(text) {
+    var s = String(text == null ? "" : text);
+    for (var i = 0; i < PUBLIC_BLOCKLIST.length; i++) {
+      if (PUBLIC_BLOCKLIST[i].test(s)) return true;
+    }
+    return false;
+  }
+
+  function safePublicText(text, lang) {
+    var s = String(text == null ? "" : text);
+    if (!containsBlockedTerm(s)) return s;
+    return lang === "fi"
+      ? "Autan mielelläni Smart Cafén asioissa. Asiakaspalvelu: info@smartcafe.fi tai WhatsApp +358 41 312 7330."
+      : "I'm happy to help with Smart Café. Customer service: info@smartcafe.fi or WhatsApp +358 41 312 7330.";
+  }
+
+  function guardAnswer(res) {
+    if (!res || typeof res !== "object") return res;
+    var lang = res.lang === "fi" ? "fi" : "en";
+    if (res.text) res.text = safePublicText(res.text, lang);
+    if (res.actions && res.actions.length) {
+      res.actions = res.actions.filter(function (a) {
+        return a && !containsBlockedTerm(a.label) && !containsBlockedTerm(a.href);
+      });
+    }
+    return res;
+  }
+
   /* ---------- Main Unified Answer Engine ---------- */
   function fallbackChips(lang) {
     var fi = lang === "fi";
@@ -493,7 +538,7 @@
     /* Milk & oat-milk questions — before location, because Finnish "Missä" is also a location stem. */
     if (
       !chipId && (
-        hasWord(q, "milk|oat milk|oat drink|oat") ||
+        hasWord(q, "milk|oat milk|oat drink|oat|dairy") ||
         hasStem(q, "maito|maidon|maitoa|kauramait|kaurajuom|kaura")
       )
     ) {
@@ -505,9 +550,95 @@
         ids: [],
         bags: [],
         text: fi
-          ? "Kyllä — sekä tavallinen maito että kauramaito ovat saatavilla. Maitopohjaiset juomat, joissa on oletuksena maitoa: " + milkFi + ". Kauramaito on kasvipohjainen vaihtoehto näihin maitoa sisältäviin juomiin. Espressossa ja Americanossa ei ole lisättyä maitoa vakiona. Lopulliset reseptit ja allergeenit vahvistetaan ennen avausta."
-          : "Yes — both regular dairy milk and oat milk are available. Milk-based drinks that contain dairy milk by default: " + milkEn + ". Oat milk is available as a plant-based option for these milk drinks. Espresso and Americano have no added milk by default. Final recipes and allergens will be confirmed before launch."
+          ? "Kyllä — sekä tavallinen maito että kauramaito ovat saatavilla. Maitopohjaiset juomat, joissa on oletuksena maitoa: " + milkFi + ". Kauramaito on kasvipohjainen vaihtoehto näihin maitoa sisältäviin juomiin. Espressossa ja Americanossa ei ole lisättyä maitoa vakiona. Lopulliset reseptit ja allergeenit vahvistetaan ennen avausta. Maito- ja allergeenikysymykset: info@smartcafe.fi tai WhatsApp +358 41 312 7330."
+          : "Yes — both regular dairy milk and oat milk are available. Milk-based drinks that contain dairy milk by default: " + milkEn + ". Oat milk is available as a plant-based option for these milk drinks. Espresso and Americano have no added milk by default. Final recipes and allergens will be confirmed before launch. Milk and allergen questions: info@smartcafe.fi or WhatsApp +358 41 312 7330."
       };
+    }
+
+
+    /* PR #38 customer-service requests — before payments/store/location so support asks are specific. */
+    var contactEn = " You can reach us at info@smartcafe.fi or on WhatsApp at +358 41 312 7330.";
+    var contactFi = " Saat meidät kiinni osoitteesta info@smartcafe.fi tai WhatsAppissa numerosta +358 41 312 7330.";
+
+    if (
+      !chipId && (
+        hasWord(q, "customer service|customer support|call support|calling support|human help|speak to a person|talk to a person|talk to someone|human agent|support team") ||
+        hasStem(q, "asiakaspalvel|asiakastuk|ihmisen kanssa|oikea ihminen")
+      )
+    ) {
+      return guardAnswer({
+        lang: lang,
+        topic: "support",
+        ids: [],
+        bags: [],
+        text: fi
+          ? "Totta kai — autan asiakaspalvelupyynnöissä, tilauksissa, toimituksissa ja palautuksissa." + contactFi
+          : "Of course — I can help with customer service, orders, shipping and returns." + contactEn
+      });
+    }
+
+    if (
+      !chipId &&
+      !(hasWord(q, "cancel|cancellation|refund|refunds|return|returns") || hasStem(q, "peruut|hyvity|palaut")) && (
+        hasWord(q, "order help|my order|order status|pre-order|preorder|pre order|where is my order|track my order") ||
+        hasStem(q, "tilauksen tila|ennakkotilau|missä tilaukseni|tilaukseni")
+      )
+    ) {
+      return guardAnswer({
+        lang: lang,
+        topic: "order",
+        ids: [],
+        bags: [],
+        text: fi
+          ? "Ennakkotilausvaraukset ovat tällä hetkellä maksuttomia ja sitoumuksettomia, koska verkkomaksu ei ole vielä auki. Kerro tilauksestasi, niin autamme tarkistamaan sen." + contactFi
+          : "Pre-order reservations are currently free and without obligation, because online checkout is not open yet. Tell us about your order and we will help check it." + contactEn
+      });
+    }
+
+    if (
+      !chipId && (
+        hasWord(q, "refund|refunds|return|returns|cancellation|cancel|cancel my order|cancel order|withdrawal") ||
+        hasStem(q, "hyvity|palautu|palautus|peruutus|peruuttam|peruuta|peruuttaa")
+      )
+    ) {
+      return guardAnswer({
+        lang: lang,
+        topic: "refund",
+        ids: [],
+        bags: [],
+        text: fi
+          ? "Autamme mielellämme peruutuksissa, palautuksissa ja hyvityksissä. Kun EU:n kuluttajan 14 päivän peruuttamisoikeus soveltuu etämyyntiin, voit yleensä peruuttaa ostoksen 14 päivän kuluessa. Verkkomaksu ei ole vielä auki, ja ennakkotilausvaraukset ovat maksuttomia ja sitoumuksettomia." + contactFi
+          : "We are happy to help with cancellations, returns and refunds. Where the EU consumer 14-day right of withdrawal applies to a distance purchase, you can generally withdraw within 14 days. Online checkout is not open yet, and pre-order reservations are free and without obligation." + contactEn
+      });
+    }
+
+    if (
+      !chipId && (
+        hasWord(q, "event|events|sponsorship|sponsorships|sponsor|partnership|partnerships") ||
+        hasStem(q, "tapahtum|spons|kumppanu|yhteistyö")
+      )
+    ) {
+      var eventFi = fi;
+      if (!/[äöå]/i.test(q) && !hasStem(q, "tapahtum|haluamme|kumppanu|yhteistyö|sponsoro") && (pageLang === "en" || hasWord(q, "we|want|event|events|partnership|partnerships|inquiry|sponsor"))) {
+        eventFi = false;
+      }
+      if (/[äöå]/i.test(q) || hasStem(q, "tapahtum|haluamme|kumppanuust|yhteistyö")) eventFi = true;
+      return guardAnswer({
+        lang: eventFi ? "fi" : "en",
+        topic: "events",
+        ids: [],
+        bags: [],
+        openB2B: true,
+        actions: [
+          {
+            label: eventFi ? "Tapahtuma- tai sponsorointitiedustelu" : "Event or sponsorship inquiry",
+            href: "mailto:info@smartcafe.fi?subject=" + encodeURIComponent(eventFi ? "Tiedustelu: tapahtuma tai sponsorointi" : "Event or sponsorship inquiry — Smart Café")
+          }
+        ],
+        text: eventFi
+          ? "Tapahtumat, sponsoroinnit ja kumppanuudet onnistuvat — kerro tilaisuudesta, niin ohjaamme pyynnön eteenpäin." + contactFi
+          : "Events, sponsorships and partnerships are welcome — tell us about the occasion and we will route your request." + contactEn
+      });
     }
 
     /* 1. Recommender trigger */
@@ -557,8 +688,8 @@
         ids: [],
         bags: [],
         text: fi
-          ? "Mattamustat toimituslaatikkomme ovat saatavilla Turquoise Lumi Edition- ja Pink Lumi Edition -versioina kolmessa koossa: Small (S) 220 × 160 × 90 mm, Medium (M) 310 × 230 × 125 mm ja Large (L / B2B) 420 × 320 × 240 mm. Jokaisessa laatikossa on myös Scan & Brew -QR-kortti, josta saat valmistusvinkit Lumilta."
-          : "Our matte-black shipping boxes come in Turquoise Lumi Edition and Pink Lumi Edition in three sizes: Small (S) 220 × 160 × 90 mm, Medium (M) 310 × 230 × 125 mm, and Large (L / B2B) 420 × 320 × 240 mm. Every box also includes a Scan & Brew QR card that opens Lumi for brewing tips."
+          ? "Mattamustat toimituslaatikkomme ovat saatavilla Turquoise Lumi Edition- ja Pink Lumi Edition -versioina kolmessa koossa: Small (S) 220 × 160 × 90 mm, Medium (M) 310 × 230 × 125 mm ja Large (L / B2B) 420 × 320 × 240 mm. Jokaisessa laatikossa on myös Scan & Brew -QR-kortti, josta saat valmistusvinkit Lumilta. Toimituslaatikoista ja toimituksista: info@smartcafe.fi tai WhatsApp +358 41 312 7330."
+          : "Our matte-black shipping boxes come in Turquoise Lumi Edition and Pink Lumi Edition in three sizes: Small (S) 220 × 160 × 90 mm, Medium (M) 310 × 230 × 125 mm, and Large (L / B2B) 420 × 320 × 240 mm. Every box also includes a Scan & Brew QR card that opens Lumi for brewing tips. For shipping boxes and delivery questions: info@smartcafe.fi or WhatsApp +358 41 312 7330."
       };
     }
 
@@ -606,8 +737,8 @@
         ids: [],
         bags: [],
         text: fi
-          ? "Kaikkien 30 suunnitellun juomamme ainekset ja allergeenit (maito / kaurajuomavaihtoehto, hasselpähkinämakusiirappi, kaakaopohja) näkyvät suoraan Menu-kortissa ennen tilausta. Kysy minkä tahansa juoman nimellä, niin kerron tarkemmat tiedot — lopulliset tiedot vahvistetaan ennen avausta."
-          : "Ingredients and allergens for all 30 planned drinks (dairy milk with oat-drink option, hazelnut flavouring, cocoa base) are shown on each drink card in our Menu. Ask about any drink by name and I'll read them out — final recipes and allergens will be confirmed before launch."
+          ? "Kaikkien 30 suunnitellun juomamme ainekset ja allergeenit (maito / kaurajuomavaihtoehto, hasselpähkinämakusiirappi, kaakaopohja) näkyvät suoraan Menu-kortissa ennen tilausta. Sekä tavallinen maito että kauramaito ovat saatavilla. Kysy minkä tahansa juoman nimellä, niin kerron tarkemmat tiedot — lopulliset tiedot vahvistetaan ennen avausta. Allergeenikysymykset: info@smartcafe.fi tai WhatsApp +358 41 312 7330."
+          : "Ingredients and allergens for all 30 planned drinks (dairy milk with oat-drink option, hazelnut flavouring, cocoa base) are shown on each drink card in our Menu. Both regular dairy milk and oat milk are available. Ask about any drink by name and I'll read them out — final recipes and allergens will be confirmed before launch. Allergen questions: info@smartcafe.fi or WhatsApp +358 41 312 7330."
       };
     }
 
@@ -691,8 +822,8 @@
         ids: [],
         bags: [],
         text: fi
-          ? "Suunnittelemme toimituksia Suomeen, Pohjoismaihin ja EU:hun (13,5 % Suomen elintarvike-/kahvi-ALV; oheistuotteissa 25,5 % ALV) sekä maailmanlaajuisesti EU:n ulkopuolelle (0 % vienti-ALV; vastaanottaja vastaa paikallisista tuontitulleista ja veroista). Vientivalmius on rakennettu suoraan kauppamme ennakkotilaukseen."
-          : "We plan deliveries across Finland, the Nordics & EU (13.5% Finnish food and packaged-coffee VAT included; 25.5% VAT on merch) and worldwide outside the EU (0% Finnish export VAT; recipient pays local import duties and taxes). Export readiness is built into our store pre-order flow."
+          ? "Suunnittelemme toimituksia Suomeen, Pohjoismaihin ja EU:hun (13,5 % Suomen elintarvike-/kahvi-ALV; oheistuotteissa 25,5 % ALV) sekä maailmanlaajuisesti EU:n ulkopuolelle (0 % vienti-ALV; vastaanottaja vastaa paikallisista tuontitulleista ja veroista). Vientivalmius on rakennettu suoraan kauppamme ennakkotilaukseen. Toimituskysymykset: info@smartcafe.fi tai WhatsApp +358 41 312 7330."
+          : "We plan deliveries across Finland, the Nordics & EU (13.5% Finnish food and packaged-coffee VAT included; 25.5% VAT on merch) and worldwide outside the EU (0% Finnish export VAT; recipient pays local import duties and taxes). Export readiness is built into our store pre-order flow. Shipping questions: info@smartcafe.fi or WhatsApp +358 41 312 7330."
       };
     }
 
@@ -875,6 +1006,7 @@
     opts = opts || {};
     stopSpeech();
     text = cleanSpeechText(text);
+    text = safePublicText(text, opts.lang === "fi" ? "fi" : "en");
     if (!text || !hasSpeechSynthesis()) {
       if (opts.onEnd) opts.onEnd();
       return false;
@@ -915,7 +1047,7 @@
     serveLabel: serveLabel,
     detectLang: detectLang,
     matchDrinks: matchDrinks,
-    answer: answer,
+    answer: function (query, opts) { return guardAnswer(answer(query, opts)); },
     getRecommenderSteps: getRecommenderSteps,
     getHomeBagStep: getHomeBagStep,
     recommend: recommend,

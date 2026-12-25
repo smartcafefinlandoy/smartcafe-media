@@ -523,3 +523,51 @@ html[data-theme="pink"] #scv9LumiCorner .scv9-lumi-tag {
     max-width: 100%;
   }
 }
+
+/* PR #38: /store/ mobile header Lumi pill. Visible on <=768px only, where #scv9LumiCorner is hidden.
+   Opens Live Lumi via data-open-lumi. Kept compact so 360-390px headers do not overflow. */
+.store-header-lumi {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  min-height: 36px;
+  min-width: 44px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 201, 210, 0.55);
+  background: linear-gradient(135deg, rgba(255, 111, 165, 0.18), rgba(0, 201, 210, 0.18));
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.store-header-lumi:focus-visible {
+  outline: 2px solid rgba(0, 201, 210, 0.8);
+  outline-offset: 2px;
+}
+@media (max-width: 768px) {
+  .store-header-lumi { display: inline-flex; }
+}
+@media (max-width: 390px) {
+  .store-header-lumi { min-height: 34px; padding: 5px 9px; font-size: 13px; }
+}
+
+/* PR #38: /store/ 769px+ right gutter so opened product-detail copy cannot pass under #scv9LumiCorner. */
+@media (min-width: 769px) {
+  body > main#main,
+  body > footer,
+  .foot {
+    padding-right: 124px !important;
+    box-sizing: border-box !important;
+  }
+}
+
+/* PR #38 (2026-12-26): /store/ 769px+ — expanded "Tuotetiedot" spec text (dd) in the right-hand
+   product cards must wrap before the Ask Lumi corner (#scv9LumiCorner, right edge ~92px zone). */
+@media (min-width: 769px) {
+  .card .specs dd { padding-inline-end: 64px; overflow-wrap: anywhere; }
+}

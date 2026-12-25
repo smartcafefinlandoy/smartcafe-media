@@ -80,13 +80,13 @@
         { id: "matcha", label: "Matcha" },
         { id: "b2b", label: "B2B & screen ads" }
       ],
-      micUnsupported: "Voice input isn't available in this browser — type a question or tap a chip below.",
+      micUnsupported: "Voice input isn't available right now — use your iPhone keyboard dictation or type your request here.",
       micDenied: "Microphone permission was declined — you can still type or tap a chip below.",
-      micNotAllowed: "Allow microphone access for smartcafe.fi in Safari Website Settings.",
+      micNotAllowed: "Microphone access is off — use your iPhone keyboard dictation or type your request here.",
       micServiceNotAllowed: "Turn on iPhone Dictation (Settings → General → Keyboard → Enable Dictation) or open in full Safari — or tap the text box to use your iPhone keyboard mic.",
-      micNoSpeech: "I didn't catch that — tap the mic to try again, or type your question.",
+      micNoSpeech: "I didn't catch that — use your iPhone keyboard dictation or type your request here.",
       micAborted: "Listening stopped — tap the mic to try again.",
-      micAudioCapture: "No microphone was found — tap the text box and use your keyboard mic, or tap a chip below.",
+      micAudioCapture: "No microphone was found — use your iPhone keyboard dictation or type your request here.",
       micNetwork: "Voice input needs a connection — tap the mic to try again, or type your question.",
       rContact: "For payments, refunds, complaints, or legal questions, please reach our team at +358 41 312 7330 or info@smartcafe.fi.",
       rPilot: "We have zero open locations yet — our first 24/7 pilot is coming soon to Uusimaa, Finland. No app required: walk up and tap Apple Pay, MobilePay or contactless card.",
@@ -148,13 +148,13 @@
         { id: "matcha", label: "Matcha" },
         { id: "b2b", label: "Yrityksille & mainonta" }
       ],
-      micUnsupported: "Puhesyöttö ei ole käytettävissä tässä selaimessa — kirjoita kysymys tai napauta valintaa alta.",
+      micUnsupported: "Puhesyöttö ei ole nyt käytettävissä — käytä iPhonen näppäimistön sanelua tai kirjoita pyyntösi tähän.",
       micDenied: "Mikrofonilupa evättiin — voit silti kirjoittaa tai napauttaa valintaa alta.",
-      micNotAllowed: "Salli mikrofonin käyttö sivustolle smartcafe.fi Safarin verkkosivuston asetuksista.",
+      micNotAllowed: "Mikrofonin käyttö ei ole sallittu — käytä iPhonen näppäimistön sanelua tai kirjoita pyyntösi tähän.",
       micServiceNotAllowed: "Ota iPhonen sanelu käyttöön (Asetukset → Yleiset → Näppäimistö → Ota sanelu käyttöön) tai avaa sivu täydessä Safarissa — tai napauta tekstikenttää ja käytä iPhonen näppäimistön sanelumikrofonia.",
-      micNoSpeech: "En kuullut puhetta — napauta mikrofonia uudelleen tai kirjoita kysymyksesi.",
+      micNoSpeech: "En kuullut puhetta — käytä iPhonen näppäimistön sanelua tai kirjoita pyyntösi tähän.",
       micAborted: "Kuuntelu keskeytyi — napauta mikrofonia uudelleen.",
-      micAudioCapture: "Mikrofonia ei löytynyt — napauta tekstikenttää ja käytä näppäimistön sanelumikrofonia tai valitse aihe alta.",
+      micAudioCapture: "Mikrofonia ei löytynyt — käytä iPhonen näppäimistön sanelua tai kirjoita pyyntösi tähän.",
       micNetwork: "Puhesyöttö tarvitsee yhteyden — napauta mikrofonia uudelleen tai kirjoita kysymyksesi.",
       rContact: "Maksu-, hyvitys-, reklamaatio- tai lakiasioissa tiimimme auttaa numerossa +358 41 312 7330 tai osoitteessa info@smartcafe.fi.",
       rPilot: "Meillä ei ole vielä avoimia pisteitä — ensimmäinen 24/7-pilottimme saapuu pian Uudellemaalle. Ei sovelluspakkoa: tule ja lähimaksa Apple Paylla, MobilePaylla tai lähimaksukortilla.",
@@ -666,9 +666,29 @@
   }
 
   /* ---------- Live floating subtitle (replaces the scrolling chat wall) ---------- */
+
+  function escHtml(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function redactBlockedDisplay(text) {
+    var s = String(text == null ? "" : text);
+    var blocked = /hi[\s-]*dolphin|cofe\+|lumi\s+ai|ai\s+barista|patrick\s+peter|\bpatrick\b|\bpeter\b|fi22|kartanonvoudintie|smartcafefinlandoy@gmail\.com/i.test(s) || new RegExp("gr" + "ok\\s*bot", "i").test(s);
+    if (blocked) {
+      return state.lang === "fi"
+        ? "Autan mielelläni Smart Cafén asioissa."
+        : "I'm happy to help with Smart Café.";
+    }
+    return s;
+  }
+
   function setSubtitle(text, who) {
     if (!subtitleEl) return;
-    state.subtitle = String(text || "");
+    state.subtitle = redactBlockedDisplay(text);
     state.subtitleWho = who || "lumi";
     state.subtitleIsIntro = state.subtitleWho === "lumi" && isIntroText(state.subtitle);
     subtitleTextEl.textContent = state.subtitle;
@@ -708,7 +728,30 @@
   if (homeVfx) homeVfx.setSpeaking(m === "speaking");
   }
 
+
+  function stopMediaTracks() {
+    var streams = [];
+    if (state.mediaStream) streams.push(state.mediaStream);
+    if (state.recog && state.recog.stream) streams.push(state.recog.stream);
+    streams.forEach(function (stream) {
+      try {
+        var tracks = stream && stream.getTracks ? stream.getTracks() : [];
+        for (var i = 0; i < tracks.length; i++) {
+          try { tracks[i].stop(); } catch (e) {}
+        }
+      } catch (e) {}
+    });
+    state.mediaStream = null;
+  }
+
+  function releaseMicHardware() {
+    state.talkingMode = false;
+    stopMediaTracks();
+    stopRecognition();
+  }
+
   function stopRecognition() {
+    stopMediaTracks();
     if (state.recog) {
       var r = state.recog;
       state.recog = null;
@@ -780,11 +823,19 @@
       setMode("idle");
       return;
     }
-    var estMs = Math.max(1600, Math.min(9500, text.length * 56));
+    var estMs = Math.max(4000, text.length * 95 + 4000);
     setMode("speaking");
     state.speakPulse = 0.85;
+    var speakDone = false;
+
+    function armSpeakTimer() {
+      if (state.speakTimer) { clearTimeout(state.speakTimer); state.speakTimer = null; }
+      state.speakTimer = setTimeout(finishSpeak, estMs);
+    }
 
     function finishSpeak() {
+      if (speakDone) return;
+      speakDone = true;
       if (state.speakTimer) { clearTimeout(state.speakTimer); state.speakTimer = null; }
       state.speakPulse = 0;
       if (state.mode === "speaking") setMode("idle");
@@ -802,7 +853,7 @@
         lang: lang,
         side: state.side,
         onStart: function () { setMode("speaking"); state.speakPulse = 0.9; },
-        onBoundary: function () { state.speakPulse = 0.65 + Math.random() * 0.35; },
+        onBoundary: function () { state.speakPulse = 0.65 + Math.random() * 0.35; if (!speakDone) armSpeakTimer(); },
         onEnd: finishSpeak
       });
     } else if (window.speechSynthesis && typeof window.SpeechSynthesisUtterance === "function") {
@@ -815,13 +866,13 @@
         ut.pitch = state.side === "pink" ? 1.04 : 0.95;
         ut.rate = lang === "fi" ? 0.91 : 0.90;
         ut.onstart = function () { setMode("speaking"); state.speakPulse = 0.9; };
-        ut.onboundary = function () { state.speakPulse = 0.65 + Math.random() * 0.35; };
+        ut.onboundary = function () { state.speakPulse = 0.65 + Math.random() * 0.35; if (!speakDone) armSpeakTimer(); };
         ut.onend = ut.onerror = finishSpeak;
         window.speechSynthesis.speak(ut);
       } catch (e) {}
     }
 
-    state.speakTimer = setTimeout(finishSpeak, estMs);
+    armSpeakTimer();
   }
 
   function micErrorMessage(code) {
@@ -939,6 +990,7 @@
       showMicNote("unsupported", L.micUnsupported);
       setMode("idle");
       setTypeOpen(true);
+      focusTypeInput();
       return;
     }
     state.recog = r;
@@ -991,12 +1043,11 @@
       showMicNote(code, micErrorMessage(code));
       setInterim("");
       setMode("idle");
-      if (code === "service-not-allowed" || code === "audio-capture") {
-        /* iOS Dictation off / in-app WebView: open the Type drawer so keyboard dictation works */
+      if (code === "service-not-allowed" || code === "audio-capture" || code === "not-allowed" || code === "no-speech") {
+        /* iPhone Safari / WebKit: never leave a stuck or silent call — open Type and invite dictation or typing */
+        state.talkingMode = false;
         setTypeOpen(true);
         focusTypeInput();
-      } else if (code === "not-allowed") {
-        setTypeOpen(true);
       }
     };
     r.onend = function () {
@@ -1020,7 +1071,8 @@
       setMode("idle");
       var nm = e && e.name ? e.name : "";
       showMicNote(nm === "NotAllowedError" ? "not-allowed" : "aborted", nm === "NotAllowedError" ? L.micNotAllowed : L.micAborted);
-      if (nm === "NotAllowedError") setTypeOpen(true);
+      setTypeOpen(true);
+      focusTypeInput();
     }
   }
 
@@ -1135,7 +1187,9 @@
     var html = "";
     if (state.lastActions && state.lastActions.length) {
       html += state.lastActions.map(function (a) {
-        return '<a class="ll-action-pill" href="' + a.href + '">' + a.label + '</a>';
+        var href = String(a.href || "");
+        if (!/^(mailto:|tel:|https:\/\/|\/|#|[a-z0-9._-])/i.test(href) || /^javascript:/i.test(href)) href = "#";
+        return '<a class="ll-action-pill" href="' + escHtml(href) + '">' + escHtml(a.label) + '</a>';
       }).join("");
     }
     if (state.lastBags && state.lastBags.length) {
@@ -1240,7 +1294,7 @@
     } else if (state.lastActions.length || state.lastBags.length || state.lastFallbackChips.length) {
       setTypeOpen(true);
     }
-    setSubtitle(text, "user");
+    setSubtitle(redactBlockedDisplay(text), "user");
     if (state.subtitleTimer) clearTimeout(state.subtitleTimer);
     state.subtitleTimer = setTimeout(function () {
       state.subtitleTimer = null;
@@ -1308,6 +1362,14 @@
     state.introCount = (state.introCount || 0) + 1;
     setSubtitle((COPY[state.lang] || COPY.en).intro, "lumi");
     speakText((COPY[state.lang] || COPY.en).intro);
+    var B = window.SCLumiBrain;
+    var hasSR = B ? B.hasSpeechRecognition() : !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+    if (!hasSR) {
+      var L = COPY[state.lang] || COPY.en;
+      setTypeOpen(true);
+      showMicNote("unsupported", L.micUnsupported);
+      setTimeout(function () { if (state.open && state.phase === "active") focusTypeInput(); }, 60);
+    }
     if (homeVfx) homeVfx.burst(22);
   }
 
@@ -1616,6 +1678,8 @@
   function closePanel() {
     state.talkingMode = false;
     state.silentTurns = 0;
+    releaseMicHardware();
+    if (state.speakTimer) { clearTimeout(state.speakTimer); state.speakTimer = null; }
     closeRecommender();
     if (homeVfx) homeVfx.stop();
     interruptAll(false);
@@ -1693,7 +1757,7 @@
 
     muteBtn.addEventListener("click", function () {
       state.muted = !state.muted;
-      if (state.muted) { state.talkingMode = false; interruptAll(false); }
+      if (state.muted) { state.talkingMode = false; releaseMicHardware(); interruptAll(false); }
       syncUI();
     });
     if (listenBtn) {
@@ -1708,6 +1772,7 @@
       stopBtn.addEventListener("click", function () {
         state.talkingMode = false;
         state.silentTurns = 0;
+        releaseMicHardware();
         interruptAll(false);
         setMode("idle");
       });
@@ -1749,10 +1814,23 @@
     }
   });
 
+  function pauseVoiceForBackground() {
+    releaseMicHardware();
+    interruptAll(false);
+    if (state.speakTimer) { clearTimeout(state.speakTimer); state.speakTimer = null; }
+    setMode("idle");
+  }
+
   document.addEventListener("visibilitychange", function () {
-    if (document.hidden) stopAnimation();
-    else if (state.open) startAnimation();
+    if (document.hidden) {
+      pauseVoiceForBackground();
+      stopAnimation();
+    } else if (state.open) startAnimation();
     if (homeVfx) { if (document.hidden) homeVfx.stop(); else if (state.open) homeVfx.start(); }
+  });
+
+  window.addEventListener("pagehide", function () {
+    pauseVoiceForBackground();
   });
 
 
