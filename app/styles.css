@@ -1485,11 +1485,11 @@ html[data-theme="pink"] .drink-back-btn.drink-details-btn {
 }
 
 /* PR #21 (2026-12-25): keep the fixed bottom-right Ask Lumi button clear of the Store shipping-box cards */
-@media (min-width: 760px) and (max-width: 1439px) {
-  /* Tablet / small desktop: reserve a right-hand lane in the Store so the launcher never covers the Large box card, Add button or note */
-  #view-store .box-showcase { padding-right: 150px; }
-}
-@media (min-width: 1440px) {
-  /* Wide desktop: park the launcher in the viewport's far bottom-right corner, outside the centered app column */
+/* PR #22 (2026-12-25): laptop / small-desktop (900-1439px) — the launcher anchored at 50% + 231px sat inside the widened Store column, so park it at the viewport's far bottom-right from tablet width up */
+@media (min-width: 760px) {
   .lumi-fab { left: auto; right: 12px; }
+}
+@media (min-width: 760px) and (max-width: 1399px) {
+  /* Where the right gutter is too narrow for the parked launcher, reserve a right-hand lane in the Store shipping boxes so it never covers S / M / L, the Add button or the note */
+  #view-store .box-showcase { padding-right: 156px; }
 }
