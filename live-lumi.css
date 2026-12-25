@@ -1732,3 +1732,34 @@ html[data-theme="pink"] #lumiPanel.ll-active .ll-rec-opt:hover,
     box-sizing: border-box;
   }
 }
+
+/* PR #36 (2026-12-25): homepage Ask Lumi (#scv9LumiCorner) global right-edge clearance from 769px upward.
+   Post-release QA still found Finnish copy sliding under the "Kysy Lumilta" tag at 769px+:
+   "Pieni tila, 24/7" / "Vain noin 2,35 m²…" (#whyGrid), the language card ("…käännetty kokonaan."),
+   the menu note ("…ennen avausta."), and "Ensimmäinen pilotti tulossa" under Uusimaa, plus the social banner
+   and end banner. One cohesive right gutter (124px, wider than the ~106px launcher lane) on every top-level
+   content container: main, the social banner, the end banner and the footer. #whyGrid columns used
+   repeat(4, 1fr) (min-content minimum), so long Finnish words pushed the last card past the grid into the
+   launcher lane; minmax(0, 1fr) keeps the cards inside the grid. Right-lane inset only; every <=768px rule
+   and the PR #33 / PR #34 lanes stay unchanged. */
+@media (min-width: 769px) {
+  body > main#main,
+  body > #social,
+  body > aside#endBanner,
+  body > footer.site-footer {
+    padding-right: 124px !important;
+    box-sizing: border-box !important;
+  }
+  #whyGrid.grid-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+}
+/* PR #36: the social banner's screen-reader-only link labels (.sc-sb-sr, visually clipped to 1px) still laid out
+   their full text width, which reached into the launcher lane. Collapse their layout width; the accessible
+   names stay in the DOM and are still announced. */
+@media (min-width: 769px) {
+  .sc-social-banner .sc-sb-sr {
+    font-size: 0 !important;
+    line-height: 0 !important;
+  }
+}
