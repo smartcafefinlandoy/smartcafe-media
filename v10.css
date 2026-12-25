@@ -464,3 +464,8 @@ html[data-theme="pink"] .sc-amb-btn:focus-visible {
   outline: 2px solid #FF6FA5 !important;
   outline-color: #FF6FA5 !important;
 }
+
+/* PR #23 (2026-12-25): Pink mode — "Helsinki · Uusimaa" pilot chip dot glow turns Sakura Pink (was turquoise) */
+html[data-theme="pink"] .sc3d .sc3d-chip.pilot i {
+  box-shadow: 0 0 6px #FF6FA5;
+}
