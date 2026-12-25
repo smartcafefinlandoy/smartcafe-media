@@ -1522,3 +1522,15 @@ html[data-theme="pink"] #lumiPanel.ll-active[data-ll-state="listening"] .ll-avat
   #menu .sca85-menu-foam .sca85-mf-txt { padding-right: 64px; }
   #foamFeature { padding-right: 76px; }
 }
+
+/* PR #30 (2026-12-25): phones <=520px — Ask Lumi (#scv9LumiCorner) clearance for the Lumi Reveal video card:
+   the portrait video keeps a right-hand lane so the whole <video> box (incl. the burned-in caption
+   "Lumi · Smart Café Finland") stays left of the fixed launcher at every scroll position */
+@media (max-width: 520px) {
+  #v10-lumi-reveal .v10-lr-media {
+    width: calc(100% - 76px);
+    max-width: calc(100% - 76px);
+    margin-left: 0;
+    margin-right: auto;
+  }
+}
