@@ -1,4 +1,4 @@
-const CACHE = "smart-cafe-v25-pr28-sensory-pour";
+const CACHE = "smart-cafe-v26-pr29-lumi-fi-clearance";
 const SHELL = [
   "./",
   "./index.html",

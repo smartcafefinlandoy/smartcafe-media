@@ -916,3 +916,28 @@ html[data-theme="pink"] .tray-box-size:focus-visible, html[data-theme="pink"] .t
 html[data-theme="pink"] .pay-hook .pay-group { border-color: rgba(255, 148, 190, 0.42); background: rgba(255, 111, 165, 0.06); }
 html[data-theme="pink"] .pay-hook .pay-group-title { color: #FFB3D1; }
 html[data-theme="pink"] .pay-hook .pay-chips span { border-color: rgba(255, 148, 190, 0.5); background: rgba(255, 111, 165, 0.14); }
+
+/* PR #29 (2026-12-25): Finnish Store labels (Suodatinjauhatus, Kokopapu, Lisää ennakkotilaukseen) must render 100% unclipped
+   on every viewport. Narrow grid cards stack the two grind pills and the Details / Add buttons so each gets the full card width. */
+#view-store .shop-grid .shop-grind-btn { white-space: nowrap; }
+#view-store .shop-grid .shop-actions > * { min-width: 0; max-width: 100%; box-sizing: border-box; }
+@media (max-width: 1199px) {
+  #view-store .shop-grid .shop-card .shop-grind,
+  #view-store .shop-grid .shop-bundle .shop-grind { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; max-width: 100%; box-sizing: border-box; }
+  #view-store .shop-grid .shop-grind-btn { width: 100%; min-width: 0; padding-left: 6px; padding-right: 6px; }
+  #view-store .shop-grid .shop-card .shop-actions,
+  #view-store .shop-grid .shop-bundle .shop-actions { flex-direction: column; align-items: stretch; }
+  #view-store .shop-grid .shop-actions > * { width: 100%; }
+}
+@media (min-width: 1200px) {
+  /* five-column desktop grid: keep the grind toggle and the Add button inside the card */
+  #view-store .shop-grid .shop-grind { max-width: 100%; box-sizing: border-box; gap: 2px; padding: 2px; }
+  #view-store .shop-grid .shop-grind-btn { padding-left: 6px; padding-right: 6px; font-size: 12px; }
+  #view-store .shop-grid .shop-card .shop-actions,
+  #view-store .shop-grid .shop-bundle .shop-actions { flex-direction: column; align-items: stretch; }
+  #view-store .shop-grid .shop-actions > * { width: 100%; }
+}
+@media (max-width: 520px) {
+  #view-store .shop-grid .shop-actions > * { padding-left: 1px; padding-right: 1px; font-size: 11px; letter-spacing: -0.02em; }
+  #view-store .shop-grid .shop-grind-btn { font-size: 11px; padding-left: 2px; padding-right: 2px; letter-spacing: -0.01em; }
+}
