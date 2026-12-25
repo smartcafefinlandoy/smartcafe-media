@@ -138,6 +138,7 @@
       bundleIncludes: "Includes",
       shipTitle: "Shipping region",
       spinHint: "3D · Tap to spin",
+      spinBackHint: "Back · Tap for front",
       boxEyebrow: "3 Branded Sizes · S / M / L",
       boxTitle: "Smart Café Matte-Black Shipping Boxes",
       boxS: "Small (S)", boxSDim: "220 × 160 × 90 mm", boxSCap: "Fits 1–2 × 250 g pouches",
@@ -210,6 +211,7 @@
       bundleIncludes: "Sisältää",
       shipTitle: "Toimitusalue",
       spinHint: "3D · Pyöritä",
+      spinBackHint: "Takapuoli · Etupuoli",
       boxEyebrow: "3 brändättyä kokoa · S / M / L",
       boxTitle: "Smart Café mattamustat lähetyslaatikot",
       boxS: "Pieni (S)", boxSDim: "220 × 160 × 90 mm", boxSCap: "Mahtuu 1–2 × 250 g pussia",
@@ -387,15 +389,96 @@
       '<button type="button" data-q="1" aria-label="' + esc(t("inc")) + '">+</button></div>';
   }
 
+  var POUCH_BACKS = {
+    "metallic-duo-edition-250g": {
+      edition: "METALLIC DUO EDITION",
+      roast: { en: "Nordic Medium Roast", fi: "Pohjoismainen keskipaahto" },
+      notes: { en: "Cocoa · Toasted Hazelnut · Clean Finish", fi: "Kaakao · Paahdettu hasselpähkinä · Puhdas jälkimaku" },
+      origin: { en: "100% Arabica · Roasted for Finland", fi: "100 % Arabica · Paahdettu Suomeen" },
+      brew: { en: "Filter · Espresso · Press", fi: "Suodatin · Espresso · Pressopannu" },
+      net: "250 g e"
+    },
+    "nordic-turquoise-250g": {
+      edition: "NORDIC TURQUOISE",
+      roast: { en: "Balanced Nordic Roast", fi: "Tasapainoinen pohjoismainen paahto" },
+      notes: { en: "Smooth Caramel · Milk Chocolate · Crisp", fi: "Pehmeä karamelli · Maitosuklaa · Raikas" },
+      origin: { en: "100% Arabica · Whole Bean / Filter", fi: "100 % Arabica · Kokopapu / Suodatin" },
+      brew: { en: "Filter · Pour-Over · Espresso", fi: "Suodatin · Pour-Over · Espresso" },
+      net: "250 g e"
+    },
+    "sakura-pink-250g": {
+      edition: "SAKURA PINK EDITION",
+      roast: { en: "Aromatic Light-Medium", fi: "Aromaattinen vaalea keskipaahto" },
+      notes: { en: "Soft Berry · Floral Sweetness · Silky", fi: "Pehmeä marja · Kukkainen makeus · Silkkinen" },
+      origin: { en: "100% Arabica · Gift Edition", fi: "100 % Arabica · Lahjaerä" },
+      brew: { en: "Filter · Iced Latte · Pour-Over", fi: "Suodatin · Jäälatte · Pour-Over" },
+      net: "250 g e"
+    },
+    "lumi-duo-reserve-500g": {
+      edition: "LUMI DUO RESERVE",
+      roast: { en: "Nordic Medium Reserve", fi: "Pohjoismainen keskipaahto Reserve" },
+      notes: { en: "Rich Cocoa · Roasted Almond · Velvet", fi: "Täyteläinen kaakao · Paahdettu manteli · Samettinen" },
+      origin: { en: "100% Arabica · 150 × 250 × 85 mm", fi: "100 % Arabica · 150 × 250 × 85 mm" },
+      brew: { en: "Filter · Espresso · Moka", fi: "Suodatin · Espresso · Mokka" },
+      net: "500 g e"
+    },
+    "office-blend-1kg": {
+      edition: "OFFICE BLEND",
+      roast: { en: "Smooth All-Day Roast", fi: "Pehmeä toimistopaahto" },
+      notes: { en: "Smooth Chocolate · Low Acidity · Balanced", fi: "Pehmeä suklaa · Matala hapokkuus · Tasapainoinen" },
+      origin: { en: "100% Arabica · 180 × 310 × 105 mm", fi: "100 % Arabica · 180 × 310 × 105 mm" },
+      brew: { en: "Automatic · Filter · Espresso", fi: "Automaatti · Suodatin · Espresso" },
+      net: "1000 g e"
+    },
+    "nordic-trio-discovery-box": {
+      edition: "NORDIC TRIO DISCOVERY",
+      roast: { en: "3 × 250 g Complete Collection", fi: "3 × 250 g täydellinen kokoelma" },
+      notes: { en: "Metallic Duo · Nordic Turquoise · Sakura Pink", fi: "Metallic Duo · Nordic Turquoise · Sakura Pink" },
+      origin: { en: "100% Arabica · Box M (310 × 230 × 125 mm)", fi: "100 % Arabica · Laatikko M (310 × 230 × 125 mm)" },
+      brew: { en: "Whole Bean or Filter Ground · Worldwide", fi: "Kokopapu tai suodatinjauhatus · Maailmanlaajuinen" },
+      net: "3 × 250 g e"
+    }
+  };
+
+  function pouchBackHtml(p) {
+    var b = POUCH_BACKS[p.id] || POUCH_BACKS["metallic-duo-edition-250g"];
+    var storeNote = lang === "fi"
+      ? "Säilytä viileässä ja kuivassa. Parasta ennen pussissa."
+      : "Store cool & dry. Best before printed on bag.";
+    return '<div class="pouch-face pouch-face-back accent-' + (p.accent || "duo") + '" aria-label="' + esc(L(p.name) + " — back label") + '">' +
+      '<div class="pouch-back-bag">' +
+        '<span class="pouch-back-foil-top" aria-hidden="true"></span>' +
+        '<span class="pouch-back-seal" aria-hidden="true"></span>' +
+        '<span class="pouch-back-valve" aria-hidden="true"></span>' +
+        '<div class="pouch-back-label">' +
+          '<div class="pouch-back-brand">SMART CAFÉ FINLAND OY</div>' +
+          '<div class="pouch-back-ed">' + esc(b.edition) + '</div>' +
+          '<div class="pouch-back-divider" aria-hidden="true"></div>' +
+          '<div class="pouch-back-row"><span>' + (lang === "fi" ? "Paahto" : "Roast") + '</span><strong>' + esc(L(b.roast)) + '</strong></div>' +
+          '<div class="pouch-back-row"><span>' + (lang === "fi" ? "Maku" : "Notes") + '</span><strong>' + esc(L(b.notes)) + '</strong></div>' +
+          '<div class="pouch-back-row"><span>' + (lang === "fi" ? "Alkuperä" : "Spec") + '</span><strong>' + esc(L(b.origin)) + '</strong></div>' +
+          '<div class="pouch-back-row"><span>' + (lang === "fi" ? "Valmistus" : "Brew") + '</span><strong>' + esc(L(b.brew)) + '</strong></div>' +
+          '<div class="pouch-back-storage">' + esc(storeNote) + '</div>' +
+          '<div class="pouch-back-foot"><span class="pouch-back-net">' + esc(b.net) + '</span><span class="pouch-back-url">smartcafe.fi</span></div>' +
+        '</div>' +
+        '<span class="pouch-back-foil-bot" aria-hidden="true"></span>' +
+      '</div>' +
+    '</div>';
+  }
+
   function productCard(p, idx) {
     var delay = (((idx || 0) % 5) * -1.1).toFixed(1) + "s";
+    var isTall = /500g|1kg/.test(p.img);
     return '<article class="shop-card glass-card accent-' + p.accent + (p.flagship ? " flagship" : "") + bestClass(p.id) + '" data-id="' + p.id + '" style="--pouch-delay:' + delay + '">' +
-      '<div class="shop-media pouch-3d-wrap" data-spin-stage="1" tabindex="0" role="button" aria-label="' + esc(L(p.name) + " — " + t("spinHint")) + '">' +
+      '<div class="shop-media pouch-3d-wrap' + (isTall ? " is-tall-pouch" : "") + '" data-spin-stage="1" tabindex="0" role="button" aria-pressed="false" aria-label="' + esc(L(p.name) + " — " + t("spinHint")) + '">' +
         '<div class="pouch-3d-stage">' +
-          '<img src="' + p.img + '" alt="' + esc(L(p.alt)) + '" loading="eager" decoding="async" width="960" height="720">' +
-          '<span class="pouch-3d-sheen" aria-hidden="true"></span>' +
+          '<div class="pouch-face pouch-face-front">' +
+            '<img src="' + p.img + '" alt="' + esc(L(p.alt)) + '" loading="eager" decoding="async">' +
+            '<span class="pouch-3d-sheen" aria-hidden="true"></span>' +
+          '</div>' +
+          pouchBackHtml(p) +
         '</div>' +
-        '<span class="spin-3d-pill" aria-hidden="true">↻ ' + esc(t("spinHint")) + '</span>' +
+        '<span class="spin-3d-pill" data-spin-pill="1">↻ ' + esc(t("spinHint")) + '</span>' +
       '</div>' +
       '<div class="shop-body">' +
         '<div class="badge-row"><span class="chip ' + (p.accent === "pink" ? "pink" : "") + '">' + esc(L(p.badge)) + '</span><span class="chip vat-chip">' + esc(vatChipText()) + '</span>' + bestPill(p.id) + '</div>' +
@@ -412,12 +495,15 @@
   function bundleCard() {
     var b = BUNDLE;
     return '<article class="shop-bundle glass-card' + bestClass(b.id) + '" data-id="' + b.id + '">' +
-      '<div class="bundle-media pouch-3d-wrap" data-spin-stage="1" tabindex="0" role="button" aria-label="' + esc(L(b.name) + " — " + t("spinHint")) + '">' +
+      '<div class="bundle-media pouch-3d-wrap" data-spin-stage="1" tabindex="0" role="button" aria-pressed="false" aria-label="' + esc(L(b.name) + " — " + t("spinHint")) + '">' +
         '<div class="pouch-3d-stage bundle-3d-stage">' +
-          '<div class="bundle-row">' + b.imgs.map(function (src, i) { return '<img class="bundle-bag b' + i + '" src="' + src + '" alt="" loading="eager" decoding="async">'; }).join("") + '</div>' +
-          '<span class="pouch-3d-sheen" aria-hidden="true"></span>' +
+          '<div class="pouch-face pouch-face-front">' +
+            '<div class="bundle-row">' + b.imgs.map(function (src, i) { return '<img class="bundle-bag b' + i + '" src="' + src + '" alt="" loading="eager" decoding="async">'; }).join("") + '</div>' +
+            '<span class="pouch-3d-sheen" aria-hidden="true"></span>' +
+          '</div>' +
+          pouchBackHtml(b) +
         '</div>' +
-        '<span class="spin-3d-pill" aria-hidden="true">↻ ' + esc(t("spinHint")) + '</span>' +
+        '<span class="spin-3d-pill" data-spin-pill="1">↻ ' + esc(t("spinHint")) + '</span>' +
         '<span class="bundle-box-tag">M · 310×230×125 mm</span>' +
       '</div>' +
       '<div class="shop-body">' +
@@ -470,7 +556,7 @@
   function brewBlock() {
     return '<section class="glass-card shop-brew" aria-labelledby="shopBrewTitle">' +
       '<div class="brew-visual" aria-hidden="true"><span class="brew-ring"></span>' +
-        '<img class="brew-lumi" src="assets/lumi/lumi-turquoise.webp" alt="">' +
+        '<img class="brew-lumi" src="' + (document.documentElement.getAttribute("data-theme") === "pink" ? "assets/lumi/lumi-pink.webp" : "assets/lumi/lumi-turquoise.webp") + '" alt="">' +
         '<img class="brew-cup hot" src="assets/cups/hot-latte-cutout.png" alt="">' +
         '<img class="brew-cup iced" src="assets/cup-iced-pink-cutout.png" alt="">' +
       '</div>' +
@@ -509,14 +595,12 @@
   }
 
   function triggerSpin(wrap) {
-    if (!wrap || reducedMotion()) return;
-    var stage = wrap.querySelector(".pouch-3d-stage");
-    if (!stage) return;
-    stage.classList.remove("is-spinning");
-    void stage.offsetWidth;
-    stage.classList.add("is-spinning");
-    clearTimeout(wrap._spinTimer);
-    wrap._spinTimer = setTimeout(function () { stage.classList.remove("is-spinning"); }, 920);
+    if (!wrap) return;
+    var flipped = !wrap.classList.contains("is-flipped");
+    wrap.classList.toggle("is-flipped", flipped);
+    wrap.setAttribute("aria-pressed", flipped ? "true" : "false");
+    var pill = wrap.querySelector("[data-spin-pill]");
+    if (pill) pill.textContent = "↻ " + (flipped ? t("spinBackHint") : t("spinHint"));
   }
 
   function bindShop3D() {
@@ -852,6 +936,12 @@
     if (closeBtn) closeBtn.setAttribute("aria-label", t("close"));
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+  if (window.MutationObserver) {
+    new MutationObserver(function () {
+      var img = document.querySelector("#shopRoot .brew-lumi");
+      if (img) img.src = document.documentElement.getAttribute("data-theme") === "pink" ? "assets/lumi/lumi-pink.webp" : "assets/lumi/lumi-turquoise.webp";
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  }
 
   window.addEventListener("sc:langchange", function (ev) {
     lang = (ev && ev.detail && ev.detail.lang) || (SC_G ? SC_G.getLang() : "en");

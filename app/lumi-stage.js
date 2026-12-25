@@ -772,7 +772,9 @@
       if (vfxReduced()) { staticFrame(); return; }
       resize();
       if (!sparks.length) seed();
-      draw((now || performance.now()) / 1000, false);
+      var _t = (now || performance.now()) / 1000;
+      applyTilt(_t);
+      draw(_t, false);
       raf = requestAnimationFrame(frame);
     }
 
@@ -801,36 +803,89 @@
       start();
     }
 
-    function applyTilt() {
-      if (!tilt) return;
-      tilt.style.setProperty("--lumi-rx", rx.toFixed(3) + "deg");
-      tilt.style.setProperty("--lumi-ry", ry.toFixed(3) + "deg");
+    var dragging = false, dragStartX = 0, dragStartY = 0, baseRx = 0, baseRy = 0;
+    var idlePhase = 0;
+
+    function applyTilt(nowSec) {
+      var p = opts.portrait ? opts.portrait() : null;
+      if (tilt) {
+        tilt.style.setProperty("--lumi-rx", "0deg");
+        tilt.style.setProperty("--lumi-ry", "0deg");
+      }
+      if (!p) return;
+      if (vfxReduced()) {
+        p.style.setProperty("--lumi-3d-rx", "0deg");
+        p.style.setProperty("--lumi-3d-ry", "0deg");
+        p.style.setProperty("--lumi-3d-fy", "0px");
+        return;
+      }
+      var t = typeof nowSec === "number" ? nowSec : (performance.now() / 1000);
+      var swayRy = dragging ? 0 : Math.sin(t * 0.95 + idlePhase) * 8.5;
+      var swayRx = dragging ? 0 : Math.cos(t * 0.72 + idlePhase) * 3.2;
+      var floatY = Math.sin(t * 1.15 + idlePhase) * -5.0;
+      p.style.setProperty("--lumi-3d-rx", (rx + swayRx).toFixed(2) + "deg");
+      p.style.setProperty("--lumi-3d-ry", (ry + swayRy).toFixed(2) + "deg");
+      p.style.setProperty("--lumi-3d-fy", floatY.toFixed(2) + "px");
+      p.setAttribute("data-lumi-3d", "ready");
     }
 
     function tiltTick() {
       tiltRaf = 0;
       if (vfxReduced()) { rx = 0; ry = 0; applyTilt(); return; }
-      rx += (trx - rx) * 0.14;
-      ry += (trY - ry) * 0.14;
-      if (Math.abs(trx - rx) < 0.01 && Math.abs(trY - ry) < 0.01) { rx = trx; ry = trY; applyTilt(); return; }
+      var ease = dragging ? 0.28 : 0.12;
+      rx += (trx - rx) * ease;
+      ry += (trY - ry) * ease;
       applyTilt();
-      tiltRaf = requestAnimationFrame(tiltTick);
+      if (dragging || Math.abs(trx - rx) >= 0.04 || Math.abs(trY - ry) >= 0.04) {
+        tiltRaf = requestAnimationFrame(tiltTick);
+      } else {
+        rx = trx; ry = trY;
+      }
     }
     function kickTilt() { if (!tiltRaf) tiltRaf = requestAnimationFrame(tiltTick); }
+
+    function onDown(e) {
+      if (vfxReduced() || !stage) return;
+      if (e.target && e.target.closest("button, a, input, select")) return;
+      dragging = true;
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
+      baseRx = rx;
+      baseRy = ry;
+      var p = opts.portrait ? opts.portrait() : null;
+      if (p) p.classList.add("is-dragging-3d");
+      kickTilt();
+    }
 
     function onMove(e) {
       if (vfxReduced() || !stage) return;
       var r = stage.getBoundingClientRect();
       if (!r.width || !r.height) return;
-      var nx = ((e.clientX - r.left) / r.width) * 2 - 1;
-      var ny = ((e.clientY - r.top) / r.height) * 2 - 1;
-      nx = Math.max(-1, Math.min(1, nx));
-      ny = Math.max(-1, Math.min(1, ny));
-      trY = nx * 7;
-      trx = -ny * 7;
+      if (dragging) {
+        var dx = (e.clientX - dragStartX) / Math.max(140, r.width * 0.55);
+        var dy = (e.clientY - dragStartY) / Math.max(140, r.height * 0.55);
+        trY = Math.max(-34, Math.min(34, baseRy + dx * 36));
+        trx = Math.max(-18, Math.min(18, baseRx - dy * 20));
+        kickTilt();
+        return;
+      }
+      if (e.pointerType === "mouse") {
+        var nx = ((e.clientX - r.left) / r.width) * 2 - 1;
+        var ny = ((e.clientY - r.top) / r.height) * 2 - 1;
+        nx = Math.max(-1, Math.min(1, nx));
+        ny = Math.max(-1, Math.min(1, ny));
+        trY = nx * 16;
+        trx = -ny * 10;
+        kickTilt();
+      }
+    }
+    function onLeave() {
+      dragging = false;
+      var p = opts.portrait ? opts.portrait() : null;
+      if (p) p.classList.remove("is-dragging-3d");
+      trx = 0; trY = 0;
       kickTilt();
     }
-    function onLeave() { trx = 0; trY = 0; kickTilt(); }
 
     function attach() {
       stage = opts.stage();
@@ -842,9 +897,10 @@
       if (!bound) {
         bound = true;
         var host = opts.pointerHost ? (opts.pointerHost() || stage) : stage;
+        host.addEventListener("pointerdown", onDown, { passive: true });
         host.addEventListener("pointermove", onMove, { passive: true });
         host.addEventListener("pointerleave", onLeave, { passive: true });
-        host.addEventListener("pointerup", function (e) { if (e.pointerType !== "mouse") onLeave(); }, { passive: true });
+        host.addEventListener("pointerup", onLeave, { passive: true });
         host.addEventListener("pointercancel", onLeave, { passive: true });
         document.addEventListener("visibilitychange", function () { if (document.hidden) stop(); else start(); });
         window.addEventListener("resize", function () { if (visible()) { resize(); if (vfxReduced()) staticFrame(); } }, { passive: true });

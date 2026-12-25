@@ -375,3 +375,73 @@ html[data-theme="pink"] .sc3d .sc3d-chip:not(.lapland):not(.pilot) i {
   background: #FFB3D1;
   box-shadow: 0 0 6px #FF6FA5;
 }
+
+
+/* ==========================================================================
+   PR #18 — Homepage Pink-Mode Cohesion:
+   1) Top-left Smart Café cup logo turns pure Sakura Pink
+   2) Homepage hero background turns cohesive Sakura Pink across ALL slides (01-06),
+      including slide 04 "Italian Latte, iced" (zero leftover turquoise)
+   3) Bottom-right circular Lumi halo ring stays pure Sakura Pink in Pink mode
+   ========================================================================== */
+html[data-theme="pink"] .brand img.logo-round {
+  filter: hue-rotate(148deg) saturate(1.18) brightness(1.06) !important;
+  border-radius: 50%;
+  box-shadow: 0 4px 16px rgba(255, 111, 165, 0.42);
+}
+html[data-theme="pink"] .brand img.logo-pill {
+  filter: hue-rotate(148deg) saturate(1.18) brightness(1.06) !important;
+}
+html[data-theme="pink"] .scv .bgs .bg {
+  --g: #F9A8D4b8 !important;
+  --a: #DB2777 !important;
+  --m: #9D174D !important;
+  --b: #3B0724 !important;
+}
+html[data-theme="pink"] .scv .bgs .bg:nth-child(2) {
+  --g: #FBCFE8b8 !important;
+  --a: #E11D74 !important;
+  --m: #881347 !important;
+  --b: #31061D !important;
+}
+html[data-theme="pink"] .scv .bgs .bg:nth-child(3) {
+  --g: #F9A8D4b8 !important;
+  --a: #EC4899 !important;
+  --m: #9D174D !important;
+  --b: #3B0724 !important;
+}
+html[data-theme="pink"] .scv .bgs .bg:nth-child(4) {
+  --g: #FFB8D6b8 !important;
+  --a: #E63B8C !important;
+  --m: #9D174D !important;
+  --b: #35061F !important;
+}
+html[data-theme="pink"] .scv .bgs .bg:nth-child(5) {
+  --g: #F472B6b8 !important;
+  --a: #BE185D !important;
+  --m: #7A0E3F !important;
+  --b: #2A0518 !important;
+}
+html[data-theme="pink"] .scv .bgs .bg:nth-child(6) {
+  --g: #FDA4AFb8 !important;
+  --a: #E11D48 !important;
+  --m: #9A1236 !important;
+  --b: #3B081B !important;
+}
+html[data-theme="pink"] .scv .halo b {
+  background: radial-gradient(circle, rgba(255, 111, 165, 0.34) 0%, rgba(219, 39, 119, 0.14) 55%, transparent 74%) !important;
+}
+html[data-theme="pink"] .scv9-lumi-corner .scv9-corner-wrap::before {
+  background: conic-gradient(from 0deg, rgba(255, 111, 165, 0.95), rgba(255, 255, 255, 0.55), rgba(255, 179, 209, 0.95), rgba(255, 255, 255, 0.45), rgba(255, 111, 165, 0.95)) !important;
+  filter: drop-shadow(0 0 6px rgba(255, 111, 165, 0.62)) drop-shadow(0 0 10px rgba(255, 179, 209, 0.45)) !important;
+}
+html[data-theme="pink"] .scv9-lumi-corner .scv9-corner-wrap::after {
+  background: radial-gradient(circle, rgba(255, 111, 165, 0.28) 0%, rgba(255, 179, 209, 0.18) 55%, transparent 72%) !important;
+}
+
+html[data-theme="pink"] #scAmbientBtn,
+html[data-theme="pink"] .sc-ambient-btn {
+  border-color: rgba(255, 111, 165, 0.55) !important;
+  box-shadow: 0 0 14px rgba(255, 111, 165, 0.28) !important;
+  color: #FFD6E7 !important;
+}

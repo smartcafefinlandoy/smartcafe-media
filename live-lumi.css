@@ -1442,3 +1442,38 @@ html[data-theme="pink"] #lumiPanel.ll-active[data-ll-state="listening"] .ll-avat
   border-color: transparent !important;
   background: transparent !important;
 }
+
+
+/* ==========================================================================
+   PR #18 — Interactive 3D Lumi Rotation on Homepage Lumi Modal
+   Strictly isolated to #llAvatarImg inside z-index:5 .ll-avatar-frame;
+   orbital rings remain flat 2D at z-index:1 behind Lumi (zero WebKit slicing).
+   ========================================================================== */
+.ll-portrait-wrap.lumi-spatial-stage .lumi-spatial-tilt {
+  transform: none !important;
+  transform-style: flat !important;
+  isolation: isolate;
+}
+.lumi-spatial-tilt > .ll-avatar-frame {
+  z-index: 5 !important;
+  isolation: isolate;
+  transform: none !important;
+  transform-style: flat !important;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.lumi-spatial-tilt > .ll-avatar-frame.is-dragging-3d,
+.lumi-spatial-tilt > .ll-avatar-frame:active {
+  cursor: grabbing;
+}
+#lumiPanel.ll-active .ll-avatar-frame img {
+  animation: none !important;
+  transform: perspective(860px) rotateX(var(--lumi-3d-rx, 0deg)) rotateY(var(--lumi-3d-ry, 0deg)) translateY(var(--lumi-3d-fy, 0px));
+  transform-origin: 50% 54%;
+  will-change: transform;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  #lumiPanel.ll-active .ll-avatar-frame img { transform: none !important; }
+}

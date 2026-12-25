@@ -589,3 +589,59 @@ html[data-theme="pink"] .sca85-menu-foam img.sca85-mf-img-turq,.sc-root[data-sc-
 html[data-theme="pink"] .sca85-menu-foam img.sca85-mf-img-pink,.sc-root[data-sc-theme="pink"] .sca85-menu-foam img.sca85-mf-img-pink{display:block;}
 html[data-theme="pink"] .sca85-menu-foam{background:linear-gradient(160deg,rgba(255,255,255,0.12),rgba(255,255,255,0.03)),rgba(34,18,28,0.46);border-color:rgba(255,111,165,0.55);box-shadow:inset 0 1px 0 rgba(255,255,255,0.32),inset 0 -1px 0 rgba(255,255,255,0.08),0 18px 44px rgba(0,0,0,0.36),0 0 36px rgba(255,111,165,0.24);}
 html[data-theme="pink"] .sca85-menu-foam .sca85-mf-pill,html[data-theme="pink"] .sca85-foam-badge{background:linear-gradient(135deg,rgba(255,111,165,0.48),rgba(255,155,193,0.16));border-color:rgba(255,155,193,0.55);}
+
+
+/* ==========================================================================
+   PR #18 — Circular Liquid Glass Bottom-Right Lumi Launcher (Zero Black Square)
+   ========================================================================== */
+.scv9-lumi-corner {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 50% !important;
+}
+.scv9-lumi-corner .scv9-lumi-body {
+  width: 64px !important;
+  height: 64px !important;
+  border-radius: 50% !important;
+  overflow: hidden !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: radial-gradient(circle at 32% 28%, rgba(255, 111, 165, 0.34), rgba(24, 8, 22, 0.86) 72%) !important;
+  border: 1.5px solid rgba(255, 111, 165, 0.78) !important;
+  backdrop-filter: blur(14px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(160%) !important;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45), 0 0 22px rgba(255, 111, 165, 0.38) !important;
+  transform-origin: 50% 50% !important;
+}
+html[data-theme="turquoise"] .scv9-lumi-corner .scv9-lumi-body,
+.scv9-lumi-corner.scv9-turq .scv9-lumi-body {
+  background: radial-gradient(circle at 32% 28%, rgba(0, 201, 210, 0.32), rgba(8, 20, 28, 0.86) 72%) !important;
+  border-color: rgba(0, 201, 210, 0.75) !important;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45), 0 0 22px rgba(0, 201, 210, 0.38) !important;
+}
+.scv9-lumi-corner .scv9-eye-host {
+  width: 100% !important;
+  height: 100% !important;
+  display: block !important;
+  border-radius: 50% !important;
+  overflow: hidden !important;
+}
+.scv9-lumi-corner .scv9-lumi-img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center 14% !important;
+  border-radius: 50% !important;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35)) !important;
+}
+.scv9-lumi-corner .scv9-lumi-shadow {
+  display: none !important;
+}
+@media (max-width: 520px) {
+  .scv9-lumi-corner .scv9-lumi-body {
+    width: 60px !important;
+    height: 60px !important;
+  }
+}
