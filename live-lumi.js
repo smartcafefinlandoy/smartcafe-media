@@ -6,6 +6,8 @@
   "use strict";
   if (window.__scLiveLumiInit) return;
   window.__scLiveLumiInit = true;
+  var ASSET_PREFIX = /\/(?:store|app)\//.test(window.location.pathname) ? "../" : "";
+  function assetUrl(rel) { return ASSET_PREFIX + rel; }
 
   var MENU = [{"id":"pk","en":"Pink Iced Latte","fi":"Pink Jäälatte","den":"Smooth, berry-inspired pink latte in our signature style.","dfi":"Pehmeä, marjaisa pink latte raikkaassa studio-tyylissä.","price":null,"multi":false},{"id":"01","en":"Espresso","fi":"Espresso","den":"Full-bodied espresso with a smooth crema — a classic from the Smart Café Coffee Collection.","dfi":"Täyteläinen espresso ja pehmeä crema – klassikko Smart Café Finland Oy:n omasta kahvivalikoimasta.","price":2.49,"open":1.99,"multi":false},{"id":"02","en":"Americano","fi":"Americano","den":"Espresso character, a longer coffee moment. Black, hot or over ice.","dfi":"Espresson luonne, pidempi kahvihetki. Mustana kuumana tai jäillä.","price":2.79,"open":2.29,"multi":true},{"id":"03","en":"Café au Lait","fi":"Maitokahvi","den":"A gentle combination of coffee and milk for your everyday break.","dfi":"Kahvin ja maidon lempeä yhdistelmä arjen taukoon.","price":3.19,"open":2.69,"multi":false},{"id":"04","en":"Southeast Asian White Coffee","fi":"Kaakkoisaasialainen valkoinen kahvi","den":"A mellow white-coffee flavour profile inspired by Southeast Asian coffee traditions.","dfi":"Valkoisen kahvin pehmeä makumaailma. Kaakkois-Aasian kahviperinteestä inspiroitunut vaihtoehto.","price":3.49,"open":2.99,"multi":false},{"id":"05","en":"Americano Latte","fi":"Americano Latte","den":"A mellow meeting of a longer coffee and milk.","dfi":"Pitkän kahvin ja maidon pehmeä kohtaaminen.","price":3.29,"open":2.79,"multi":true},{"id":"06","en":"Cappuccino","fi":"Cappuccino","den":"Espresso, milk and airy milk foam in a classic combination.","dfi":"Espressoa, maitoa ja ilmavaa maitovaahtoa klassiseen tapaan.","price":3.29,"open":2.79,"multi":true},{"id":"07","en":"Dry Cappuccino","fi":"Kuiva cappuccino","den":"A foam-forward cappuccino with a light, airy texture.","dfi":"Vaahtopainotteinen cappuccino sinulle, joka pidät ilmavasta rakenteesta.","price":3.29,"open":2.79,"multi":false},{"id":"08","en":"Wet Cappuccino","fi":"Märkä cappuccino","den":"A milk-forward cappuccino with a smooth, full texture.","dfi":"Maitopainotteinen cappuccino, jonka suutuntuma on pehmeä ja täyteläinen.","price":3.29,"open":2.79,"multi":false},{"id":"09","en":"Flat White","fi":"Flat White","den":"Espresso flavour and finely textured milk foam in a balanced cup.","dfi":"Espresson maku ja hienojakoinen maitovaahto tasapainoisessa kupissa.","price":3.49,"open":2.99,"multi":true},{"id":"10","en":"Italian Latte","fi":"Italialainen latte","den":"A smooth classic of espresso and milk, also planned over ice.","dfi":"Espresson ja maidon pehmeä klassikko. Myös jäillä suunniteltuun valikoimaan.","price":3.49,"open":2.99,"multi":true},{"id":"11","en":"Caramel Latte","fi":"Karamellilatte","den":"A mellow latte with sweet caramel flavour.","dfi":"Latten pehmeyttä ja karamellin makeaa makua.","price":3.69,"open":3.19,"multi":true},{"id":"12","en":"Vanilla Latte","fi":"Vaniljalatte","den":"A gentle milk coffee with a rounded vanilla flavour.","dfi":"Maitokahvin lempeys kohtaa vaniljan pyöreän makumaailman.","price":3.69,"open":3.19,"multi":true},{"id":"13","en":"Hazelnut Latte","fi":"Hasselpähkinälatte","den":"A soft latte base with a hazelnut flavour note.","dfi":"Latten pehmeä pohja, hasselpähkinäinen makuvivahde.","price":3.69,"open":3.19,"multi":true},{"id":"14","en":"Caramel Sea Salt Latte","fi":"Suolakaramellilatte","den":"Sweet caramel and a salty note in a smooth latte.","dfi":"Makean karamellin ja suolaisen vivahteen yhdistelmä lattejuomassa.","price":3.89,"open":3.39,"multi":true},{"id":"15","en":"Mocha","fi":"Mokka","den":"A rich meeting of coffee and chocolate.","dfi":"Kahvin ja suklaan täyteläinen kohtaaminen.","price":3.79,"open":3.29,"multi":true},{"id":"16","en":"Caramel Macchiato","fi":"Karamellimacchiato","den":"Layers of espresso, milk and caramel flavour.","dfi":"Espresson, maidon ja karamellin kerroksellinen makumaailma.","price":3.79,"open":3.29,"multi":true},{"id":"17","en":"Middle Eastern Mocaccino","fi":"Lähi-idän mocaccino","den":"A mocaccino inspired by Middle Eastern flavours. The recipe will be confirmed before launch.","dfi":"Mocaccino Lähi-idän makumaailmasta inspiroituneena. Resepti tarkentuu ennen avausta.","price":3.79,"open":3.29,"multi":false},{"id":"18","en":"Caramel Sea Salt Mocha","fi":"Suolakaramellimokka","den":"Chocolate mocha, sweet caramel and a salty note.","dfi":"Suklaista mokkaa, karamellin makeutta ja suolaista vivahdetta.","price":3.99,"open":3.49,"multi":true},{"id":"19","en":"Japanese Green Tea Coffee","fi":"Japanilainen vihreä tee -kahvi","den":"A planned combination of green tea and coffee. The recipe will be confirmed before launch.","dfi":"Vihreän teen ja kahvin suunniteltu yhdistelmä. Resepti vahvistetaan ennen avausta.","price":3.99,"open":3.49,"multi":false},{"id":"20","en":"Hazelnut Matcha Latte","fi":"Hasselpähkinä-matchalatte","den":"Green matcha flavour and a hazelnut note with the softness of milk.","dfi":"Matchan vihreä makumaailma ja hasselpähkinäinen vivahde maidon pehmeydessä.","price":3.99,"open":3.49,"multi":true},{"id":"21","en":"Matcha Latte","fi":"Matchalatte","den":"The green character of matcha with the softness of milk. A classic matcha latte planned hot or iced.","dfi":"Matchan vihreä makumaailma ja maidon pehmeys. Klassinen matchalatte kuumana tai jäillä suunniteltuun valikoimaan.","price":3.99,"open":3.49,"multi":true},{"id":"22","en":"Strawberry Matcha Latte","fi":"Mansikka-matchalatte","den":"Strawberry notes, a soft milk base and green matcha. A new planned flavour.","dfi":"Mansikan marjaisuutta, pehmeää maitopohjaa ja vihreää matchaa. Uusi suunniteltu makuvaihtoehto.","price":3.99,"open":3.49,"multi":true},{"id":"23","en":"Mango Matcha Latte","fi":"Mango-matchalatte","den":"Fruity mango flavour meets the green character of matcha. A new planned flavour.","dfi":"Mangon hedelmäinen makumaailma kohtaa matchan vihreän luonteen. Uusi suunniteltu makuvaihtoehto.","price":3.99,"open":3.49,"multi":true},{"id":"24","en":"Vanilla Matcha Latte","fi":"Vanilja-matchalatte","den":"Rounded vanilla flavour and a mellow matcha latte. A new planned flavour.","dfi":"Vaniljan pyöreä maku ja pehmeä matchalatte. Uusi suunniteltu makuvaihtoehto.","price":3.99,"open":3.49,"multi":true},{"id":"25","en":"Coconut Matcha Latte","fi":"Kookos-matchalatte","den":"A matcha latte inspired by coconut flavour. The milk or plant-based composition will be confirmed with the recipe.","dfi":"Kookoksen makumaailmasta inspiroitunut matchalatte. Maidon tai kasvipohjan koostumus vahvistetaan reseptin mukana.","price":3.99,"open":3.49,"multi":true},{"id":"26","en":"Caramel Matcha Latte","fi":"Karamelli-matchalatte","den":"A sweet caramel note with green matcha flavour. A new planned flavour.","dfi":"Karamellin makea vivahde ja matchan vihreä makumaailma. Uusi suunniteltu makuvaihtoehto.","price":3.99,"open":3.49,"multi":true},{"id":"27","en":"Hazelnut Milk","fi":"Hasselpähkinämaito","den":"A milk-based hazelnut-flavoured option without coffee.","dfi":"Maitopohjainen, hasselpähkinän makuinen vaihtoehto ilman kahvia.","price":2.79,"open":2.29,"multi":false},{"id":"28","en":"Caramel Sea Salt Chocolate","fi":"Suolakaramellikaakao","den":"Rich cocoa with the sweet-and-salty flavour of salted caramel.","dfi":"Kaakaon täyteläisyys ja suolakaramellin makean suolainen vivahde.","price":3.49,"open":2.99,"multi":true},{"id":"29","en":"Hazelnut Milk Chocolate","fi":"Hasselpähkinäkaakao","den":"Chocolate cocoa with a hazelnut flavour.","dfi":"Suklainen kaakao ja hasselpähkinäinen makumaailma.","price":3.49,"open":2.99,"multi":true},{"id":"30","en":"Milk Chocolate","fi":"Maitokaakao","den":"Smooth milk-based cocoa. Your own moment without coffee.","dfi":"Pehmeä, maitopohjainen kaakao. Oma hetki ilman kahvia.","price":3.29,"open":2.79,"multi":true}];
 
@@ -44,6 +46,12 @@
       ctlMenu: "Menu",
       ctlType: "Type",
       ctlEnd: "End",
+      ctlStop: "Stop",
+      ctlListen: "Listen",
+      recTitle: "Find your drink or coffee bag",
+      recSkip: "Skip",
+      recAgain: "Start over",
+      recOpenStore: "View in Store",
       intro: "Hi, we're Lumi from Smart Café. From the happiest country in the world, Finland.",
       canvasFeatured: "Featured drinks",
       canvasMatches: "Matching drinks",
@@ -65,11 +73,12 @@
       c_high: "High caff", c_medium: "Med caff", c_free: "Caffeine-Free",
       oat: "Oat-friendly",
       chips: [
+        { id: "recommend", label: "Recommend for me" },
+        { id: "bags", label: "Coffee bags" },
+        { id: "payments", label: "Payments & shipping" },
         { id: "oat-iced", label: "Oat-friendly iced" },
-        { id: "zero-sugar", label: "0g added sugar" },
         { id: "matcha", label: "Matcha" },
-        { id: "caffeine-free", label: "Caffeine-free" },
-        { id: "hot-classics", label: "Hot classics" }
+        { id: "b2b", label: "B2B & screen ads" }
       ],
       micUnsupported: "Voice input isn't available in this browser — type a question or tap a chip below.",
       micDenied: "Microphone permission was declined — you can still type or tap a chip below.",
@@ -80,8 +89,8 @@
       micAudioCapture: "No microphone was found — tap the text box and use your keyboard mic, or tap a chip below.",
       micNetwork: "Voice input needs a connection — tap the mic to try again, or type your question.",
       rContact: "For payments, refunds, complaints, or legal questions, please reach our team at +358 41 312 7330 or info@smartcafe.fi.",
-      rPilot: "We have zero open locations yet — our first 24/7 pilot is coming soon to Uusimaa, Finland. No app required: walk up and tap Apple Pay, Google Pay, MobilePay or card.",
-      rWalkup: "No app is required! Just walk up to the kiosk, pick your cup, milk and syrup, and tap Apple Pay, Google Pay, MobilePay or card.",
+      rPilot: "We have zero open locations yet — our first 24/7 pilot is coming soon to Uusimaa, Finland. No app required: walk up and tap Apple Pay, MobilePay or contactless card.",
+      rWalkup: "No app is required! Just walk up to the kiosk, pick your cup, milk and syrup, and tap Apple Pay, MobilePay or contactless card.",
       rFallback: "We serve 30+ freshly brewed hot and iced drinks in paper hot cups and clear iced cups. Tap any cup below or ask for oat-friendly, 0g added sugar, matcha, or caffeine-free!"
     },
     fi: {
@@ -105,6 +114,12 @@
       ctlMenu: "Menu",
       ctlType: "Kirjoita",
       ctlEnd: "Lopeta",
+      ctlStop: "Lopeta",
+      ctlListen: "Kuuntele",
+      recTitle: "Löydä oma juomasi tai kahvipussisi",
+      recSkip: "Ohita",
+      recAgain: "Aloita alusta",
+      recOpenStore: "Katso kaupassa",
       intro: "Hei, me olemme Lumi Smart Cafesta, maailman onnellisimmasta maasta, Suomesta.",
       canvasFeatured: "Suosikkijuomat",
       canvasMatches: "Sopivat juomat",
@@ -126,11 +141,12 @@
       c_high: "Korkea kof.", c_medium: "Keskitaso", c_free: "Kofeiiniton",
       oat: "Kauraystävällinen",
       chips: [
+        { id: "recommend", label: "Suosittele minulle" },
+        { id: "bags", label: "Kahvipussit" },
+        { id: "payments", label: "Maksutavat ja toimitus" },
         { id: "oat-iced", label: "Kauraystävälliset jääjuomat" },
-        { id: "zero-sugar", label: "0g lisättyä sokeria" },
         { id: "matcha", label: "Matcha" },
-        { id: "caffeine-free", label: "Kofeiiniton" },
-        { id: "hot-classics", label: "Kuumat klassikot" }
+        { id: "b2b", label: "Yrityksille & mainonta" }
       ],
       micUnsupported: "Puhesyöttö ei ole käytettävissä tässä selaimessa — kirjoita kysymys tai napauta valintaa alta.",
       micDenied: "Mikrofonilupa evättiin — voit silti kirjoittaa tai napauttaa valintaa alta.",
@@ -141,8 +157,8 @@
       micAudioCapture: "Mikrofonia ei löytynyt — napauta tekstikenttää ja käytä näppäimistön sanelumikrofonia tai valitse aihe alta.",
       micNetwork: "Puhesyöttö tarvitsee yhteyden — napauta mikrofonia uudelleen tai kirjoita kysymyksesi.",
       rContact: "Maksu-, hyvitys-, reklamaatio- tai lakiasioissa tiimimme auttaa numerossa +358 41 312 7330 tai osoitteessa info@smartcafe.fi.",
-      rPilot: "Meillä ei ole vielä avoimia pisteitä — ensimmäinen 24/7-pilottimme saapuu pian Uudellemaalle. Ei sovelluspakkoa: tule ja lähimaksa Apple Paylla, Google Paylla, MobilePaylla tai kortilla.",
-      rWalkup: "Sovellusta ei tarvita! Tule kioskille, valitse juoma, maito ja siirappi, ja lähimaksa Apple Paylla, Google Paylla, MobilePaylla tai kortilla.",
+      rPilot: "Meillä ei ole vielä avoimia pisteitä — ensimmäinen 24/7-pilottimme saapuu pian Uudellemaalle. Ei sovelluspakkoa: tule ja lähimaksa Apple Paylla, MobilePaylla tai lähimaksukortilla.",
+      rWalkup: "Sovellusta ei tarvita! Tule kioskille, valitse juoma, maito ja siirappi, ja lähimaksa Apple Paylla, MobilePaylla tai lähimaksukortilla.",
       rFallback: "Tarjoamme yli 30 tuoretta kuumaa ja jäistä juomaa paperikupeissa ja kirkkaissa jääkupeissa. Napauta kuppia alta tai kysy kauraystävällisistä, 0g sokerista, matchasta tai kofeiinittomista!"
     }
   };
@@ -180,7 +196,17 @@
     subtitleIsIntro: false,
     subtitleTimer: null,
     ambientPausedByLumi: false,
-    micNoteCode: ""
+    micNoteCode: "",
+    talkingMode: false,
+    silentTurns: 0,
+    lastSpokenText: "",
+    lastSpokenLang: "en",
+    recOpen: false,
+    recStep: 0,
+    recPrefs: {},
+    lastActions: [],
+    lastBags: [],
+    lastFallbackChips: []
   };
 
   var SC_G = window.SC_I18N_GLOBAL;
@@ -424,199 +450,16 @@
   }
 
   function buildReply(query, chipId) {
-    var q = String(query || "").trim();
-    var ql = q.toLowerCase();
-    var lang = detectQueryLang(ql);
-    var fi = lang === "fi";
-    convo.turn += 1;
-
-    /* 1. Escalation: money, refunds, complaints, legal */
-    if (/(refund|money|charged|pay.?issue|complain|complaint|legal|lawyer|gdpr|privacy request|hyvit|raha|reklamaatio|valit|laki|tietosuoja)/.test(ql)) {
-      convo.lastTopic = "contact";
-      return { text: (COPY[lang] || COPY.en).rContact, ids: null };
+    var B = window.SCLumiBrain;
+    if (B && typeof B.answer === "function") {
+      return B.answer(query, {
+        lang: state.lang,
+        surface: ASSET_PREFIX ? "store" : "home",
+        chipId: chipId || ""
+      });
     }
-
-    /* 2. Follow-up turns using conversation memory */
-    var isFollowUp = /^(and |what about |how about |is it |is that |how much|tell me more|what else|anything else|more info|entä |miten |onko se |paljonko|kerro lisää|muuta|suomeksi|in finnish|in english)/i.test(ql) && ql.length < 48;
-    if (isFollowUp && convo.lastTopic) {
-      if (/(how much|price|cost|paljonko|hinta|maksa)/.test(ql) && convo.lastDrinkId) {
-        var ld = byId(convo.lastDrinkId);
-        if (ld) {
-          var nm = fi ? ld.fi : ld.en;
-          if (ld.price != null) {
-            return {
-              text: fi
-                ? nm + ": suunniteltu hinta on " + formatEuro(ld.price, true) + " ja avajaishinta " + formatEuro(ld.open, true) + "."
-                : nm + " has a planned price of " + formatEuro(ld.price, false) + " (opening price " + formatEuro(ld.open, false) + ").",
-              ids: [ld.id]
-            };
-          }
-          return {
-            text: fi
-              ? nm + " kuuluu erikoisvalikoimaamme — sen lopullinen hinta vahvistetaan avauksen yhteydessä."
-              : nm + " is one of our signature creations — its final price will be confirmed at launch.",
-            ids: [ld.id]
-          };
-        }
-      }
-      if (/(iced|cold|hot|jää|kylm|kuuma)/.test(ql) && convo.lastDrinkId) {
-        var ld2 = byId(convo.lastDrinkId);
-        if (ld2) {
-          var nm2 = fi ? ld2.fi : ld2.en;
-          var serveTxt = ld2.id === "pk"
-            ? (fi ? nm2 + " tarjoillaan jääjuomana kirkkaassa kupissa." : nm2 + " is served iced in our clear iced cup.")
-            : ld2.multi
-              ? (fi ? "Kyllä! " + nm2 + " on saatavilla sekä kuumana paperikupissa että jäillä kirkkaassa kupissa." : "Yes! " + nm2 + " is available both hot in a paper cup and iced in a clear iced cup.")
-              : (fi ? nm2 + " on suunniteltu kuumaksi juomaksi paperikupissa." : nm2 + " is crafted as a hot drink in our paper hot cup.");
-          return { text: serveTxt, ids: [ld2.id] };
-        }
-      }
-      if (/(oat|vegan|milk|dairy|kaura|vegaan|maito)/.test(ql) && convo.lastDrinkId) {
-        var ld3 = byId(convo.lastDrinkId);
-        if (ld3) {
-          var w3 = WELLNESS[ld3.id] || {};
-          var nm3 = fi ? ld3.fi : ld3.en;
-          return {
-            text: w3.oat
-              ? (fi ? "Kyllä — " + nm3 + " on kauraystävällinen, eli voit valita siihen kaurajuoman maidon sijaan." : "Yes — " + nm3 + " is oat-friendly, so you can choose oat drink instead of dairy milk.")
-              : (fi ? nm3 + " valmistetaan vakiona ilman lisättyä maitoa." : nm3 + " is prepared with no added milk by default."),
-            ids: [ld3.id]
-          };
-        }
-      }
-      if (/(what else|anything else|more|tell me more|kerro lisää|muuta)/.test(ql) && convo.lastDrinkIds.length > 1) {
-        var rest = convo.lastDrinkIds.slice(1, 4).map(function (id) { var x = byId(id); return x ? (fi ? x.fi : x.en) : ""; }).filter(Boolean);
-        if (rest.length) {
-          return {
-            text: fi
-              ? "Voit myös kokeilla näitä: " + rest.join(", ") + ". Napauta kuppia alta nähdäksesi ainekset ja allergeenit!"
-              : "You might also love " + rest.join(", ") + ". Tap any cup below to see ingredients and allergens!",
-            ids: convo.lastDrinkIds
-          };
-        }
-      }
-    }
-
-    /* 3. Worldwide Shipping, VAT, Export Savings & Customs */
-    if (/(ship|shipping|deliver|delivery|worldwide|international|customs|duty|duties|vat|tax|export|usa|us |uk |japan|australia|europe|eu |norway|switzerland|toimit|kuljet|maailm|tulli|alv|vero|vienti|posti|ups|postnord|matkahuolto)/.test(ql)) {
-      convo.lastTopic = "shipping";
-      return {
-        text: fi
-          ? "Toimitamme kahvipussimme Suomesta koko maailmaan! Suomessa ja EU:ssa hinnat sisältävät 13,5 % ALV:n (Posti, Matkahuolto, PostNord tai UPS). EU:n ulkopuolelle kuten USA:han, Japaniin, Norjaan ja Sveitsiin lähetämme Worldwide Express -kuljetuksella (seurattava UPS Express Saver / Posti EMS) 0 % Suomen ALV:lla — eli noin 11,9 % verovapaalla vientisäästöllä. Vastaanottaja maksaa mahdolliset paikalliset tuontitullit ja verot."
-          : "We ship our coffee bags worldwide from Finland! Finland and EU orders include 13.5% Finnish VAT (Posti, Matkahuolto, PostNord or UPS). Outside the EU — including the US, UK, Japan, Norway & Switzerland — Worldwide Express ships via tracked UPS Express Saver or Posti EMS with 0% Finnish VAT (about 11.9% tax-free export savings); recipients pay any local import duties or taxes.",
-        ids: null
-      };
-    }
-
-    /* 4. Coffee Bags, Online Store, Subscription & Gifts */
-    if (/(bag|bags|pouch|store|shop|beans|whole bean|filter|grind|roast|250|500|1 ?kg|trio|discovery|box|gift|subscri|monthly|pussi|kauppa|papu|suodatin|jauhat|lahja|tilaus|kuukausi)/.test(ql)) {
-      convo.lastTopic = "store";
-      return {
-        text: fi
-          ? "Verkkokaupastamme (/store/) löydät 5 mattamustaa 100 % Arabica -kahvipussia: Metallic Duo Edition 250 g, Nordic Turquoise 250 g, Sakura Pink 250 g, Lumi Duo Reserve 500 g ja Office Blend 1 kg — sekä Nordic Trio Discovery Boxin (3 × 250 g) lahjaksi Suomesta. Saatavilla kokonaisina papuina tai suodatinjauhatuksena, ja ennakkovarauksessa voit liittyä myös maksuttomalle kuukausitilauksen jonotuslistalle."
-          : "In our online store (/store/), we offer 5 matte-black 100% Arabica pouches: Metallic Duo Edition 250 g, Nordic Turquoise 250 g, Sakura Pink 250 g, Lumi Duo Reserve 500 g, and Office Blend 1 kg — plus the Nordic Trio Discovery Box (3 × 250 g) as a gift from Finland. Choose whole bean or filter ground, and you can also join our free monthly coffee subscription waitlist inside pre-order!",
-        ids: null
-      };
-    }
-
-    /* 5. B2B, Offices, Campuses, Hotels, Hospitals & Hosting a Smart Café */
-    if (/(b2b|office|workplace|campus|university|hotel|hospital|airport|station|venue|host|partner|franchise|mall|toimist|työpaik|kampus|hotelli|sairaala|kumppan|tila|isännöi)/.test(ql)) {
-      convo.lastTopic = "b2b";
-      return {
-        text: fi
-          ? "Smart Café tuo kompaktin, itsepalvelutoimisen erikoiskahvibaarin toimistoihin, kampuksille, hotelleihin, sairaaloihin ja liikenteen solmukohtiin — vain noin 2,5 m² tilaan, 24/7 ja yli 30 juomalla. Laita meille viestiä osoitteeseen info@smartcafe.fi tai soita +358 41 312 7330, niin jutellaan kohteestanne!"
-          : "Smart Café brings a compact (~2.5 m²), 24/7 self-automated specialty coffee bar with 30+ drinks to offices, campuses, hotels, hospitals, shopping centres and transit hubs. Reach our team at info@smartcafe.fi or +358 41 312 7330 and we will be happy to discuss your venue!",
-        ids: null
-      };
-    }
-
-    /* 6. Launch Status, Locations & Finland / Uusimaa */
-    if (/(pilot|location|locations|uusimaa|helsinki|espoo|vantaa|where|open|when|launch|missä|sijaint|avoin|auki|milloin|avaat|suomi|finland)/.test(ql) && !/(ship|toimit)/.test(ql)) {
-      convo.lastTopic = "location";
-      return {
-        text: fi
-          ? "Meillä on tällä hetkellä 0 avointa toimipistettä — avaamme pian ensimmäisen 24/7-pilottimme Uudellamaalla Helsingin seudulla! Sovellusta ei tarvita: kävele pisteelle ja maksa lähimaksulla (Apple Pay, Google Pay, MobilePay tai kortti)."
-          : "We have 0 open locations right now — our first 24/7 pilot is launching soon in Uusimaa / Helsinki region, Finland! No app is required: just walk up and tap Apple Pay, Google Pay, MobilePay or card.",
-        ids: null
-      };
-    }
-
-    /* 7. Walk-up & Payments */
-    if (/(no app|walk up|tap to pay|apple pay|google pay|mobilepay|card|payment|lähimaks|sovellu|maksu|kortti)/.test(ql)) {
-      convo.lastTopic = "walkup";
-      return { text: (COPY[lang] || COPY.en).rWalkup, ids: null };
-    }
-
-    /* 8. Calories / Nutrition / Macros (honest — never invent unpublished numbers) */
-    if (/(calor|kcal|macro|protein|carb|fat|nutrition|kalor|ravinto|proteiin|hiilihydr)/.test(ql)) {
-      convo.lastTopic = "nutrition";
-      return {
-        text: fi
-          ? "Emme ole vielä julkaisseet tarkkoja kaloritaulukoita, mutta julkaisemme juomakohtaiset ravinto- ja allergeenitiedot ennen avausta. Jos etsit kevyempää vaihtoehtoa, meillä on useita 0 g lisättyä sokeria -juomia ja kaurajuomavaihtoehtoja!"
-          : "We haven't published exact calorie or macro tables yet — full per-drink nutrition & allergen charts will go live at launch. If you want a lighter cup, we have several 0g added sugar drinks and oat-friendly options ready to browse!",
-        ids: ["01", "02", "09", "10", "06"]
-      };
-    }
-
-    /* 9. Greetings & Thanks */
-    if (/^(hi|hello|hey|good morning|good afternoon|hei|moi|moikka|terve|huomenta)\b/.test(ql) && ql.length < 30) {
-      convo.lastTopic = "greet";
-      return { text: (COPY[lang] || COPY.en).intro, ids: null };
-    }
-    if (/(thank|thanks|kiitos|kiitti|awesome|great|nice|mahtava|hienoa)/.test(ql) && ql.length < 40) {
-      return {
-        text: fi
-          ? "Eipä kestä! Kysy rohkeasti lisää juomista, kahvipusseista tai toimituksesta — autamme mielellämme."
-          : "You're very welcome! Ask us anything else about our drinks, coffee bags, or worldwide shipping — we're always happy to help.",
-        ids: null
-      };
-    }
-
-    /* 10. Smart Drink Matching & Personalized Recommendations */
-    var match = matchDrinks(q, chipId);
-    if (match.ids.length) {
-      convo.lastTopic = "drinks";
-      convo.lastDrinkIds = match.ids;
-      convo.lastDrinkId = match.ids[0];
-      var top = match.top || byId(match.ids[0]);
-      var topNames = match.ids.slice(0, 3).map(function (id) { var x = byId(id); return x ? (fi ? x.fi : x.en) : ""; }).filter(Boolean);
-      var msg = "";
-      if (match.kind === "oat-iced") {
-        msg = fi
-          ? "Kauraystävällisistä jääjuomista suosittelemme erityisesti: " + topNames.join(", ") + " (kaikkiaan " + match.ids.length + " vaihtoehtoa kirkkaissa jääkupeissa). Napauta kuppia nähdäksesi ainekset ja allergeenit!"
-          : "For oat-friendly iced drinks, we especially recommend " + topNames.join(", ") + " (" + match.ids.length + " options in clear iced cups). Tap any cup below for ingredients and allergens!";
-      } else if (match.kind === "zero-sugar") {
-        msg = fi
-          ? "Jos et halua liian makeaa, kokeile 0 g lisättyä sokeria -juomiamme kuten " + topNames.join(", ") + ". Napauta kuppia nähdäksesi tarkemmat tiedot!"
-          : "If you prefer something not too sweet, try our 0g added sugar picks like " + topNames.join(", ") + ". Tap any cup below for ingredients and serve options!";
-      } else if (match.kind === "caffeine-free") {
-        msg = fi
-          ? "Ilman kahvia tai kofeiinia suosittelemme: " + topNames.join(", ") + " — pehmeitä ja täyteläisiä vaihtoehtoja! Napauta kuppia alta nähdäksesi ainekset."
-          : "Great without coffee or caffeine: try " + topNames.join(", ") + " — smooth, delicious picks with no espresso! Tap any cup below for details.";
-      } else if (match.kind === "matcha") {
-        msg = fi
-          ? "Matcha- ja vihreä tee -valikoimastamme löytyvät " + topNames.join(", ") + " — saatavilla kuumana tai jäillä ja kaurajuomalla!"
-          : "Our matcha and green tea lineup includes " + topNames.join(", ") + " — available hot or iced and oat-friendly!";
-      } else if (top && match.ids.length <= 2) {
-        var tName = fi ? top.fi : top.en;
-        var tDesc = fi ? top.dfi : top.den;
-        var tPrice = top.price != null ? (fi ? " Suunniteltu hinta " + formatEuro(top.price, true) + "." : " Planned price " + formatEuro(top.price, false) + ".") : "";
-        msg = tName + ": " + tDesc + tPrice + (fi ? " Napauta kuppia nähdäksesi ainekset ja allergeenit." : " Tap the cup below for ingredients and allergens.");
-      } else {
-        msg = fi
-          ? "Suosittelemme sinulle: " + topNames.join(", ") + " (" + match.ids.length + " sopivaa juomaa). Napauta kuppia alta nähdäksesi ainekset, allergeenit ja hinnan!"
-          : "We'd recommend " + topNames.join(", ") + " (" + match.ids.length + " great matches). Tap any cup below to inspect ingredients, allergens and pricing!";
-      }
-      return { text: msg, ids: match.ids };
-    }
-
-    /* 11. Warm, helpful conversational guide if question is truly broad/off-menu */
-    return {
-      text: fi
-        ? "Autamme mielellämme! Kerro esimerkiksi pidätkö kuumasta vai jääjuomasta, kauramaidosta, matchasta tai kofeiinittomasta — tai kysy 100 % Arabica -kahvipusseistamme, kansainvälisestä toimituksesta tai toimistokumppanuudesta."
-        : "We'd love to help! Tell us if you're craving something hot or iced, oat-friendly, matcha, or caffeine-free — or ask about our 100% Arabica coffee bags, worldwide shipping, Uusimaa launch, or office partnerships.",
-      ids: ["pk", "21", "10", "15", "09", "30"]
-    };
+    var L = COPY[state.lang] || COPY.en;
+    return { lang: state.lang, text: L.rFallback, ids: [], bags: [], actions: [], chips: [] };
   }
 
   function fetchLiveLumiAnswer(query, lang) {
@@ -646,6 +489,7 @@
 
 
   /* ---------- Lotus-style Full-Bleed Face-to-Face Call Card DOM inside #lumiPanel ---------- */
+  var listenBtn, stopBtn, recBoxEl, actionRowEl;
   var panel, card, stageEl, canvas, ctx, avatarFrame, statusText, sidePinkBtn, sideTurqBtn, muteBtn, closeBtn;
   var langFiBtn, langEnBtn, subtitleEl, subtitleTextEl, welcomeEl, startBtn, menuSheetEl, menuHideBtn;
   var canvasTitleEl, canvasCountEl, drinkGridEl, canvasNoteEl, detailEl, typeDrawerEl, chipsEl, micNoteEl;
@@ -703,7 +547,7 @@
           '</div>' +
           '<div class="ll-top-actions">' +
             '<div class="sc-lang-picker" data-sc-lang-picker></div>' +
-            '<button type="button" class="ll-icon-btn" id="llMuteBtn" aria-pressed="false" title="Mute">🔊</button>' +
+            '<button type="button" class="ll-icon-btn ll-listen-btn" id="llListenBtn" title="Listen" aria-label="Listen">▶</button><button type="button" class="ll-icon-btn" id="llMuteBtn" aria-pressed="false" title="Mute">🔊</button>' +
             '<button type="button" class="ll-icon-btn" id="llCloseBtn" data-ll-close="1" title="Close">✕</button>' +
           '</div>' +
         '</div>' +
@@ -713,7 +557,7 @@
             '<div class="lumi-depth-orbit" aria-hidden="true"></div>' +
             '<div class="ll-halo-glow" aria-hidden="true"></div>' +
             '<div class="ll-avatar-frame" id="llAvatarFrame">' +
-              '<img id="llAvatarImg" src="app/assets/lumi/lumi-pink.webp" alt="Pink Lumi">' +
+              '<img id="llAvatarImg" src="' + assetUrl("app/assets/lumi/lumi-pink.webp") + '" alt="Pink Lumi">' +
               '<span class="ll-blink-overlay" aria-hidden="true"></span>' +
             '</div>' +
             '<div class="lumi-depth-sheen" aria-hidden="true"></div>' +
@@ -748,7 +592,7 @@
           '<div class="ll-detail" id="llDetail" hidden></div>' +
         '</div>' +
       '</section>' +
-      '<div class="ll-type-drawer" id="llTypeDrawer" hidden>' +
+      '<div class="ll-type-drawer" id="llTypeDrawer" hidden><div class="ll-rec-box" id="llRecBox" role="region" aria-live="polite" hidden></div><div class="ll-action-row" id="llActionRow" hidden></div>' +
         '<div class="ll-chips" id="llChips" role="list"></div>' +
         '<p class="ll-mic-note" id="llMicNote" role="status"></p>' +
         '<form class="ll-composer" id="llForm">' +
@@ -765,7 +609,7 @@
           '<span class="ll-ctl-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h10"></path></svg></span>' +
           '<span class="ll-ctl-label" id="llMenuLabel">Menu</span>' +
         '</button>' +
-        '<button type="button" class="ll-mic-btn" id="llMicBtn" aria-pressed="false" aria-label="Talk to Lumi">' + ICON_MIC + '</button>' +
+        '<button type="button" class="ll-mic-btn" id="llMicBtn" aria-pressed="false" aria-label="Talk to Lumi">' + ICON_MIC + '</button><button type="button" class="ll-ctl ll-ctl-stop" id="llStopBtn" aria-label="Stop" hidden><span class="ll-ctl-ico">■</span><span class="ll-ctl-label" id="llStopLabel">Stop</span></button>' +
         '<button type="button" class="ll-ctl" id="llTypeBtn" aria-pressed="false" aria-label="Type">' +
           '<span class="ll-ctl-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"></rect><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"></path></svg></span>' +
           '<span class="ll-ctl-label" id="llTypeLabel">Type</span>' +
@@ -787,6 +631,10 @@
     sidePinkBtn = card.querySelector("#llSidePink");
     sideTurqBtn = card.querySelector("#llSideTurq");
     muteBtn = card.querySelector("#llMuteBtn");
+    listenBtn = card.querySelector("#llListenBtn");
+    stopBtn = card.querySelector("#llStopBtn");
+    recBoxEl = card.querySelector("#llRecBox");
+    actionRowEl = card.querySelector("#llActionRow");
     closeBtn = card.querySelector("#llCloseBtn");
     langFiBtn = card.querySelector("#llLangFi");
     langEnBtn = card.querySelector("#llLangEn");
@@ -850,6 +698,11 @@
       statusText.textContent = m === "listening" ? L.listening : m === "speaking" ? L.speaking : L.ready;
     }
     if (micBtn) micBtn.setAttribute("aria-pressed", m === "listening" ? "true" : "false");
+    if (stopBtn) {
+      var showStop = (m === "listening" || m === "speaking" || state.talkingMode);
+      stopBtn.hidden = !showStop;
+      stopBtn.style.display = showStop ? "" : "none";
+    }
     var corner = document.getElementById("scv9LumiCorner");
     if (corner) corner.setAttribute("data-speaking", m === "speaking" ? "true" : "false");
   if (homeVfx) homeVfx.setSpeaking(m === "speaking");
@@ -883,45 +736,76 @@
     }
   }
 
-  function speakText(text) {
+  function syncVoiceCapabilities() {
+    var B = window.SCLumiBrain;
+    var hasSR = B ? B.hasSpeechRecognition() : !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+    var hasTTS = B ? B.hasSpeechSynthesis() : !!(window.speechSynthesis && typeof window.SpeechSynthesisUtterance === "function");
+    if (micBtn) {
+      micBtn.hidden = !hasSR;
+      micBtn.style.display = hasSR ? "" : "none";
+    }
+    if (muteBtn) {
+      muteBtn.hidden = !hasTTS;
+      muteBtn.style.display = hasTTS ? "" : "none";
+    }
+    if (listenBtn) {
+      listenBtn.hidden = !hasTTS;
+      listenBtn.style.display = hasTTS ? "" : "none";
+    }
+  }
+
+  function speakText(text, speakLang) {
     interruptAll(false);
-    if (state.muted || !text) {
+    var lang = speakLang || state.lang;
+    state.lastSpokenText = String(text || "");
+    state.lastSpokenLang = lang;
+    var B = window.SCLumiBrain;
+    var hasTTS = B ? B.hasSpeechSynthesis() : !!(window.speechSynthesis && typeof window.SpeechSynthesisUtterance === "function");
+    if (state.muted || !text || !hasTTS) {
       setMode("idle");
       return;
     }
-    var estMs = Math.max(1600, Math.min(8500, text.length * 56));
+    var estMs = Math.max(1600, Math.min(9500, text.length * 56));
     setMode("speaking");
     state.speakPulse = 0.85;
 
-    if (window.speechSynthesis && typeof window.SpeechSynthesisUtterance === "function") {
+    function finishSpeak() {
+      if (state.speakTimer) { clearTimeout(state.speakTimer); state.speakTimer = null; }
+      state.speakPulse = 0;
+      if (state.mode === "speaking") setMode("idle");
+      if (state.talkingMode && state.open && !state.muted && state.silentTurns < 2 && B && B.hasSpeechRecognition()) {
+        setTimeout(function () {
+          if (state.talkingMode && state.open && state.mode === "idle") {
+            startMic(true);
+          }
+        }, 260);
+      }
+    }
+
+    if (B && typeof B.speak === "function") {
+      B.speak(text, {
+        lang: lang,
+        side: state.side,
+        onStart: function () { setMode("speaking"); state.speakPulse = 0.9; },
+        onBoundary: function () { state.speakPulse = 0.65 + Math.random() * 0.35; },
+        onEnd: finishSpeak
+      });
+    } else if (window.speechSynthesis && typeof window.SpeechSynthesisUtterance === "function") {
       try {
-        var u = new SpeechSynthesisUtterance(text);
-        u.lang = SC_G ? SC_G.getBcp47(state.lang) : (state.lang === "fi" ? "fi-FI" : "en-US");
-        var v = pickAdultVoice(state.lang, state.side);
-        if (v) u.voice = v;
-        u.pitch = state.side === "pink" ? 1.02 : 0.92;
-        u.rate = state.side === "pink" ? 0.99 : 0.96;
-        u.onstart = function () {
-          setMode("speaking");
-          state.speakPulse = 0.9;
-        };
-        u.onboundary = function () {
-          state.speakPulse = 0.65 + Math.random() * 0.35;
-        };
-        u.onend = u.onerror = function () {
-          if (state.speakTimer) { clearTimeout(state.speakTimer); state.speakTimer = null; }
-          state.speakPulse = 0;
-          if (state.mode === "speaking") setMode("idle");
-        };
-        window.speechSynthesis.speak(u);
+        var ut = new SpeechSynthesisUtterance(text);
+        ut.lang = lang === "fi" ? "fi-FI" : "en-US";
+        var v = pickAdultVoice(lang, state.side);
+        if (v) ut.voice = v;
+        ut.pitch = state.side === "pink" ? 1.02 : 0.90;
+        ut.rate = state.side === "pink" ? 0.98 : 0.95;
+        ut.onstart = function () { setMode("speaking"); state.speakPulse = 0.9; };
+        ut.onboundary = function () { state.speakPulse = 0.65 + Math.random() * 0.35; };
+        ut.onend = ut.onerror = finishSpeak;
+        window.speechSynthesis.speak(ut);
       } catch (e) {}
     }
 
-    state.speakTimer = setTimeout(function () {
-      state.speakTimer = null;
-      state.speakPulse = 0;
-      if (state.mode === "speaking") setMode("idle");
-    }, estMs);
+    state.speakTimer = setTimeout(finishSpeak, estMs);
   }
 
   function micErrorMessage(code) {
@@ -976,9 +860,18 @@
   }
 
   /* Mic tap: everything here runs synchronously inside the user gesture so iOS Safari allows rec.start(). */
-  function startMic() {
+  function startMic(isAutoRestart) {
     var L = (COPY[state.lang] || COPY.en);
 
+    if (!isAutoRestart) {
+      if (state.listening || state.mode === "listening") {
+        state.talkingMode = false;
+        state.silentTurns = 0;
+      } else {
+        state.talkingMode = true;
+        state.silentTurns = 0;
+      }
+    }
     /* Second tap while listening = stop cleanly */
     if (state.listening || state.mode === "listening") {
       var old = state.recog;
@@ -1058,6 +951,7 @@
       }
       setInterim(interim);
       if (finalTxt.trim()) {
+        state.silentTurns = 0;
         setInterim("");
         state.recog = null;
         state.listening = false;
@@ -1072,6 +966,12 @@
       state.recog = null;
       state.listening = false;
       state.micStarting = false;
+      if (code === "no-speech") {
+        state.silentTurns += 1;
+        if (state.silentTurns >= 2) state.talkingMode = false;
+      } else {
+        state.talkingMode = false;
+      }
       showMicNote(code, micErrorMessage(code));
       setInterim("");
       setMode("idle");
@@ -1142,7 +1042,7 @@
       var serve = id === "pk" ? L.serveIced : d.multi ? L.serveMulti : L.serveHot;
       return (
         '<button type="button" class="ll-drink-card" data-ll-drink="' + id + '">' +
-          '<div class="ll-cup-wrap"><img src="assets/lower/d-' + id + '.webp" alt="' + nm.replace(/"/g, "&quot;") + '" loading="lazy"></div>' +
+          '<div class="ll-cup-wrap"><img src="' + assetUrl("assets/lower/d-" + id + ".webp") + '" alt="' + nm.replace(/"/g, "&quot;") + '" loading="lazy"></div>' +
           '<div class="ll-drink-name">' + nm + '</div>' +
           '<div class="ll-drink-serve">' + serve + '</div>' +
           '<div class="ll-badges">' +
@@ -1171,7 +1071,7 @@
     detailEl.innerHTML =
       '<button type="button" class="ll-detail-back" id="llDetailBack">' + L.back + '</button>' +
       '<div class="ll-detail-hero">' +
-        '<img src="assets/lower/d-' + id + '.webp" alt="' + nm.replace(/"/g, "&quot;") + '">' +
+        '<img src="' + assetUrl("assets/lower/d-" + id + ".webp") + '" alt="' + nm.replace(/"/g, "&quot;") + '">' +
         '<div>' +
           '<h3>' + nm + '</h3>' +
           '<p>' + desc + '</p>' +
@@ -1209,21 +1109,128 @@
     }).join("");
   }
 
+  function storeHref() {
+    return ASSET_PREFIX ? "#products" : "store/#products";
+  }
+
+  function renderActionRow() {
+    if (!actionRowEl) return;
+    var L = COPY[state.lang] || COPY.en;
+    var html = "";
+    if (state.lastActions && state.lastActions.length) {
+      html += state.lastActions.map(function (a) {
+        return '<a class="ll-action-pill" href="' + a.href + '">' + a.label + '</a>';
+      }).join("");
+    }
+    if (state.lastBags && state.lastBags.length) {
+      html += state.lastBags.slice(0, 3).map(function (b) {
+        var nm = state.lang === "fi" ? b.fi : b.en;
+        return '<a class="ll-action-pill ll-bag-pill" href="' + storeHref() + '" data-ll-store-link="1">' + nm + ' · ' + L.recOpenStore + '</a>';
+      }).join("");
+    }
+    if (state.lastFallbackChips && state.lastFallbackChips.length) {
+      html += state.lastFallbackChips.map(function (c) {
+        return '<button type="button" class="ll-action-pill" data-ll-chip="' + c.id + '">' + c.label + '</button>';
+      }).join("");
+    }
+    actionRowEl.innerHTML = html;
+    actionRowEl.hidden = !html;
+  }
+
+  function openRecommender() {
+    state.recOpen = true;
+    state.recStep = 0;
+    state.recPrefs = {};
+    setTypeOpen(true);
+    setMenuOpen(false);
+    renderRecommender();
+  }
+
+  function closeRecommender() {
+    state.recOpen = false;
+    if (recBoxEl) { recBoxEl.hidden = true; recBoxEl.innerHTML = ""; }
+  }
+
+  function renderRecommender() {
+    if (!recBoxEl) return;
+    if (!state.recOpen || !window.SCLumiBrain) {
+      recBoxEl.hidden = true;
+      return;
+    }
+    var B = window.SCLumiBrain;
+    var L = COPY[state.lang] || COPY.en;
+    var stepObj;
+    if (state.recPrefs.mode === "home" && state.recStep === 1) {
+      stepObj = B.getHomeBagStep(state.lang);
+    } else {
+      var steps = B.getRecommenderSteps(state.lang);
+      stepObj = steps[state.recStep];
+    }
+    if (!stepObj) {
+      finishRecommender();
+      return;
+    }
+    var btns = stepObj.options.map(function (o) {
+      return '<button type="button" class="ll-rec-opt" data-ll-rec-key="' + stepObj.key + '" data-ll-rec-val="' + o.value + '">' + o.label + '</button>';
+    }).join("");
+    var skipBtn = state.recStep > 0
+      ? '<button type="button" class="ll-rec-skip" data-ll-rec-skip="1">' + L.recSkip + '</button>'
+      : '';
+    recBoxEl.innerHTML =
+      '<div class="ll-rec-head"><span>' + stepObj.title + '</span>' + skipBtn + '</div>' +
+      '<div class="ll-rec-opts">' + btns + '</div>';
+    recBoxEl.hidden = false;
+  }
+
+  function finishRecommender() {
+    var B = window.SCLumiBrain;
+    if (!B) return;
+    var result = B.recommend(state.recPrefs, state.lang);
+    state.recOpen = false;
+    if (recBoxEl) { recBoxEl.hidden = true; recBoxEl.innerHTML = ""; }
+    state.lastActions = [];
+    state.lastFallbackChips = [];
+    state.lastBags = result.bags || [];
+    renderActionRow();
+    setSubtitle(result.text, "lumi");
+    speakText(result.text, state.lang);
+    if (result.drinks && result.drinks.length) {
+      state.activeDrinks = result.drinks.map(function (d) { return d.id; });
+      state.canvasIsMatches = true;
+      renderCanvas();
+      setMenuOpen(true);
+      openDrinkDetail(result.drinks[0].id);
+    } else if (result.bags && result.bags.length) {
+      setTypeOpen(true);
+    }
+  }
+
   function deliverReply(text, res) {
+    state.lastActions = res.actions || [];
+    state.lastBags = res.bags || [];
+    state.lastFallbackChips = res.chips || [];
+    renderActionRow();
+    if (res.openRecommender) {
+      openRecommender();
+    } else {
+      closeRecommender();
+    }
     if (res.ids && res.ids.length) {
       state.activeDrinks = res.ids;
       state.canvasIsMatches = true;
       renderCanvas();
       setMenuOpen(true);
-      setTypeOpen(false); /* keep Lumi face-to-face above the slide-up menu */
+      setTypeOpen(false);
+    } else if (state.lastActions.length || state.lastBags.length || state.lastFallbackChips.length) {
+      setTypeOpen(true);
     }
     setSubtitle(text, "user");
     if (state.subtitleTimer) clearTimeout(state.subtitleTimer);
     state.subtitleTimer = setTimeout(function () {
       state.subtitleTimer = null;
       setSubtitle(res.text, "lumi");
-    }, 450);
-    speakText(res.text);
+    }, 320);
+    speakText(res.text, res.lang || state.lang);
   }
 
   function handlePrompt(text, chipId) {
@@ -1512,10 +1519,15 @@
     muteBtn.setAttribute("aria-label", state.muted ? L.unmuteLabel : L.muteLabel);
     closeBtn.setAttribute("aria-label", L.closeLabel);
     micBtn.setAttribute("aria-label", L.micLabel);
+    if (listenBtn) { listenBtn.setAttribute("aria-label", L.ctlListen); listenBtn.setAttribute("title", L.ctlListen); }
+    if (stopBtn) { stopBtn.setAttribute("aria-label", L.ctlStop); var sl = card.querySelector("#llStopLabel"); if (sl) sl.textContent = L.ctlStop; }
+    syncVoiceCapabilities();
+    if (state.recOpen) renderRecommender();
+    renderActionRow();
     panel.setAttribute("data-ll-side", state.side);
     var avImg = card.querySelector("#llAvatarImg");
     if (avImg) {
-      var targetSrc = state.side === "turquoise" ? "app/assets/lumi/lumi-turquoise.webp" : "app/assets/lumi/lumi-pink.webp";
+      var targetSrc = assetUrl(state.side === "turquoise" ? "app/assets/lumi/lumi-turquoise.webp" : "app/assets/lumi/lumi-pink.webp");
       if (avImg.getAttribute("src") !== targetSrc) avImg.setAttribute("src", targetSrc);
       avImg.setAttribute("alt", state.side === "turquoise" ? "Turquoise Lumi" : "Pink Lumi");
     }
@@ -1536,7 +1548,7 @@
     syncUI();
     if (homeVfx && homeVfx.burst) homeVfx.burst(18);
     if (!skipThemeSync && getPageTheme() !== state.side) {
-      var themeBtn = document.querySelector('[data-theme-set="' + state.side + '"]');
+      var themeBtn = document.querySelector('[data-theme-set="' + state.side + '"], [data-store-theme="' + state.side + '"]');
       if (themeBtn) {
         themeBtn.click();
       } else {
@@ -1579,12 +1591,16 @@
     state.subtitleIsIntro = false;
     showMicNote("", "");
     setPhase("welcome");
+    syncVoiceCapabilities();
     syncUI();
     startAnimation();
     homeVfxOpen(true);
   }
 
   function closePanel() {
+    state.talkingMode = false;
+    state.silentTurns = 0;
+    closeRecommender();
     if (homeVfx) homeVfx.stop();
     interruptAll(false);
     if (state.subtitleTimer) { clearTimeout(state.subtitleTimer); state.subtitleTimer = null; }
@@ -1610,6 +1626,28 @@
       var chip = e.target.closest("[data-ll-chip]");
       if (chip) {
         handlePrompt(chip.textContent.trim(), chip.getAttribute("data-ll-chip"));
+        return;
+      }
+      var recOpt = e.target.closest("[data-ll-rec-val]");
+      if (recOpt) {
+        var k = recOpt.getAttribute("data-ll-rec-key");
+        var v = recOpt.getAttribute("data-ll-rec-val");
+        state.recPrefs[k] = v;
+        if (k === "bagUse") {
+          finishRecommender();
+        } else {
+          state.recStep += 1;
+          renderRecommender();
+        }
+        return;
+      }
+      if (e.target.closest("[data-ll-rec-skip]")) {
+        state.recStep += 1;
+        renderRecommender();
+        return;
+      }
+      if (e.target.closest("[data-ll-store-link]") && ASSET_PREFIX) {
+        closePanel();
         return;
       }
       var drinkBtn = e.target.closest("[data-ll-drink]");
@@ -1639,9 +1677,25 @@
 
     muteBtn.addEventListener("click", function () {
       state.muted = !state.muted;
-      if (state.muted) interruptAll(false);
+      if (state.muted) { state.talkingMode = false; interruptAll(false); }
       syncUI();
     });
+    if (listenBtn) {
+      listenBtn.addEventListener("click", function () {
+        state.muted = false;
+        syncUI();
+        var toSpeak = state.lastSpokenText || state.subtitle || (COPY[state.lang] || COPY.en).intro;
+        speakText(toSpeak, state.lastSpokenLang || state.lang);
+      });
+    }
+    if (stopBtn) {
+      stopBtn.addEventListener("click", function () {
+        state.talkingMode = false;
+        state.silentTurns = 0;
+        interruptAll(false);
+        setMode("idle");
+      });
+    }
 
     micBtn.addEventListener("click", startMic);
 

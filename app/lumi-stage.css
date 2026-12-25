@@ -676,3 +676,80 @@ html[data-theme="pink"] .transit-dot { animation-name: transitPulsePink; }
 @media (prefers-reduced-motion: reduce) {
   .lumi-spatial-tilt > .lf-avatar img { transform: none !important; }
 }
+
+
+/* PR #32 (2026-12-25): App Lumi v2.0 — Recommender, Action Pills, Stop/Listen & Pure Sakura Pink zero-turquoise */
+.lf-rec-box {
+  margin: 0 0 8px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(8, 16, 30, 0.78);
+  border: 1px solid rgba(0, 201, 210, 0.36);
+}
+.lf-rec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #eaf6ff;
+}
+.lf-rec-skip {
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+  color: #eaf6ff;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.lf-rec-opts,
+.lf-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.lf-action-row { margin: 0 0 8px; }
+.lf-rec-opt,
+.lf-action-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 201, 210, 0.45);
+  background: rgba(0, 201, 210, 0.14);
+  color: #f4fbff;
+  text-decoration: none;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.lf-mic[hidden],
+.lf-ctl-stop[hidden],
+.lf-listen-btn[hidden],
+#lfMute[hidden] {
+  display: none !important;
+}
+html[data-theme="pink"] .lf-subtitle.you .lf-who,
+.lf-card[data-persona="pink"] .lf-subtitle.you .lf-who {
+  color: #FFB3D1 !important;
+}
+html[data-theme="pink"] .lf-rec-box,
+.lf-card[data-persona="pink"] .lf-rec-box {
+  background: rgba(28, 10, 22, 0.82);
+  border-color: rgba(255, 111, 165, 0.46);
+}
+html[data-theme="pink"] .lf-rec-opt,
+.lf-card[data-persona="pink"] .lf-rec-opt,
+html[data-theme="pink"] .lf-action-pill,
+.lf-card[data-persona="pink"] .lf-action-pill {
+  border-color: rgba(255, 111, 165, 0.52);
+  background: rgba(255, 111, 165, 0.18);
+  color: #fff3f8;
+}

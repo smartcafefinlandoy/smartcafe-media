@@ -468,3 +468,41 @@ html:not([data-theme="pink"]) .box-add-btn.btn.primary{background:linear-gradien
 html[data-theme="pink"] .pay-group{border-color:rgba(255,148,190,.40);background:rgba(255,111,165,.05)}
 html[data-theme="pink"] .pay-group-title{color:#FFB3D1}
 html[data-theme="pink"] .pay-chips li{border-color:rgba(255,148,190,.46);background:rgba(255,111,165,.14)}
+
+
+/* PR #32 (2026-12-25): Store Ask Lumi corner launcher styling & clearance so #scv9LumiCorner never overlaps CTAs, boxes or footer */
+#scv9LumiCorner .scv9-lumi-tag {
+  margin-top: -6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #f4fbff;
+  background: var(--scv9-glass, rgba(10, 24, 34, 0.92));
+  border: 1px solid var(--scv9-border, rgba(0, 201, 210, 0.44));
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+html[data-theme="pink"] #scv9LumiCorner .scv9-lumi-tag {
+  background: rgba(28, 10, 22, 0.92);
+  border-color: rgba(255, 111, 165, 0.55);
+  color: #fff3f8;
+}
+@media (max-width: 768px) {
+  .foot { padding-bottom: calc(136px + env(safe-area-inset-bottom, 0px)); padding-right: 96px; }
+  .pay .panel,
+  .legal .panel,
+  .preorder .panel,
+  .brew-card { padding-right: 88px; }
+}
+@media (max-width: 520px) {
+  #scv9LumiCorner { bottom: 18px; right: 12px; }
+  #scv9LumiCorner .scv9-corner-wrap { width: 58px; }
+  #scv9LumiCorner .scv9-lumi-tag { font-size: 10px; padding: 3px 8px; }
+}
+
+@media (max-width: 680px) {
+  .topbar { flex-wrap: wrap; row-gap: 8px; }
+  .top-tools { flex-wrap: wrap; justify-content: flex-end; max-width: 100%; }
+}

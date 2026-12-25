@@ -168,7 +168,7 @@
   var T = {
     en: {
       title: "Smart Café Store · Coffee bags · Smart Café Finland Oy",
-      skip: "Skip to content", backHome: "smartcafe.fi", cartLabel: "Pre-Order",
+      skip: "Skip to content", backHome: "smartcafe.fi", askLumi: "Kysy Lumilta", askLumi: "Ask Lumi", cartLabel: "Pre-Order",
       eyebrow: "Smart Café Coffee Bags · From Finland to the world",
       heroTitle: "Five coffee bags. Three sizes. One 100% Arabica coffee.",
       heroLead: "100% matte charcoal-black pouches in 250 g, 500 g and 1 kg. Choose whole bean or filter ground and reserve your bags with a pre-order reservation — for Finland, the Nordics & EU, and worldwide.",
@@ -852,4 +852,25 @@
   loadCart();
   loadShipBox();
   applyLang();
+})();
+
+
+/* PR #32: Keep Store Ask Lumi corner launcher synced with theme and language */
+(function () {
+  function syncStoreCorner() {
+    var btn = document.getElementById("scv9LumiCorner");
+    var img = document.getElementById("storeLumiCornerImg");
+    var tag = document.getElementById("storeLumiCornerTag");
+    if (!btn) return;
+    var isPink = document.documentElement.getAttribute("data-theme") === "pink";
+    btn.classList.toggle("scv9-turq", !isPink);
+    if (img) img.src = isPink ? "../app/assets/lumi/lumi-pink.webp" : "../app/assets/lumi/lumi-turquoise.webp";
+    var isFi = (document.documentElement.getAttribute("lang") || "").toLowerCase().indexOf("fi") === 0;
+    var lbl = isFi ? "Kysy Lumilta" : "Ask Lumi";
+    btn.setAttribute("aria-label", lbl);
+    if (tag) tag.textContent = lbl;
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", syncStoreCorner);
+  else syncStoreCorner();
+  new MutationObserver(syncStoreCorner).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "lang"] });
 })();

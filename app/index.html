@@ -333,37 +333,8 @@
     </div>
   </div>
 
-  <!-- Lumi Assistant Modal (Opens ONLY on tap) -->
-  <div id="lumiSheetBackdrop" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="lumiModalTitle">
-    <div class="sheet">
-      <div class="sheet-head">
-        <div class="lumi-header">
-          <img src="assets/lumi/lumi-turquoise.webp" alt="Lumi">
-          <div>
-            <h3 id="lumiModalTitle" data-i18n="lumiTitle">Lumi · Smart Café Assistant</h3>
-            <div class="muted" style="font-size:11.5px;" data-i18n="lumiSub">Official Smart Café Finland Oy guide</div>
-          </div>
-        </div>
-        <button type="button" id="closeLumiSheet" class="close-btn" aria-label="Close">×</button>
-      </div>
-
-      <div class="voice-bar" aria-label="Voice persona">
-        <button type="button" id="voicePinkBtn" class="voice-pill active" data-voice="pink" data-i18n="voicePink">Sakura Pink · Female</button>
-        <button type="button" id="voiceTurqBtn" class="voice-pill" data-voice="turq" data-i18n="voiceTurq">Nordic Turquoise · Male</button>
-        <button type="button" id="voiceSpeakBtn" class="voice-speak-btn" data-i18n="voiceSpeakOff">Voice: Off</button>
-      </div>
-
-      <div id="lumiChatLog" class="chat-log"></div>
-      <div id="lumiQuickChips" class="quick-chips"></div>
-      <form id="lumiForm" class="chat-form">
-        <input type="text" id="lumiInput" data-i18n-ph="lumiInputPh" placeholder="Ask Lumi a question..." autocomplete="off">
-        <button type="submit" data-i18n="lumiSend">Send</button>
-      </form>
-      <div class="legal-foot" data-i18n="lumiLegal"></div>
-    </div>
-  </div>
-
   <script src="../i18n-global.js"></script>
+  <script src="../lumi-brain.js"></script>
   <script src="app.js"></script>
   <script src="shop.js"></script>
   <script src="lumi-stage.js"></script>
