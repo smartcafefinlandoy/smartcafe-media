@@ -199,7 +199,7 @@
   .box-sizes { grid-template-columns: 1.1fr 1fr; align-items: center; }
   .shop-brew { grid-template-columns: 160px 1fr; }
 }
-@media (min-width: 1200px) {
+@media (min-width: 1440px) {
   .app-shell { max-width: 1120px; }
   .shop-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .shop-grid .shop-media { aspect-ratio: 3 / 4; }
@@ -921,7 +921,7 @@ html[data-theme="pink"] .pay-hook .pay-chips span { border-color: rgba(255, 148,
    on every viewport. Narrow grid cards stack the two grind pills and the Details / Add buttons so each gets the full card width. */
 #view-store .shop-grid .shop-grind-btn { white-space: nowrap; }
 #view-store .shop-grid .shop-actions > * { min-width: 0; max-width: 100%; box-sizing: border-box; }
-@media (max-width: 1199px) {
+@media (max-width: 1439px) {
   #view-store .shop-grid .shop-card .shop-grind,
   #view-store .shop-grid .shop-bundle .shop-grind { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; max-width: 100%; box-sizing: border-box; }
   #view-store .shop-grid .shop-grind-btn { width: 100%; min-width: 0; padding-left: 6px; padding-right: 6px; }
