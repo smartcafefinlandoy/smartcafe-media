@@ -30,6 +30,7 @@
   <link rel="stylesheet" href="v10.css">
   <link rel="stylesheet" href="live-lumi.css">
   <link rel="stylesheet" href="i18n-global.css">
+  <link rel="stylesheet" href="payments.css?v=27">
 <style>.sc-soc{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;margin:14px 0 4px}.sc-soc a.sc-si{width:44px;height:44px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 4px rgba(0,0,0,.25),0 4px 14px rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.14);transition:transform .2s,box-shadow .2s}.sc-soc a.sc-si:hover,.sc-soc a.sc-si:focus-visible{transform:translateY(-3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 0 0 2px rgba(0,201,210,.55),0 8px 22px rgba(0,201,210,.35),0 0 18px rgba(255,143,184,.3)}.sc-soc a.sc-si svg{width:24px;height:24px;display:block}@media(max-width:600px){.sc-soc a.sc-si{width:40px;height:40px}.sc-soc a.sc-si svg{width:22px;height:22px}}</style><style>.nav-desktop a.nav-store{padding:6px 12px;border-radius:999px;border:1px solid rgba(0,201,210,.55);background:linear-gradient(135deg,rgba(255,111,165,.18),rgba(0,201,210,.18));color:#fff}.dock{grid-template-columns:repeat(6,1fr)}.dock a,.dock button{text-align:center;white-space:nowrap;min-width:0}@media(max-width:380px){.dock a,.dock button{font-size:.66rem;padding:8px 2px}}.nav-desktop{align-items:center}.nav-desktop a.nav-store{align-self:center;white-space:nowrap;line-height:1.2}@media(min-width:760px) and (max-width:1179px){.site-header{gap:8px;padding-left:12px;padding-right:12px}.nav-desktop{gap:12px}.brand-text{white-space:nowrap}.header-tools{gap:6px}}@media(min-width:760px) and (max-width:1179px){.brand,.brand img{flex-shrink:0}}@media(min-width:760px) and (max-width:979px){.brand-text{display:none}.brand img.logo-round{display:block}.nav-desktop{gap:10px}.nav-desktop a.nav-store{padding:6px 10px}}@media(min-width:760px) and (max-width:979px){.site-header{gap:6px;padding-left:8px;padding-right:8px}.nav-desktop{gap:7px}.nav-desktop a{font-size:.86rem}.header-tools{gap:4px}.header-tools .seg button{padding-left:6px;padding-right:6px;font-size:.74rem}.header-tools .ghost-btn{padding-left:9px;padding-right:9px;font-size:.86rem}.nav-desktop a.nav-store{padding:5px 8px}}</style></head>
 <body>
   <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
@@ -156,6 +157,35 @@
 
     <section class="wrap"><div class="wa-band"><div><h2 data-i18n="waTitle"></h2><p data-i18n="waLead"></p></div><a class="solid-btn" href="https://whatsapp.com/channel/0029Vb9SXZ25vKABP9jiG93D" target="_blank" rel="noopener" data-i18n="waJoin"></a></div></section>
 
+
+    <!-- PR #27: unified payment methods (EN/FI) -->
+    <section class="wrap pm-strip" id="payments" aria-labelledby="pmTitle">
+      <div class="pm-card">
+        <h2 class="pm-title" id="pmTitle"><span class="pm-en">Payment methods</span><span class="pm-fi">Maksutavat</span></h2>
+        <p class="pm-lead"><span class="pm-en">One payment setup for the website, the app and the store.</span><span class="pm-fi">Yhtenäiset maksutavat verkkosivulla, sovelluksessa ja kaupassa.</span></p>
+        <div class="pm-groups">
+          <div class="pm-group">
+            <h3 class="pm-group-title"><span class="pm-en">Finland &amp; Nordics</span><span class="pm-fi">Suomi ja Pohjoismaat</span></h3>
+            <ul class="pm-list">
+              <li><strong>Paytrail</strong><span><span class="pm-en">Finnish online banks, MobilePay, Apple Pay, Visa and Mastercard</span><span class="pm-fi">Suomalaiset verkkomaksut, MobilePay, Apple Pay, Visa ja Mastercard</span></span><em class="pm-pill"><span class="pm-en">Checkout activation pending</span><span class="pm-fi">Kassan käyttöönotto kesken</span></em></li>
+              <li><strong><span class="pm-en">Walk-up contactless</span><span class="pm-fi">Lähimaksu kioskilla</span></strong><span><span class="pm-en">Apple Pay, MobilePay and contactless cards at our kiosks</span><span class="pm-fi">Apple Pay, MobilePay ja lähimaksukortit kioskeillamme</span></span></li>
+            </ul>
+          </div>
+          <div class="pm-group">
+            <h3 class="pm-group-title"><span class="pm-en">Worldwide</span><span class="pm-fi">Maailmanlaajuisesti</span></h3>
+            <ul class="pm-list">
+              <li><strong>Stripe</strong><span><span class="pm-en">Global Visa and Mastercard, Apple Pay and Google Pay</span><span class="pm-fi">Kansainväliset Visa- ja Mastercard-kortit, Apple Pay ja Google Pay</span></span><em class="pm-pill"><span class="pm-en">Checkout activation pending</span><span class="pm-fi">Kassan käyttöönotto kesken</span></em></li>
+              <li><strong>PayPal Business</strong><span><span class="pm-en">International checkout</span><span class="pm-fi">Kansainvälinen verkkomaksu</span></span><em class="pm-pill"><span class="pm-en">Opens as soon as PayPal Business checkout verification is complete</span><span class="pm-fi">Avautuu heti, kun PayPal Business -kassan vahvistus on valmis</span></em></li>
+            </ul>
+          </div>
+        </div>
+        <ul class="pm-chips" aria-label="Payment methods / Maksutavat">
+          <li>Paytrail</li><li>Stripe</li><li>PayPal Business</li><li>Apple Pay</li><li>Google Pay</li><li>MobilePay</li><li><span class="pm-en">Visa &amp; Mastercard</span><span class="pm-fi">Visa ja Mastercard</span></li>
+        </ul>
+        <p class="pm-note"><span class="pm-en">Until online payment opens, pre-order reservations are free of charge and without obligation. Nothing is charged.</span><span class="pm-fi">Kunnes verkkomaksu avautuu, ennakkotilausvaraukset ovat maksuttomia ja sitoumuksettomia. Mitään ei veloiteta.</span></p>
+      </div>
+    </section>
+
     <section class="wrap" id="contact">
       <h2 class="section-title" data-i18n="contactTitle">Contact</h2>
       <p class="section-lead" data-i18n="contactLead"></p>
@@ -235,7 +265,7 @@
       <div class="opt" id="milkOpt"></div>
       <div class="opt" id="syrupOpt"></div>
       <div class="hero-actions">
-        <button class="solid-btn" type="button" id="addBag" data-i18n="addPreview">Add to preview bag</button>
+        <button class="solid-btn" type="button" id="addBag" data-i18n="addPreview">Add to bag</button>
         <button class="ghost-btn" type="button" data-close-sheet data-i18n="close">Close</button>
       </div>
     </div>
@@ -244,7 +274,7 @@
   <div class="sheet" id="bagSheet" hidden>
     <div class="sheet-backdrop" data-close-bag></div>
     <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="bagTitle">
-      <h2 id="bagTitle" data-i18n="bagTitle">Preview bag</h2>
+      <h2 id="bagTitle" data-i18n="bagTitle">Your bag</h2>
       <p class="meta" data-i18n="bagNote"></p>
       <div id="bagList"></div>
       <p><strong data-i18n="bagTotal"></strong> <span id="bagTotal"></span></p>

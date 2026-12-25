@@ -203,14 +203,30 @@
       </div>
     </section>
 
-    <section class="wrap pay" aria-labelledby="payTitle">
+    <section class="wrap pay" id="payments" aria-labelledby="payTitle">
       <div class="glass panel">
-        <h2 id="payTitle" data-t="payTitle">Payment method</h2>
-        <ul class="pay-list">
-          <li><strong>PayPal Business</strong> <span class="pill" data-t="payPaypal">Opens as soon as PayPal Business checkout verification is complete</span></li>
-          <li><strong>Paytrail / Stripe</strong> <span class="pill" data-t="payNext">Coming next</span></li>
+        <h2 id="payTitle" data-t="payTitle">Payment methods</h2>
+        <p class="muted pay-lead" data-t="payLead">One payment setup for the website, the app and the store.</p>
+        <div class="pay-groups">
+          <div class="pay-group">
+            <h3 class="pay-group-title" data-t="payFiTitle">Finland &amp; Nordics</h3>
+            <ul class="pay-list">
+              <li><strong>Paytrail</strong> <span class="pay-desc" data-t="payPaytrailDesc">Finnish online banks, MobilePay, Apple Pay, Visa and Mastercard</span> <span class="pill" data-t="payPending">Checkout activation pending</span></li>
+              <li><strong data-t="payWalkupName">Walk-up contactless</strong> <span class="pay-desc" data-t="payWalkupDesc">Apple Pay, MobilePay and contactless cards at our kiosks</span></li>
+            </ul>
+          </div>
+          <div class="pay-group">
+            <h3 class="pay-group-title" data-t="payWorldTitle">Worldwide</h3>
+            <ul class="pay-list">
+              <li><strong>Stripe</strong> <span class="pay-desc" data-t="payStripeDesc">Global Visa and Mastercard, Apple Pay and Google Pay</span> <span class="pill" data-t="payPending">Checkout activation pending</span></li>
+              <li><strong>PayPal Business</strong> <span class="pay-desc" data-t="payPaypalDesc">International checkout</span> <span class="pill" data-t="payPaypal">Opens as soon as PayPal Business checkout verification is complete</span></li>
+            </ul>
+          </div>
+        </div>
+        <ul class="pay-chips" aria-label="Payment methods / Maksutavat">
+          <li>Paytrail</li><li>Stripe</li><li>PayPal Business</li><li>Apple Pay</li><li>Google Pay</li><li>MobilePay</li><li data-t="payCards">Visa &amp; Mastercard</li>
         </ul>
-        <p class="muted" data-t="payNote">Until online payment opens, pre-order reservations are free of charge and without obligation.</p>
+        <p class="muted" data-t="payNote">Until online payment opens, pre-order reservations are free of charge and without obligation. Nothing is charged.</p>
       </div>
     </section>
 

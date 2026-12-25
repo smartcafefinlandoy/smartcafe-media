@@ -904,3 +904,15 @@ html[data-theme="pink"] .tray-box-size:focus-visible, html[data-theme="pink"] .t
   }
   .box-add-status { padding-inline-end: 64px; }
 }
+
+/* PR #27 — unified payment methods in the /app/ Store */
+.pay-hook .pay-groups { display: grid; grid-template-columns: 1fr; gap: 8px; margin: 4px 0; }
+.pay-hook .pay-group { display: grid; gap: 3px; padding: 8px 10px; border-radius: 12px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(0, 201, 210, 0.28); }
+.pay-hook .pay-group-title { font-weight: 800; font-size: 12.5px; color: #6FE6EC; }
+.pay-hook .pay-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0; }
+.pay-hook .pay-chips span { font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; border: 1px solid rgba(0, 201, 210, 0.45); background: rgba(0, 201, 210, 0.10); }
+.pay-hook .pay-note { display: block; }
+@media (min-width: 720px) { .pay-hook .pay-groups { grid-template-columns: 1fr 1fr; } }
+html[data-theme="pink"] .pay-hook .pay-group { border-color: rgba(255, 148, 190, 0.42); background: rgba(255, 111, 165, 0.06); }
+html[data-theme="pink"] .pay-hook .pay-group-title { color: #FFB3D1; }
+html[data-theme="pink"] .pay-hook .pay-chips span { border-color: rgba(255, 148, 190, 0.5); background: rgba(255, 111, 165, 0.14); }

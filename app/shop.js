@@ -174,7 +174,7 @@
       fName: "Name", fEmail: "Email", fCountry: "Delivery country", fCity: "Delivery city", fPost: "Postal code",
       privacyNote: "Your details stay in your browser and are used only to prepare your pre-order summary. Nothing is charged.",
       reserveBtn: "Reserve pre-order", paypalBtn: "Pay with PayPal",
-      payTitle: "Payment", payPaypal: "PayPal Business checkout opens as soon as verification is complete", payNext: "Coming next",
+      payTitle: "Payment methods", payFiTitle: "Finland & Nordics", payWorldTitle: "Worldwide", payPaytrailDesc: "Finnish online banks, MobilePay, Apple Pay, Visa and Mastercard", payWalkupName: "Walk-up contactless", payWalkupDesc: "Apple Pay, MobilePay and contactless cards at our kiosks", payStripeDesc: "Global Visa and Mastercard, Apple Pay and Google Pay", payPaypalDesc: "International checkout", payPending: "Checkout activation pending", payCards: "Visa & Mastercard", payNote: "Until online payment opens, pre-order reservations are free of charge and without obligation. Nothing is charged.", payPaypal: "PayPal Business checkout opens as soon as verification is complete", payNext: "Checkout activation pending",
       eName: "Please enter your name.", eEmail: "Please enter a valid email address.", eCountry: "Please choose your delivery country.", eCity: "Please enter your delivery city.", ePost: "Please enter your postal code.", eTray: "Please add at least one coffee bag to your pre-order.",
       confirmTitle: "Your pre-order reservation summary",
       confirmLead: "Nothing has been charged and no order has been placed. Send the summary to us by email, or copy it and send it later.",
@@ -252,7 +252,7 @@
       fName: "Nimi", fEmail: "Sähköposti", fCountry: "Toimitusmaa", fCity: "Toimituskaupunki", fPost: "Postinumero",
       privacyNote: "Tietosi pysyvät selaimessasi, ja niitä käytetään vain ennakkotilausyhteenvedon laatimiseen. Mitään ei veloiteta.",
       reserveBtn: "Varaa ennakkotilaus", paypalBtn: "Maksa PayPalilla",
-      payTitle: "Maksu", payPaypal: "PayPal Business -kassa avautuu heti, kun vahvistus on valmis", payNext: "Tulossa seuraavaksi",
+      payTitle: "Maksutavat", payFiTitle: "Suomi ja Pohjoismaat", payWorldTitle: "Maailmanlaajuisesti", payPaytrailDesc: "Suomalaiset verkkomaksut, MobilePay, Apple Pay, Visa ja Mastercard", payWalkupName: "Lähimaksu kioskilla", payWalkupDesc: "Apple Pay, MobilePay ja lähimaksukortit kioskeillamme", payStripeDesc: "Kansainväliset Visa- ja Mastercard-kortit, Apple Pay ja Google Pay", payPaypalDesc: "Kansainvälinen verkkomaksu", payPending: "Kassan käyttöönotto kesken", payCards: "Visa ja Mastercard", payNote: "Kunnes verkkomaksu avautuu, ennakkotilausvaraukset ovat maksuttomia ja sitoumuksettomia. Mitään ei veloiteta.", payPaypal: "PayPal Business -kassa avautuu heti, kun vahvistus on valmis", payNext: "Kassan käyttöönotto kesken",
       eName: "Kirjoita nimesi.", eEmail: "Kirjoita kelvollinen sähköpostiosoite.", eCountry: "Valitse toimitusmaa.", eCity: "Kirjoita toimituskaupunki.", ePost: "Kirjoita postinumero.", eTray: "Lisää vähintään yksi kahvipussi ennakkotilaukseen.",
       confirmTitle: "Ennakkotilausvarauksesi yhteenveto",
       confirmLead: "Mitään ei ole veloitettu eikä tilausta ole tehty. Lähetä yhteenveto meille sähköpostitse tai kopioi se ja lähetä myöhemmin.",
@@ -916,8 +916,22 @@
       '</form>' +
       '<div class="pay-hook" id="payHook" data-paypal-ready="' + (link ? "1" : "0") + '">' +
         '<span class="pay-title">' + esc(t("payTitle")) + '</span>' +
-        '<span class="pay-method"><strong>PayPal Business</strong> <span class="chip">' + esc(link ? t("paypalBtn") : t("payNext")) + '</span></span>' +
-        '<small>' + esc(t("payPaypal")) + '</small>' +
+        '<div class="pay-groups">' +
+          '<div class="pay-group"><span class="pay-group-title">' + esc(t("payFiTitle")) + '</span>' +
+            '<span class="pay-method"><strong>Paytrail</strong> <span class="chip">' + esc(t("payPending")) + '</span></span>' +
+            '<small>' + esc(t("payPaytrailDesc")) + '</small>' +
+            '<span class="pay-method"><strong>' + esc(t("payWalkupName")) + '</strong></span>' +
+            '<small>' + esc(t("payWalkupDesc")) + '</small>' +
+          '</div>' +
+          '<div class="pay-group"><span class="pay-group-title">' + esc(t("payWorldTitle")) + '</span>' +
+            '<span class="pay-method"><strong>Stripe</strong> <span class="chip">' + esc(t("payPending")) + '</span></span>' +
+            '<small>' + esc(t("payStripeDesc")) + '</small>' +
+            '<span class="pay-method"><strong>PayPal Business</strong> <span class="chip">' + esc(link ? t("paypalBtn") : t("payPending")) + '</span></span>' +
+            '<small>' + esc(t("payPaypalDesc")) + ' · ' + esc(t("payPaypal")) + '</small>' +
+          '</div>' +
+        '</div>' +
+        '<div class="pay-chips" aria-label="' + esc(t("payTitle")) + '"><span>Paytrail</span><span>Stripe</span><span>PayPal Business</span><span>Apple Pay</span><span>Google Pay</span><span>MobilePay</span><span>' + esc(t("payCards")) + '</span></div>' +
+        '<small class="pay-note">' + esc(t("payNote")) + '</small>' +
       '</div>';
   }
 
