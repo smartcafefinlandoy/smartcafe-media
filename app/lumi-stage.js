@@ -82,8 +82,10 @@
   var st = { started: false, persona: "pink", muted: false, mode: "idle", recog: null, listening: false, menuOpen: false, typeOpen: false, speakTimer: null, subtitle: "", who: "lumi" };
 
   function $(id) { return document.getElementById(id); }
-  function lang() { return document.documentElement.lang === "fi" ? "fi" : "en"; }
-  function L() { return COPY[lang()]; }
+  var SC_G = window.SC_I18N_GLOBAL;
+  if (SC_G) SC_G.extendLumiCopy(COPY);
+  function lang() { return SC_G ? SC_G.normalize(document.documentElement.lang || SC_G.getLang()) : (document.documentElement.lang === "fi" ? "fi" : "en"); }
+  function L() { return COPY[lang()] || COPY.en; }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 
   var ICON_MIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"></rect><path d="M5.5 11a6.5 6.5 0 0 0 13 0"></path><path d="M12 17.5V21"></path><path d="M8.5 21h7"></path></svg>';
@@ -98,7 +100,7 @@
           '<div class="lf-brand"><span class="lf-live-pill"><span class="lf-dot"></span><span id="lfStatus"></span></span><h2 id="lfTitle"></h2></div>' +
           '<div class="lf-top-actions">' +
             '<div class="lf-seg" role="group" aria-label="Language / Kieli">' +
-              '<button type="button" data-lf-lang="fi">FI</button><span aria-hidden="true">|</span><button type="button" data-lf-lang="en">EN</button>' +
+              '<div class="sc-lang-picker" data-sc-lang-picker></div>' +
             '</div>' +
             '<button type="button" class="lf-icon-btn" id="lfMute" aria-pressed="false"></button>' +
           '</div>' +
@@ -182,7 +184,7 @@
       try {
         window.speechSynthesis.cancel();
         var u = new SpeechSynthesisUtterance(text);
-        u.lang = lang() === "fi" ? "fi-FI" : "en-US";
+        u.lang = SC_G ? SC_G.getBcp47(lang()) : (lang() === "fi" ? "fi-FI" : "en-US");
         u.pitch = st.persona === "pink" ? 1.15 : 0.82;
         u.rate = 0.98;
         var vs = window.speechSynthesis.getVoices() || [];
@@ -433,7 +435,7 @@
   }
   function renderMenu() {
     $("lfMenuScroll").innerHTML = '<div class="lf-menu-grid">' + MENU_IMGS.map(function (m) {
-      return '<figure class="lf-menu-item"><img src="' + m[0] + '" alt="' + esc(m[1][lang()]) + '" loading="lazy"><figcaption>' + esc(m[1][lang()]) + '</figcaption></figure>';
+      return '<figure class="lf-menu-item"><img src="' + m[0] + '" alt="' + esc((m[1][lang()] || m[1].en)) + '" loading="lazy"><figcaption>' + esc((m[1][lang()] || m[1].en)) + '</figcaption></figure>';
     }).join("") + '</div>';
   }
   function setType(open, focus) {
@@ -487,7 +489,7 @@
     var r;
     try { r = new SR(); } catch (e) { micNote("unsupported"); setType(true, true); return; }
     st.recog = r;
-    try { r.lang = lang() === "fi" ? "fi-FI" : "en-US"; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1; } catch (e) {}
+    try { r.lang = SC_G ? SC_G.getBcp47(lang()) : (lang() === "fi" ? "fi-FI" : "en-US"); r.interimResults = true; r.continuous = false; r.maxAlternatives = 1; } catch (e) {}
     r.onstart = function () { if (st.recog !== r) return; st.listening = true; setMode("listening"); $("lfMicBtn").setAttribute("aria-pressed", "true"); };
     r.onresult = function (ev) {
       if (st.recog !== r) return;
@@ -547,9 +549,14 @@
     mb.textContent = st.muted ? "🔇" : "🔊";
     mb.setAttribute("aria-pressed", st.muted ? "true" : "false");
     mb.setAttribute("aria-label", st.muted ? l.unmute : l.mute);
+    if (SC_G) SC_G.mountSelectors($("lfCard"));
+    window.addEventListener("sc:langchange", function () { refresh(); });
     document.querySelectorAll("#lfCard [data-lf-lang]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.lfLang === lang() ? "true" : "false"); });
     setMode(st.mode);
-    if (st.started && st.who === "lumi" && (st.subtitle === COPY.en.intro || st.subtitle === COPY.fi.intro)) setSubtitle(l.intro, "lumi");
+    if (st.started && st.who === "lumi") {
+      var isIntro = Object.keys(COPY).some(function (k) { return COPY[k] && COPY[k].intro === st.subtitle; });
+      if (isIntro) setSubtitle(l.intro, "lumi");
+    }
     if (st.menuOpen) renderMenu();
     if (st.typeOpen) renderChips();
   }

@@ -279,8 +279,10 @@
   var detailId = null;
 
   function $(id) { return document.getElementById(id); }
-  function t(k) { return T[lang][k]; }
-  function L(o) { return o[lang]; }
+  var SC_G = window.SC_I18N_GLOBAL;
+  if (SC_G) SC_G.extendStoreI18n(T, GRINDS);
+  function t(k) { return (T[lang] && T[lang][k]) || T.en[k] || k; }
+  function L(o) { return (o && (o[lang] !== undefined ? o[lang] : o.en)) || ""; }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function find(id) { for (var i = 0; i < ALL.length; i++) if (ALL[i].id === id) return ALL[i]; return null; }
   function bagsPer(id) { return id === BUNDLE.id ? 3 : 1; }
@@ -309,12 +311,12 @@
   ];
   function countryInfo(code) { for (var i = 0; i < COUNTRIES.length; i++) if (COUNTRIES[i].code === code) return COUNTRIES[i]; return null; }
   function zoneOf(code) { var c = countryInfo(code); return c ? c.zone : ""; }
-  function countryLabel(code) { var c = countryInfo(code); return c ? c[lang] : ""; }
+  function countryLabel(code) { var c = countryInfo(code); return c ? (c[lang] || c.en) : ""; }
   function defaultCountryFor(reg) { return reg === "fi" ? "fi" : reg === "eu" ? "eu-other" : "world-other"; }
   function saveCountry() { try { localStorage.setItem(COUNTRY_KEY, country); } catch (e) {} }
   function countryOptions() {
     return '<option value="">' + esc(t("chooseCountry")) + '</option>' + COUNTRIES.map(function (c) {
-      return '<option value="' + c.code + '"' + (c.code === country ? " selected" : "") + '>' + esc(c[lang]) + '</option>';
+      return '<option value="' + c.code + '"' + (c.code === country ? " selected" : "") + '>' + esc((c[lang] || c.en)) + '</option>';
     }).join("");
   }
   function exportSaveBlock(id) {
@@ -375,7 +377,7 @@
     var sel = picks[p.id].grind;
     return '<div class="shop-grind" role="group" aria-label="' + esc(t("grind")) + '">' +
       ["beans", "filter"].map(function (g) {
-        return '<button type="button" class="shop-grind-btn" data-grind="' + g + '" aria-pressed="' + (sel === g ? "true" : "false") + '">' + esc(GRINDS[g][lang]) + '</button>';
+        return '<button type="button" class="shop-grind-btn" data-grind="' + g + '" aria-pressed="' + (sel === g ? "true" : "false") + '">' + esc((GRINDS[g][lang] || GRINDS[g].en)) + '</button>';
       }).join("") + '</div>';
   }
   function qtyControl(p) {
@@ -675,7 +677,7 @@
     $("storeSheetTitle").textContent = t("trayTitle");
     var lines = cart.length ? '<ul class="tray-lines">' + cart.map(function (l, i) {
       var p = find(l.id);
-      return '<li class="tray-line"><span class="tray-name">' + esc(L(p.name)) + '<small>' + esc(GRINDS[l.grind][lang]) + ' · × ' + l.qty + '</small></span>' +
+      return '<li class="tray-line"><span class="tray-name">' + esc(L(p.name)) + '<small>' + esc((GRINDS[l.grind][lang] || GRINDS[l.grind].en)) + ' · × ' + l.qty + '</small></span>' +
         '<button type="button" class="tray-rm" data-rm="' + i + '" aria-label="' + esc(t("remove")) + '">×</button></li>';
     }).join("") + '</ul>' : '<p class="muted">' + esc(t("empty")) + '</p>';
     var R = REGIONS[region];
@@ -746,7 +748,7 @@
     if (!v("rsPost")) { err.textContent = t("ePost"); $("rsPost").focus(); return; }
     var R = REGIONS[region];
     var lines = [t("mHead"), "", t("mName") + ": " + v("rsName"), t("mEmail") + ": " + v("rsEmail"), t("mCountry") + ": " + countryLabel(v("rsCountry")), t("mCity") + ": " + v("rsCity"), t("mPost") + ": " + v("rsPost"), "", t("mItems") + ":"];
-    cart.forEach(function (l) { lines.push("- " + L(find(l.id).name) + " · " + GRINDS[l.grind][lang] + " · × " + l.qty); });
+    cart.forEach(function (l) { lines.push("- " + L(find(l.id).name) + " · " + (GRINDS[l.grind][lang] || GRINDS[l.grind].en) + " · × " + l.qty); });
     lines.push(t("mBags") + ": " + totalBags(), t("mPrice"), t("region") + ": " + L(R.name), t("transit") + ": " + L(R.transit), isWorld() ? t("mVatExport") : t("mVatIncl"));
     if (isWorld()) lines.push(t("mExportSave"), t("recipientPays"));
     if (gift.on) {
@@ -851,6 +853,10 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 
+  window.addEventListener("sc:langchange", function (ev) {
+    lang = (ev && ev.detail && ev.detail.lang) || (SC_G ? SC_G.getLang() : "en");
+    if (window.SCShop) window.SCShop.render();
+  });
   window.SCShop = {
     render: function () { render(); if (sheet().classList.contains("open")) { if (sheetMode === "tray") renderTray(); else if (sheetMode === "detail" && detailId) openDetails(detailId); } },
     config: { get paypalCheckoutUrl() { return PAYPAL_CHECKOUT_URL; } },

@@ -1,0 +1,494 @@
+/* Smart Café Finland Oy — Global Multi-Language Selector & Advantage Card (€0 in-house) */
+
+.sc-lang-picker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  z-index: 60;
+}
+
+.sc-lang-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 201, 210, 0.45);
+  background: rgba(10, 18, 34, 0.72);
+  color: #f4f7fb;
+  font: 700 12px/1 "Outfit", system-ui, -apple-system, sans-serif;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  white-space: nowrap;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 4px 14px rgba(0, 0, 0, 0.25);
+  transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.sc-lang-btn:hover,
+.sc-lang-btn:focus-visible {
+  transform: translateY(-1px);
+  border-color: rgba(0, 201, 210, 0.85);
+  box-shadow: 0 0 0 2px rgba(0, 201, 210, 0.25), 0 6px 18px rgba(0, 0, 0, 0.35);
+  outline: none;
+}
+
+.sc-lang-btn .sc-globe {
+  width: 14px;
+  height: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #5ef2f7;
+  flex-shrink: 0;
+}
+
+.sc-lang-btn .sc-caret {
+  font-size: 9px;
+  opacity: 0.8;
+  transition: transform 0.2s ease;
+}
+
+.sc-lang-picker.open .sc-lang-btn .sc-caret {
+  transform: rotate(180deg);
+}
+
+.sc-lang-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 174px;
+  max-width: min(210px, calc(100vw - 24px));
+  max-height: min(360px, 65vh);
+  overflow-y: auto;
+  padding: 6px;
+  border-radius: 16px;
+  border: 1px solid rgba(0, 201, 210, 0.38);
+  background: rgba(8, 14, 28, 0.94);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 9999;
+}
+
+.sc-lang-picker.open .sc-lang-menu {
+  display: flex;
+}
+
+html[dir="rtl"] .sc-lang-menu {
+  right: auto;
+  left: 0;
+}
+
+.sc-lang-opt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: rgba(244, 247, 251, 0.9);
+  font: 500 13px/1.2 "Outfit", system-ui, -apple-system, sans-serif;
+  cursor: pointer;
+  text-align: start;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.sc-lang-opt:hover,
+.sc-lang-opt:focus-visible {
+  background: rgba(0, 201, 210, 0.16);
+  color: #ffffff;
+  outline: none;
+}
+
+.sc-lang-opt[aria-selected="true"] {
+  background: linear-gradient(135deg, rgba(0, 201, 210, 0.34), rgba(0, 153, 168, 0.28));
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1px rgba(0, 201, 210, 0.55);
+}
+
+.sc-lang-opt .sc-opt-code {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  opacity: 0.85;
+  min-width: 24px;
+}
+
+.sc-lang-opt .sc-opt-native {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sc-lang-opt .sc-opt-check {
+  font-size: 12px;
+  color: #5ef2f7;
+  opacity: 0;
+}
+
+.sc-lang-opt[aria-selected="true"] .sc-opt-check {
+  opacity: 1;
+}
+
+/* Sakura Pink theme cohesion — 100% pure Sakura Pink, zero turquoise leaks */
+html[data-theme="pink"] .sc-lang-btn {
+  border-color: rgba(255, 111, 165, 0.52);
+  background: rgba(28, 10, 22, 0.78);
+}
+
+html[data-theme="pink"] .sc-lang-btn:hover,
+html[data-theme="pink"] .sc-lang-btn:focus-visible {
+  border-color: rgba(255, 111, 165, 0.92);
+  box-shadow: 0 0 0 2px rgba(255, 111, 165, 0.28), 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme="pink"] .sc-lang-btn .sc-globe {
+  color: #ff9bc1;
+}
+
+html[data-theme="pink"] .sc-lang-menu {
+  border-color: rgba(255, 111, 165, 0.45);
+  background: rgba(26, 9, 21, 0.95);
+}
+
+html[data-theme="pink"] .sc-lang-opt:hover,
+html[data-theme="pink"] .sc-lang-opt:focus-visible {
+  background: rgba(255, 111, 165, 0.18);
+}
+
+html[data-theme="pink"] .sc-lang-opt[aria-selected="true"] {
+  background: linear-gradient(135deg, rgba(255, 111, 165, 0.42), rgba(224, 74, 136, 0.34));
+  box-shadow: inset 0 0 0 1px rgba(255, 155, 193, 0.62);
+}
+
+html[data-theme="pink"] .sc-lang-opt .sc-opt-check {
+  color: #ff9bc1;
+}
+
+/* Compact header fit on 360px / 390px iPhones */
+@media (max-width: 440px) {
+  .sc-lang-btn {
+    height: 30px;
+    padding: 0 8px;
+    font-size: 11px;
+    gap: 4px;
+  }
+  .sc-lang-btn .sc-globe {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+/* =====================================================================
+   Prominent Multilingual Advantage Showcase Card (/ and /app/)
+   ===================================================================== */
+.sc-ml-wrap {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.sc-ml-wrap.sc-ml-home {
+  max-width: 1160px;
+  margin: 22px auto 8px;
+  padding: 0 20px;
+}
+
+.sc-ml-wrap.sc-ml-app {
+  margin: 14px 0 16px;
+  padding: 0;
+}
+
+.sc-ml-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  padding: 22px 20px;
+  border: 1px solid rgba(0, 201, 210, 0.34);
+  background:
+    radial-gradient(circle at 12% 10%, rgba(0, 201, 210, 0.16), transparent 52%),
+    radial-gradient(circle at 92% 88%, rgba(0, 165, 190, 0.14), transparent 55%),
+    rgba(9, 17, 33, 0.82);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  color: #f4f7fb;
+}
+
+html[data-theme="pink"] .sc-ml-card {
+  border-color: rgba(255, 111, 165, 0.42);
+  background:
+    radial-gradient(circle at 12% 10%, rgba(255, 111, 165, 0.2), transparent 52%),
+    radial-gradient(circle at 92% 88%, rgba(224, 74, 136, 0.16), transparent 55%),
+    rgba(26, 9, 21, 0.84);
+}
+
+.sc-ml-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.sc-ml-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #7df6fa;
+  background: rgba(0, 201, 210, 0.15);
+  border: 1px solid rgba(0, 201, 210, 0.35);
+}
+
+html[data-theme="pink"] .sc-ml-eyebrow {
+  color: #ffb3d0;
+  background: rgba(255, 111, 165, 0.18);
+  border-color: rgba(255, 111, 165, 0.42);
+}
+
+.sc-ml-title {
+  margin: 0;
+  font-size: clamp(1.2rem, 2.5vw, 1.65rem);
+  line-height: 1.2;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.sc-ml-sub {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: rgba(235, 244, 255, 0.82);
+}
+
+.sc-ml-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 14px;
+}
+
+@media (max-width: 780px) {
+  .sc-ml-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.sc-ml-app .sc-ml-grid {
+  grid-template-columns: 1fr;
+}
+
+.sc-ml-panel {
+  border-radius: 18px;
+  padding: 15px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  background: rgba(255, 255, 255, 0.045);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sc-ml-panel-top {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.sc-ml-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 46px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 12px;
+  font-size: 1.05rem;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  color: #06131c;
+  background: linear-gradient(135deg, #6df5f9, #00c9d2);
+  box-shadow: 0 6px 18px rgba(0, 201, 210, 0.32);
+  flex-shrink: 0;
+}
+
+html[data-theme="pink"] .sc-ml-num {
+  color: #220614;
+  background: linear-gradient(135deg, #ffb0cf, #ff6fa5);
+  box-shadow: 0 6px 18px rgba(255, 111, 165, 0.35);
+}
+
+.sc-ml-panel h3 {
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 1.25;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.sc-ml-panel p {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.48;
+  color: rgba(235, 244, 255, 0.8);
+}
+
+.sc-ml-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 2px;
+}
+
+.sc-ml-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 201, 210, 0.36);
+  background: rgba(8, 17, 32, 0.72);
+  color: rgba(244, 247, 251, 0.92);
+  font: 600 12px/1 "Outfit", system-ui, -apple-system, sans-serif;
+  cursor: pointer;
+  transition: transform 0.16s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.sc-ml-chip:hover,
+.sc-ml-chip:focus-visible {
+  transform: translateY(-1px);
+  border-color: rgba(0, 201, 210, 0.85);
+  background: rgba(0, 201, 210, 0.18);
+  outline: none;
+}
+
+.sc-ml-chip[aria-pressed="true"] {
+  background: linear-gradient(135deg, #00c9d2, #0099a8);
+  border-color: transparent;
+  color: #05131b;
+  font-weight: 800;
+  box-shadow: 0 6px 18px rgba(0, 201, 210, 0.38);
+}
+
+html[data-theme="pink"] .sc-ml-chip {
+  border-color: rgba(255, 111, 165, 0.42);
+  background: rgba(34, 10, 24, 0.76);
+}
+
+html[data-theme="pink"] .sc-ml-chip:hover,
+html[data-theme="pink"] .sc-ml-chip:focus-visible {
+  border-color: rgba(255, 111, 165, 0.92);
+  background: rgba(255, 111, 165, 0.22);
+}
+
+html[data-theme="pink"] .sc-ml-chip[aria-pressed="true"] {
+  background: linear-gradient(135deg, #ff6fa5, #e04a88);
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(255, 111, 165, 0.42);
+}
+
+.sc-ml-chip .sc-chip-code {
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.sc-ml-chip .sc-chip-native {
+  opacity: 0.86;
+  font-weight: 500;
+}
+
+.sc-ml-more {
+  font-size: 0.78rem;
+  color: rgba(235, 244, 255, 0.68);
+}
+
+.sc-ml-kiosk-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sc-ml-kiosk-tag {
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: rgba(235, 244, 255, 0.9);
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* =====================================================================
+   Safe RTL Support for Arabic (AR) — Zero Horizontal Overflow on 360px+
+   ===================================================================== */
+html[dir="rtl"],
+html[dir="rtl"] body {
+  overflow-x: hidden;
+  max-width: 100vw;
+}
+
+html[dir="rtl"] .site-header,
+html[dir="rtl"] .topbar,
+html[dir="rtl"] .header-tools,
+html[dir="rtl"] .topbar-tools,
+html[dir="rtl"] .top-tools {
+  max-width: 100%;
+}
+
+html[dir="rtl"] a[href^="tel:"],
+html[dir="rtl"] a[href^="mailto:"],
+html[dir="rtl"] .sc-ml-num,
+html[dir="rtl"] .sc-chip-code,
+html[dir="rtl"] .sc-opt-code {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* Fix skip-link RTL overflow & 360px store header fit */
+html[dir="rtl"] .skip:not(:focus) {
+  left: auto !important;
+  right: auto !important;
+  clip: rect(0 0 0 0) !important;
+  clip-path: inset(50%) !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  white-space: nowrap !important;
+}
+
+@media (max-width: 390px) {
+  .topbar {
+    gap: 6px !important;
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+  .top-tools {
+    gap: 5px !important;
+  }
+  .top-tools .cart-badge {
+    padding: 6px 8px !important;
+    font-size: 11px !important;
+  }
+  .top-tools .theme-seg button {
+    padding: 5px 6px !important;
+    font-size: 11px !important;
+  }
+}
+
+.sc-ml-wrap { scroll-margin-top: 84px; }

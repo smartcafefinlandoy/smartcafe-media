@@ -2,9 +2,11 @@
   "use strict";
 
   var SC = window.SC;
+  var G = window.SC_I18N_GLOBAL;
+  if (G) G.extendHomeI18n(SC);
   var A = SC.ASSETS;
   var store = {
-    lang: localStorage.getItem("sc-lang") || ((navigator.language || "").toLowerCase().indexOf("fi") === 0 ? "fi" : "en"),
+    lang: G ? G.getLang() : (localStorage.getItem("sc-lang") || ((navigator.language || "").toLowerCase().indexOf("fi") === 0 ? "fi" : "en")),
     theme: localStorage.getItem("sc-theme-v5") || localStorage.getItem("smartcafe_theme") || "pink",
     voice: localStorage.getItem("sc-voice") === "1",
     bag: []
@@ -21,7 +23,7 @@
   var BLOCK_VOICE = /alex|fred|daniel|mikko|male|man\b|robot|espeak|compact|microsoft david|microsoft mark|google uk english male|cellos|junior|ralph|bruce|albert|bahh|bells|boing|bubbles|deranged|good news|hysterical|pipe organ|trinoids|whisper|zarvox|bad news/i;
   var PREFER_VOICE = ["samantha", "nora", "satu", "noora", "enhanced", "natural", "premium", "female", "woman", "satu"];
 
-  function t(key) { return SC.I18N[store.lang][key] || SC.I18N.en[key] || key; }
+  function t(key) { return (SC.I18N[store.lang] && SC.I18N[store.lang][key]) || SC.I18N.en[key] || key; }
   function euro(n) {
     return store.lang === "fi" ? n.toFixed(2).replace(".", ",") + " €" : "€" + n.toFixed(2);
   }
@@ -96,8 +98,10 @@
   }
 
   function setLang(lang) {
-    store.lang = lang === "fi" ? "fi" : "en";
+    store.lang = G ? G.normalize(lang) : (lang === "fi" ? "fi" : "en");
+    if (G && G.getLang() !== store.lang) { G.setLang(store.lang); return; }
     localStorage.setItem("sc-lang", store.lang);
+    localStorage.setItem("smartcafe_lang", store.lang);
     applyI18n();
     renderStatic();
     renderMenu();
@@ -150,7 +154,7 @@
 
     var chips = '<button class="chip" type="button" data-filter="all" aria-pressed="' + (filter === "all") + '">' + t("filterAll") + "</button>";
     SC.CATEGORIES.forEach(function (cat) {
-      chips += '<button class="chip" type="button" data-filter="' + cat.id + '" aria-pressed="' + (filter === cat.id) + '">' + cat[store.lang] + "</button>";
+      chips += '<button class="chip" type="button" data-filter="' + cat.id + '" aria-pressed="' + (filter === cat.id) + '">' + (cat[store.lang] || cat.en) + "</button>";
     });
     
   }
@@ -169,7 +173,7 @@
     if (!$("menuGrid")) return;
     var q = query.trim().toLowerCase();
     var items = SC.MENU.filter(function (d) {
-      var copy = d[store.lang];
+      var copy = d[store.lang] || d.en;
       var hay = (copy.name + " " + copy.desc + " " + d.en.name + " " + d.fi.name).toLowerCase();
       return (filter === "all" || d.cat === filter) && (!q || hay.indexOf(q) !== -1);
     });
@@ -178,7 +182,7 @@
       return;
     }
     $("menuGrid").innerHTML = items.map(function (d) {
-      var copy = d[store.lang];
+      var copy = d[store.lang] || d.en;
       return '<article class="drink">' +
         '<img src="' + drinkImg(d) + '" alt="' + copy.name + '" loading="lazy" width="92" height="92">' +
         "<div><h3>" + copy.name + "</h3>" +
@@ -212,7 +216,7 @@
 
   function paintCustomizer() {
     var d = currentDrink;
-    var copy = d[store.lang];
+    var copy = d[store.lang] || d.en;
     $("customTitle").textContent = copy.name;
     $("customPrice").textContent = t("opening") + " " + euro(d.open) + " · " + t("vatNote");
     var temps = d.temps.map(function (id) {
@@ -264,7 +268,7 @@
     $("bagList").innerHTML = store.bag.map(function (item, idx) {
       var d = SC.MENU.filter(function (x) { return x.id === item.id; })[0];
       total += d.open;
-      var copy = d[store.lang];
+      var copy = d[store.lang] || d.en;
       var tempLabel = item.temp === "light" ? t("tempLight") : item.temp === "iced" ? t("tempIced") : t("tempHot");
       var sugarMap = { none: t("sugarNone"), less: t("sugarLess"), std: t("sugarStd"), more: t("sugarMore") };
       var milkMap = { none: t("milkNone"), whole: t("milkWhole"), oat: t("milkOat") };
@@ -329,7 +333,7 @@
     var u = new SpeechSynthesisUtterance(text);
     u.rate = 0.95;
     u.pitch = 1.18;
-    u.lang = store.lang === "fi" ? "fi-FI" : "en-US";
+    u.lang = G ? G.getBcp47(store.lang) : (store.lang === "fi" ? "fi-FI" : "en-US");
     var voice = pickVoice();
     if (voice) u.voice = voice;
     window.speechSynthesis.speak(u);
@@ -478,4 +482,8 @@
   setTheme(store.theme);
   setLang(store.lang);
   saveBag();
+  window.addEventListener("sc:langchange", function (ev) {
+    var next = (ev && ev.detail && ev.detail.lang) || (G ? G.getLang() : "en");
+    if (store.lang !== next) setLang(next);
+  });
 })();

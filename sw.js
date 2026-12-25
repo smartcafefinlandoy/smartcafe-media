@@ -1,4 +1,4 @@
-const CACHE = "smart-cafe-v13-legal-footer";
+const CACHE = "smart-cafe-v14-global-languages";
 const SHELL = [
   "./",
   "./index.html",
@@ -16,6 +16,8 @@ const SHELL = [
   "./v9-lumi.js",
   "./ambient-music.js",
   "./legal-footer.js",
+  "./i18n-global.css",
+  "./i18n-global.js",
   "./data.js",
   "./manifest.webmanifest",
   "./assets/foam-print-lumi.webp",
