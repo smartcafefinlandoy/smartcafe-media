@@ -1244,3 +1244,242 @@ html[data-theme="pink"] .petal svg { width: 100%; height: 100%; display: block; 
     animation: none !important;
   }
 }
+
+
+/* ==========================================================================
+   3D ROTATING SHOWCASE & INTERACTIVE FLIP-CARDS (/app/ Home + Menu Tab)
+   Matches smartcafe.fi 3D craft · 60fps iPhone Safari · Turquoise & Pink themes
+   ========================================================================== */
+.hero-showcase .cup-stage {
+  perspective: 900px;
+  transform-style: preserve-3d;
+  --tilt-rx: 0deg;
+  --tilt-ry: 0deg;
+  transform: perspective(900px) rotateX(var(--tilt-rx)) rotateY(var(--tilt-ry));
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+  will-change: transform;
+}
+.hero-showcase .cup-stage img {
+  animation: cupTurntable3d 6.4s ease-in-out infinite;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.hero-showcase .cup-stage:nth-child(2) img {
+  animation-delay: -3.2s;
+}
+
+@keyframes cupTurntable3d {
+  0%, 100% {
+    transform: perspective(700px) rotateY(-11deg) rotateX(1.5deg) translateY(0px);
+  }
+  50% {
+    transform: perspective(700px) rotateY(11deg) rotateX(-1.5deg) translateY(-4px);
+  }
+}
+
+.drink-card.drink-flip {
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  perspective: 1000px;
+  cursor: pointer;
+  min-height: 248px;
+  --tilt-rx: 0deg;
+  --tilt-ry: 0deg;
+  -webkit-tap-highlight-color: transparent;
+}
+.drink-card.drink-flip:focus-visible {
+  outline: 2px solid var(--turquoise);
+  outline-offset: 3px;
+  border-radius: 20px;
+}
+.drink-flip-inner {
+  position: relative;
+  display: grid;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: rotateX(var(--tilt-rx)) rotateY(var(--tilt-ry));
+  will-change: transform;
+}
+.drink-card.drink-flip.is-flipped .drink-flip-inner {
+  transform: rotateY(180deg);
+}
+.drink-face {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 20px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: var(--glass);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+.drink-card.drink-flip:hover .drink-face-front,
+.drink-card.drink-flip:focus-within .drink-face-front {
+  border-color: rgba(0, 201, 210, 0.48);
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.44), 0 0 22px rgba(0, 201, 210, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+.drink-face-front .drink-thumb {
+  position: relative;
+  height: 126px;
+  margin-bottom: 6px;
+  overflow: visible;
+}
+.cup-3d-stage {
+  perspective: 700px;
+  transform-style: preserve-3d;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cup-3d-stage img {
+  max-height: 112px;
+  max-width: 100%;
+  object-fit: contain;
+  animation: cupTurntable3d 5.8s ease-in-out infinite;
+  animation-delay: var(--card-delay, 0s);
+  will-change: transform;
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.62));
+}
+.flip-hint {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: rgba(235, 250, 255, 0.88);
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(6, 12, 24, 0.66);
+  border: 1px solid rgba(0, 201, 210, 0.36);
+  pointer-events: none;
+}
+
+.drink-face-back {
+  transform: rotateY(180deg);
+  background: linear-gradient(155deg, rgba(11, 20, 42, 0.94), rgba(6, 10, 22, 0.96));
+  border-color: rgba(0, 201, 210, 0.48);
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.52), 0 0 24px rgba(0, 201, 210, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  gap: 6px;
+}
+.drink-back-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.drink-back-head .temp-tag {
+  font-size: 9.5px;
+  padding: 2px 7px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.drink-back-title {
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #fff;
+}
+.drink-back-desc {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.38;
+  color: rgba(226, 236, 255, 0.9);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.drink-back-meta {
+  display: grid;
+  gap: 3px;
+  font-size: 10px;
+  line-height: 1.32;
+  color: var(--muted);
+  padding: 6px 7px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.drink-back-meta strong {
+  color: #BFF6F8;
+  font-weight: 700;
+}
+.drink-back-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+.drink-back-btn {
+  min-height: 32px;
+  padding: 5px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 201, 210, 0.42);
+  background: rgba(0, 201, 210, 0.14);
+  color: #EBFBFF;
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+.drink-back-btn.drink-details-btn {
+  background: linear-gradient(135deg, var(--turquoise), #3CE7EE);
+  color: #031518;
+  border-color: transparent;
+}
+
+/* Cherry Blossom Pink theme sync for 3D flip cards */
+html[data-theme="pink"] .drink-card.drink-flip:hover .drink-face-front,
+html[data-theme="pink"] .drink-card.drink-flip:focus-within .drink-face-front,
+html[data-theme="pink"] .drink-face-back {
+  border-color: rgba(255, 111, 165, 0.54);
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.46), 0 0 24px rgba(255, 111, 165, 0.22), inset 0 1px 0 rgba(255, 220, 236, 0.22);
+}
+html[data-theme="pink"] .drink-face-back {
+  background: linear-gradient(155deg, rgba(36, 12, 28, 0.95), rgba(18, 7, 16, 0.97));
+}
+html[data-theme="pink"] .flip-hint {
+  border-color: rgba(255, 111, 165, 0.48);
+  color: #FFE0EC;
+}
+html[data-theme="pink"] .drink-back-meta strong {
+  color: #FFB8D4;
+}
+html[data-theme="pink"] .drink-back-btn {
+  border-color: rgba(255, 111, 165, 0.48);
+  background: rgba(255, 111, 165, 0.16);
+  color: #FFF0F6;
+}
+html[data-theme="pink"] .drink-back-btn.drink-details-btn {
+  background: linear-gradient(135deg, #FF6FA5, #FFA3C7);
+  color: #1c0511;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-showcase .cup-stage,
+  .hero-showcase .cup-stage img,
+  .cup-3d-stage img {
+    animation: none !important;
+    transform: none !important;
+  }
+  .drink-flip-inner {
+    transition: none !important;
+  }
+}

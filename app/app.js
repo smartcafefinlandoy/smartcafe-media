@@ -119,6 +119,13 @@ const I18N = {
     statusVal: "Planned menu — not yet on sale. Price to be confirmed before launch. 0 open locations yet (coming soon to Uusimaa).",
     btnHot: "Hot (Paper cup)",
     btnIced: "Iced (Clear cup)",
+    tapToFlip: "Tap to flip",
+    flipBack: "Flip back",
+    fullInfo: "Details",
+    lblIngShort: "Ingredients",
+    lblAllergShort: "Allergens",
+    lblCupShort: "Serve",
+    ingConfirmedBeforeLaunch: "The full ingredient list is confirmed before launch.",
     quickQs: [
       { label: "30 drinks & combos", q: "Tell me about the menu" },
       { label: "Coffee store & Paytrail", q: "Tell me about the coffee store" },
@@ -245,6 +252,13 @@ const I18N = {
     statusVal: "Suunniteltu menu — ei vielä myynnissä. Hinta vahvistetaan ennen avausta. 0 avointa sijaintia vielä (tulossa Uudellemaalle).",
     btnHot: "Kuuma (Kartonkikuppi)",
     btnIced: "Jääjuoma (Kirkas kuppi)",
+    tapToFlip: "Käännä",
+    flipBack: "Takaisin",
+    fullInfo: "Lisätiedot",
+    lblIngShort: "Ainesosat",
+    lblAllergShort: "Allergeenit",
+    lblCupShort: "Kuppi",
+    ingConfirmedBeforeLaunch: "Täydellinen ainesosaluettelo vahvistetaan ennen avaamista.",
     quickQs: [
       { label: "30 juomaa & yhdistelmät", q: "Kerro menusta" },
       { label: "Kahvikauppa & Paytrail", q: "Kerro kahvikaupasta" },
@@ -400,6 +414,28 @@ function switchTab(tab) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
+const prefersReducedMotion = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function bindSpatialTilt(el) {
+  if (!el || el.dataset.tiltBound === "1") return;
+  el.dataset.tiltBound = "1";
+  el.addEventListener("pointermove", (ev) => {
+    if (prefersReducedMotion() || el.classList.contains("is-flipped")) return;
+    const r = el.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const nx = (ev.clientX - r.left) / r.width - 0.5;
+    const ny = (ev.clientY - r.top) / r.height - 0.5;
+    el.style.setProperty("--tilt-ry", (nx * 14).toFixed(2) + "deg");
+    el.style.setProperty("--tilt-rx", (-ny * 10).toFixed(2) + "deg");
+  });
+  const reset = () => {
+    el.style.setProperty("--tilt-rx", "0deg");
+    el.style.setProperty("--tilt-ry", "0deg");
+  };
+  el.addEventListener("pointerleave", reset);
+  el.addEventListener("pointercancel", reset);
+}
+
 function getCategories() {
   const seen = new Map();
   for (const d of DRINKS) {
@@ -430,26 +466,88 @@ function renderMenu() {
   grid.innerHTML = "";
   const filtered = state.category === "ALL" ? DRINKS : DRINKS.filter((d) => d.ce === state.category);
 
-  for (const d of filtered) {
+  const fi = state.lang === "fi";
+  filtered.forEach((d, idx) => {
     const card = document.createElement("article");
-    card.className = "drink-card";
-    card.onclick = () => openDrinkModal(d);
+    card.className = "drink-card drink-flip";
+    card.dataset.drinkId = String(d.id);
+    card.style.setProperty("--card-delay", ((idx % 6) * -0.9).toFixed(1) + "s");
+    card.setAttribute("tabindex", "0");
+    card.setAttribute("role", "group");
+    card.setAttribute("aria-expanded", "false");
+    const name = fi ? d.fi : d.en;
+    card.setAttribute("aria-label", name + " — " + t("tapToFlip"));
     const thumbImg = d.ice && (d.en.toLowerCase().includes("matcha") || d.en.toLowerCase().includes("strawberry") || d.en.toLowerCase().includes("mango"))
       ? d.icedImg
       : d.hotImg;
     card.innerHTML = `
-      <div class="drink-thumb"><img src="${thumbImg}" alt="${state.lang === "fi" ? d.fi : d.en}"></div>
-      <div>
-        <div class="drink-name">${state.lang === "fi" ? d.fi : d.en}</div>
-        <div class="drink-meta">
-          <span class="temp-tag ${d.ice ? "" : "hot-only"}">${d.ice ? t("hotOrIced") : t("hotOnly")}</span>
-          <span>${t("tbdPrice")}</span>
+      <div class="drink-flip-inner">
+        <div class="drink-face drink-face-front">
+          <div class="drink-thumb">
+            <div class="cup-3d-stage">
+              <img src="${thumbImg}" alt="${name}" decoding="async">
+            </div>
+            <span class="flip-hint" aria-hidden="true">↻ ${t("tapToFlip")}</span>
+          </div>
+          <div class="drink-front-info">
+            <div class="drink-name">${name}</div>
+            <div class="drink-meta">
+              <span class="temp-tag ${d.ice ? "" : "hot-only"}">${d.ice ? t("hotOrIced") : t("hotOnly")}</span>
+              <span>${t("tbdPrice")}</span>
+            </div>
+          </div>
+          <div class="wellness-row" aria-label="${t("lblWellness")}">${wellnessBadges(d, false)}</div>
+        </div>
+        <div class="drink-face drink-face-back">
+          <div class="drink-back-head">
+            <div class="drink-back-title">${name}</div>
+            <span class="temp-tag ${d.ice ? "" : "hot-only"}">${d.ice ? t("hotOrIced") : t("hotOnly")}</span>
+          </div>
+          <p class="drink-back-desc">${fi ? d.descFi : d.descEn}</p>
+          <div class="drink-back-meta">
+            <div><strong>${t("lblIngShort")}:</strong> ${t("ingConfirmedBeforeLaunch")}</div>
+            <div><strong>${t("lblAllergShort")}:</strong> ${fi ? d.allergFi : d.allergEn}</div>
+            <div><strong>${t("lblCupShort")}:</strong> ${fi ? d.cupFi : d.cupEn}</div>
+          </div>
+          <div class="drink-back-actions">
+            <button type="button" class="drink-back-btn drink-flip-back-btn" data-flip-back="1">↺ ${t("flipBack")}</button>
+            <button type="button" class="drink-back-btn drink-details-btn" data-open-detail="1">${t("fullInfo")}</button>
+          </div>
         </div>
       </div>
-      <div class="wellness-row" aria-label="${t("lblWellness")}">${wellnessBadges(d, false)}</div>
     `;
+    const toggleFlip = (force) => {
+      const next = typeof force === "boolean" ? force : !card.classList.contains("is-flipped");
+      card.classList.toggle("is-flipped", next);
+      card.setAttribute("aria-expanded", next ? "true" : "false");
+      if (next) {
+        card.style.setProperty("--tilt-rx", "0deg");
+        card.style.setProperty("--tilt-ry", "0deg");
+      }
+    };
+    card.addEventListener("click", (ev) => {
+      if (ev.target.closest("[data-open-detail]")) {
+        ev.stopPropagation();
+        openDrinkModal(d);
+        return;
+      }
+      if (ev.target.closest("[data-flip-back]")) {
+        ev.stopPropagation();
+        toggleFlip(false);
+        return;
+      }
+      toggleFlip();
+    });
+    card.addEventListener("keydown", (ev) => {
+      if (ev.target !== card) return;
+      if (ev.key === "Enter" || ev.key === " ") {
+        ev.preventDefault();
+        toggleFlip();
+      }
+    });
+    bindSpatialTilt(card);
     grid.appendChild(card);
-  }
+  });
 }
 
 function openDrinkModal(drink) {
@@ -730,6 +828,7 @@ function init() {
   renderDrop();
   document.getElementById("dropClaimBtn").onclick = claimDrop;
   document.getElementById("refCopyBtn").onclick = copyReferral;
+  document.querySelectorAll(".hero-showcase .cup-stage").forEach(bindSpatialTilt);
 }
 
 document.addEventListener("DOMContentLoaded", init);
