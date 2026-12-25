@@ -478,7 +478,8 @@ function renderMenu() {
     card.setAttribute("tabindex", "0");
     card.setAttribute("role", "group");
     card.setAttribute("aria-expanded", "false");
-    const name = fi ? d.fi : d.en;
+    const padId = String(d.id).padStart(2, "0");
+    const name = fi ? d.fi : (SC_G && SC_G.drinkName ? SC_G.drinkName(padId, state.lang, d.en) : d.en);
     card.setAttribute("aria-label", name + " — " + t("tapToFlip"));
     const thumbImg = d.ice && (d.en.toLowerCase().includes("matcha") || d.en.toLowerCase().includes("strawberry") || d.en.toLowerCase().includes("mango"))
       ? d.icedImg
@@ -564,10 +565,12 @@ function renderDrinkModal() {
   const d = state.activeDrink;
   if (!d) return;
   const fi = state.lang === "fi";
-  document.getElementById("modalDrinkName").textContent = fi ? d.fi : d.en;
+  const mPadId = String(d.id).padStart(2, "0");
+  const mName = fi ? d.fi : (SC_G && SC_G.drinkName ? SC_G.drinkName(mPadId, state.lang, d.en) : d.en);
+  document.getElementById("modalDrinkName").textContent = mName;
   document.getElementById("modalDrinkCat").textContent = fi ? d.c : d.ce;
   document.getElementById("modalCupImg").src = state.activeTemp === "iced" && d.ice ? d.icedImg : d.hotImg;
-  document.getElementById("modalCupImg").alt = fi ? d.fi : d.en;
+  document.getElementById("modalCupImg").alt = mName;
 
   const tempRow = document.getElementById("modalTempToggle");
   tempRow.innerHTML = "";

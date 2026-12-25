@@ -105,3 +105,21 @@ html[data-theme=turquoise] .scv,.sc-root[data-sc-theme=turquoise] .scv{--ac:#00C
 @media(max-width:760px) and (max-height:700px){.scv .note{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}.scv h1{font-size:25px}}
 @media(min-width:761px) and (max-height:780px){.scv .copy{bottom:82px}.scv .notes{bottom:84px}.scv .notes li{padding:5px 0}.scv h1{font-size:28px;margin:7px 0 6px}.scv .note{font-size:14.5px}.scv .buy{margin-top:12px}.scv .bar{bottom:16px}}
 @media(prefers-reduced-motion:reduce){.scv .hero{scroll-behavior:auto}}
+
+/* PR #19: Clean Arabic RTL typography & punctuation inside #scv-hero */
+html[dir="rtl"] #scv-copy,
+html[dir="rtl"] #scv-head,
+html[dir="rtl"] #scv-name,
+html[dir="rtl"] #scv-note,
+html[dir="rtl"] #scv-notelist,
+html[dir="rtl"] #scv-sheet {
+  direction: rtl;
+  unicode-bidi: isolate;
+}
+html[dir="rtl"] #scv-head {
+  text-wrap: balance;
+  letter-spacing: 0;
+}
+html[dir="rtl"] #scv-line {
+  direction: ltr;
+}

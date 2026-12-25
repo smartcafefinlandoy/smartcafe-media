@@ -1111,20 +1111,34 @@
   /* ---------- Conversation & Shared Menu Canvas ---------- */
   function isIntroText(text) {
     var t = String(text || "").trim();
-    return t === COPY.en.intro || t === COPY.fi.intro;
+    return Object.keys(COPY).some(function (k) { return COPY[k] && COPY[k].intro === t; });
+  }
+  function locDrinkName(d, lang) {
+    if (!d) return "";
+    if (lang === "fi" && d.fi) return d.fi;
+    if (lang === "en") return d.en;
+    if (window.SC_I18N_GLOBAL && typeof window.SC_I18N_GLOBAL.drinkName === "function") {
+      return window.SC_I18N_GLOBAL.drinkName(d.id, lang, d.en);
+    }
+    return d.en;
+  }
+  function formatCanvasCount(L, n) {
+    if (typeof L.canvasCount === "function") return L.canvasCount(n);
+    if (typeof L.canvasCount === "string") return L.canvasCount.replace(/\{n\}/g, String(n));
+    return n + (n === 1 ? " drink" : " drinks");
   }
 
   function renderCanvas() {
     var L = (COPY[state.lang] || COPY.en);
     canvasTitleEl.textContent = state.canvasIsMatches ? L.canvasMatches : L.canvasFeatured;
-    canvasCountEl.textContent = L.canvasCount(state.activeDrinks.length);
+    canvasCountEl.textContent = formatCanvasCount(L, state.activeDrinks.length);
     canvasNoteEl.textContent = L.canvasNote;
 
     drinkGridEl.innerHTML = state.activeDrinks.map(function (id) {
       var d = byId(id);
       if (!d) return "";
       var w = WELLNESS[id] || { s: "classic", c: "medium", oat: false };
-      var nm = state.lang === "fi" ? d.fi : d.en;
+      var nm = locDrinkName(d, state.lang);
       var serve = id === "pk" ? L.serveIced : d.multi ? L.serveMulti : L.serveHot;
       return (
         '<button type="button" class="ll-drink-card" data-ll-drink="' + id + '">' +
@@ -1148,7 +1162,7 @@
     state.detailId = id;
     var L = (COPY[state.lang] || COPY.en);
     var w = WELLNESS[id] || { s: "classic", c: "medium", oat: false };
-    var nm = state.lang === "fi" ? d.fi : d.en;
+    var nm = locDrinkName(d, state.lang);
     var desc = state.lang === "fi" ? d.dfi : d.den;
     var serve = id === "pk" ? L.serveIced : d.multi ? L.serveMulti : L.serveHot;
     var priceStr = d.price ? ("€" + d.price.toFixed(2).replace(".", ",")) : L.tbc;

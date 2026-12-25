@@ -7,32 +7,132 @@ function u(n){return (window.SCX_IMG&&SCX_IMG[n])||BASE+n}
 var calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
 var GLOW={pk:"#F9A8D4","01":"#D9924A","02":"#A8623A","03":"#E3B98A","04":"#E2BC8F","05":"#D39A63","06":"#DB9A5A","07":"#D9C4B0","08":"#DE9F63","09":"#DB9A5A","10":"#C99462","11":"#E8963A","12":"#E8BE94","13":"#C98B55","14":"#E59A4C","15":"#8B5CF6","16":"#F0912B","17":"#C97C46","18":"#B9684A","19":"#7DBB4B","20":"#8CC152","21":"#34D399","22":"#FB5C7C","23":"#FFB020","24":"#B4D98A","25":"#7ED88B","26":"#C9A227","27":"#E6C7A5","28":"#B8643C","29":"#C08058","30":"#B9744D"};
 var ORDER=["pk","21","16","06","22","15","09","23","01","26","11","19","10","03","18","30","12","02","20","17","14","25","08","05","24","04","28","13","07","27","29"];
-var FOAM=["03","04","05","06","07","08","09","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30"];var HOTPIC=["01","03","04","06","07","08","09","17","19","27","29","30"],MATCHA=["19","20","21","22","23","24","25","26"];
+var FOAM=["03","04","05","06","07","08","09","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30"];
+var HOTPIC=["01","03","04","06","07","08","09","17","19","27","29","30"],MATCHA=["19","20","21","22","23","24","25","26"];
+var SUPPORTED=["en","fi","sv","de","fr","es","ja","ko","zh","ar"];
+var COMMA_LANGS={fi:1,sv:1,de:1,fr:1,es:1};
 var T={
 en:{word:"Barista",barH:"One Barista. Two colours.",barP:"Every cup is made behind glass, in full view.",
  pink:"Sakura Pink",turquoise:"Nordic Turquoise",both:"Side by side",edition:"Barista edition",
  cPink:"Sakura Pink Edition",cPinkP:"Cherry blossom details, with Pink Lumi on the glowing ledge.",cTurq:"Nordic Turquoise Edition",cTurqP:"Our signature turquoise, with Lumi in a matching hat and scarf.",
  s:[["24/7","Self-automated"],["~55 s","Average fresh brew"],["30","Hot & iced drinks"],["Uusimaa","First pilot coming soon"]],
- greet:"Hi, we're Lumi from Smart Café. From the happiest country in the world, Finland.",ask:"Ask Lumi",lang:"Ask Lumi in 32 languages.",
+ greet:"Hi, we're Lumi from Smart Café. From the happiest country in the world, Finland.",ask:"Ask Lumi",lang:"40+ kiosk languages · 10 live now.",
  drH:"Hot & Iced Collection",drP:"Our planned menu, from a quiet espresso to layered iced matcha.",f:{all:"All",iced:"Iced",hot:"Hot",matcha:"Matcha"},filter:"Filter drinks",
  search:"Search drinks",none:"No drinks match that search.",more:"Show the full menu",less:"Show fewer",hot:"Hot",multi:"Hot, light ice or iced",iced:"Iced",tbc:"Price to be confirmed",op:"at opening",custom:"Customise",close:"Close",serve:"Served",reg:"Planned price",opn:"Planned opening price",
+ foamPill:"3D Foam Print",foamDesc:"3D Edible Foam Printing available on hot foam drinks — add Lumi, your logo, or a custom photo.",
  fine:"Planned selection, 0 open locations yet. Prices include 13.5% VAT and are confirmed before opening."},
 fi:{word:"Barista",barH:"Yksi Barista. Kaksi väriä.",barP:"Jokainen kuppi valmistuu lasin takana, näkyvillä.",
  pink:"Sakura-pinkki",turquoise:"Pohjoisen turkoosi",both:"Rinnakkain",edition:"Baristan väri",
- cPink:"Sakura-pinkki Barista",cPinkP:"Kirsikankukkia, ja Pinkki Lumi hohtavalla reunuksella.",cTurq:"Pohjoisen turkoosi Barista",cTurqP:"Tunnusvärimme turkoosi, ja Lumi samansävyisessä pipossa ja huivissa.",
- s:[["24/7","Täysin automaattinen"],["~55 s","Keskimääräinen valmistus"],["30","Kuumaa ja jääjuomaa"],["Uusimaa","Ensimmäinen pilotti tulossa"]],
- greet:"Hei, me olemme Lumi Smart Cafesta, maailman onnellisimmasta maasta, Suomesta.",ask:"Kysy Lumilta",lang:"Kysy Lumilta 32 kielellä.",
+ cPink:"Sakura Pink Edition",cPinkP:"Kirsikankukkien sävyt ja Pink Lumi valaistulla reunalla.",cTurq:"Nordic Turquoise Edition",cTurqP:"Tunnusomainen turkoosimme sekä Lumi pipo ja huivi yllään.",
+ s:[["24/7","Itsenäinen"],["~55 s","Tuore kuppi"],["30","Kuumat ja jäiset"],["Uusimaa","Ensimmäinen pilotti tulossa"]],
+ greet:"Hei, olemme Lumi Smart Cafésta. Maailman onnellisimmasta maasta, Suomesta.",ask:"Kysy Lumilta",lang:"40+ kioskin kieltä · 10 livenä nyt.",
  drH:"Kuumat ja jäiset juomat",drP:"Suunniteltu valikoimamme rauhallisesta espressosta kerrokselliseen jäämatchaan.",f:{all:"Kaikki",iced:"Jäiset",hot:"Kuumat",matcha:"Matcha"},filter:"Suodata juomia",
  search:"Hae juomia",none:"Hakua vastaavia juomia ei löytynyt.",more:"Näytä koko valikoima",less:"Näytä vähemmän",hot:"Kuuma",multi:"Kuuma, vähän jäätä tai jäillä",iced:"Jäillä",tbc:"Hinta vahvistetaan",op:"avaushinta",custom:"Muokkaa",close:"Sulje",serve:"Tarjoilu",reg:"Suunniteltu hinta",opn:"Suunniteltu avaushinta",
- fine:"Suunniteltu valikoima, 0 avointa toimipistettä vielä. Hinnat sis. ALV 13,5 % ja vahvistetaan ennen avausta."}};
+ foamPill:"3D-vaahtoprintti",foamDesc:"3D-vaahtoprintti saatavilla kuumiin maitovaahtojuomiin — lisää Lumi, oma logo tai kuva.",
+ fine:"Suunniteltu valikoima, 0 avointa toimipistettä vielä. Hinnat sis. ALV 13,5 % ja vahvistetaan ennen avausta."},
+sv:{word:"Barista",barH:"En Barista. Två färger.",barP:"Varje kopp bryggs bakom glas, helt synligt.",
+ pink:"Sakura Pink",turquoise:"Nordic Turquoise",both:"Sida vid sida",edition:"Barista-utgåva",
+ cPink:"Sakura Pink Edition",cPinkP:"Körsbärsblomsdetaljer med Pink Lumi på den upplysta hyllan.",cTurq:"Nordic Turquoise Edition",cTurqP:"Vår signaturturkos med Lumi i matchande mössa och halsduk.",
+ s:[["24/7","Självgående"],["~55 s","Färskbryggd kopp"],["30","Varma & kalla"],["Nyland","Första pilot snart"]],
+ greet:"Hej, vi är Lumi från Smart Café. Från världens lyckligaste land, Finland.",ask:"Fråga Lumi",lang:"40+ kioskspråk · 10 live nu.",
+ drH:"Varma & kalla drycker",drP:"Vår planerade meny, från stilla espresso till skiktad ismatcha.",f:{all:"Alla",iced:"Isade",hot:"Varma",matcha:"Matcha"},filter:"Filtrera drycker",
+ search:"Sök drycker",none:"Inga drycker matchar sökningen.",more:"Visa hela menyn",less:"Visa färre",hot:"Varm",multi:"Varm, lite is eller med is",iced:"Med is",tbc:"Pris bekräftas",op:"öppningspris",custom:"Anpassa",close:"Stäng",serve:"Servering",reg:"Planerat pris",opn:"Planerat öppningspris",
+ foamPill:"3D-skumtryck",foamDesc:"Ätbart 3D-skumtryck på varma mjölkskumsdrycker — lägg till Lumi, din logotyp eller ett eget foto.",
+ fine:"Planerat urval, 0 öppna platser ännu. Priser inkl. 13,5 % moms, bekräftas före öppning."},
+de:{word:"Barista",barH:"Ein Barista. Zwei Farben.",barP:"Jede Tasse wird sichtbar hinter Glas frisch zubereitet.",
+ pink:"Sakura Pink",turquoise:"Nordic Turquoise",both:"Nebeneinander",edition:"Barista-Edition",
+ cPink:"Sakura Pink Edition",cPinkP:"Kirschblütendetails mit Pink Lumi auf der leuchtenden Ablage.",cTurq:"Nordic Turquoise Edition",cTurqP:"Unser charakteristisches Türkis mit Lumi in passender Mütze und Schal.",
+ s:[["24/7","Vollautomatisch"],["~55 s","Frisch gebrüht"],["30","Heiße & geeiste"],["Uusimaa","Erster Pilot bald"]],
+ greet:"Hallo, wir sind Lumi von Smart Café. Aus dem glücklichsten Land der Welt, Finnland.",ask:"Frag Lumi",lang:"40+ Kiosksprachen · 10 jetzt live.",
+ drH:"Heiße & Geeiste Kollektion",drP:"Unser geplantes Menü – vom ruhigen Espresso bis zum geschichteten Iced Matcha.",f:{all:"Alle",iced:"Geeist",hot:"Heiß",matcha:"Matcha"},filter:"Getränke filtern",
+ search:"Getränke suchen",none:"Keine passenden Getränke gefunden.",more:"Gesamtes Menü zeigen",less:"Weniger anzeigen",hot:"Heiß",multi:"Heiß, wenig Eis oder auf Eis",iced:"Auf Eis",tbc:"Preis wird bestätigt",op:"Eröffnungspreis",custom:"Anpassen",close:"Schließen",serve:"Servierart",reg:"Geplanter Preis",opn:"Geplanter Eröffnungspreis",
+ foamPill:"3D-Schaumdruck",foamDesc:"Essbarer 3D-Schaumdruck auf heißen Milchschaumgetränken — mit Lumi, Logo oder eigenem Foto.",
+ fine:"Geplante Auswahl, noch 0 geöffnete Standorte. Preise inkl. 13,5 % MwSt., bestätigt vor Eröffnung."},
+fr:{word:"Barista",barH:"Un Barista. Deux couleurs.",barP:"Chaque tasse est préparée derrière la vitre, sous vos yeux.",
+ pink:"Sakura Pink",turquoise:"Nordic Turquoise",both:"Côte à côte",edition:"Édition Barista",
+ cPink:"Édition Sakura Pink",cPinkP:"Détails fleur de cerisier avec Pink Lumi sur le rebord lumineux.",cTurq:"Édition Nordic Turquoise",cTurqP:"Notre turquoise signature avec Lumi en bonnet et écharpe assortis.",
+ s:[["24/7","Automatisé"],["~55 s","Infusion fraîche"],["30","Chaudes & glacées"],["Uusimaa","Premier pilote bientôt"]],
+ greet:"Bonjour, nous sommes Lumi de Smart Café. Du pays le plus heureux du monde, la Finlande.",ask:"Demander à Lumi",lang:"40+ langues au kiosque · 10 en direct.",
+ drH:"Collection Chaude & Glacée",drP:"Notre menu prévu, de l'espresso raffiné au matcha glacé en couches.",f:{all:"Toutes",iced:"Glacées",hot:"Chaudes",matcha:"Matcha"},filter:"Filtrer les boissons",
+ search:"Rechercher une boisson",none:"Aucune boisson ne correspond à cette recherche.",more:"Voir tout le menu",less:"Voir moins",hot:"Chaud",multi:"Chaud, peu de glace ou glacé",iced:"Glacé",tbc:"Prix à confirmer",op:"à l'ouverture",custom:"Personnaliser",close:"Fermer",serve:"Service",reg:"Prix prévu",opn:"Prix d'ouverture prévu",
+ foamPill:"Impression mousse 3D",foamDesc:"Impression 3D comestible sur mousse chaude — ajoutez Lumi, votre logo ou une photo.",
+ fine:"Sélection prévue, 0 emplacement ouvert pour l'instant. Prix TVA 13,5 % incluse, confirmés avant ouverture."},
+es:{word:"Barista",barH:"Un Barista. Dos colores.",barP:"Cada taza se prepara tras el cristal, a la vista.",
+ pink:"Sakura Pink",turquoise:"Nordic Turquoise",both:"Lado a lado",edition:"Edición Barista",
+ cPink:"Edición Sakura Pink",cPinkP:"Detalles flor de cerezo con Pink Lumi en la repisa luminosa.",cTurq:"Edición Nordic Turquoise",cTurqP:"Nuestro turquesa insignia con Lumi con gorro y bufanda a juego.",
+ s:[["24/7","Automatizado"],["~55 s","Recién hecho"],["30","Calientes y frías"],["Uusimaa","Primer piloto pronto"]],
+ greet:"Hola, somos Lumi de Smart Café. Desde el país más feliz del mundo, Finlandia.",ask:"Preguntar a Lumi",lang:"40+ idiomas en kiosco · 10 en vivo.",
+ drH:"Colección Caliente y Helada",drP:"Nuestro menú previsto, del espresso sereno al matcha helado en capas.",f:{all:"Todas",iced:"Heladas",hot:"Calientes",matcha:"Matcha"},filter:"Filtrar bebidas",
+ search:"Buscar bebidas",none:"No hay bebidas que coincidan.",more:"Ver el menú completo",less:"Ver menos",hot:"Caliente",multi:"Caliente, poco hielo o con hielo",iced:"Con hielo",tbc:"Precio por confirmar",op:"en apertura",custom:"Personalizar",close:"Cerrar",serve:"Servicio",reg:"Precio previsto",opn:"Precio de apertura previsto",
+ foamPill:"Impresión 3D en espuma",foamDesc:"Impresión 3D comestible en espuma caliente — añade a Lumi, tu logo o una foto.",
+ fine:"Selección prevista, aún 0 ubicaciones abiertas. Precios con 13,5 % de IVA, confirmados antes de la apertura."},
+ja:{word:"Barista",barH:"ひとつのBarista。ふたつの彩り。",barP:"すべての1杯をガラス越しに、目の前で抽出。",
+ pink:"サクラピンク",turquoise:"ノルディックターコイズ",both:"並べて比較",edition:"Baristaエディション",
+ cPink:"サクラピンクエディション",cPinkP:"桜モチーフのディテールと光るステージのPink Lumi。",cTurq:"ノルディックターコイズエディション",cTurqP:"お揃いのニット帽とマフラーを身につけたターコイズLumi。",
+ s:[["24/7","全自動"],["約55秒","挽きたて抽出"],["30種","ホット＆アイス"],["ウーシマー","初パイロット予定"]],
+ greet:"こんにちは、Smart CaféのLumiです。世界一幸福な国、フィンランドから。",ask:"Lumiに聞く",lang:"キオスク40+言語対応・10言語ライブ。",
+ drH:"ホット＆アイス コレクション",drP:"静かなエスプレッソから多層アイスマッチャまで、30種の予定メニュー。",f:{all:"すべて",iced:"アイス",hot:"ホット",matcha:"抹茶"},filter:"ドリンクを絞り込む",
+ search:"ドリンクを検索",none:"該当するドリンクが見つかりません。",more:"全メニューを見る",less:"折りたたむ",hot:"ホット",multi:"ホット・氷少なめ・アイス",iced:"アイス",tbc:"価格未定",op:"オープン価格",custom:"カスタマイズ",close:"閉じる",serve:"提供スタイル",reg:"予定価格",opn:"オープン予定価格",
+ foamPill:"3Dフォームプリント",foamDesc:"ホットのフォームミルクに食べられる3Dプリント対応 — Lumiやロゴ、写真を追加できます。",
+ fine:"予定メニュー（オープン店舗は現在0）。価格は付加価値税13.5%込みで、オープン前に確定します。"},
+ko:{word:"Barista",barH:"하나의 Barista. 두 가지 컬러.",barP:"모든 한 잔이 유리 너머 눈앞에서 완성됩니다.",
+ pink:"사쿠라 핑크",turquoise:"노르딕 터콰이즈",both:"나란히 보기",edition:"Barista 에디션",
+ cPink:"사쿠라 핑크 에디션",cPinkP:"벚꽃 디테일과 빛나는 선반 위의 핑크 Lumi.",cTurq:"노르딕 터콰이즈 에디션",cTurqP:"시그니처 터콰이즈 컬러와 모자·머플러를 맞춘 Lumi.",
+ s:[["24/7","무인 자동화"],["약 55초","갓 추출한 커피"],["30종","핫 & 아이스"],["우시마","첫 파일럿 예정"]],
+ greet:"안녕하세요, Smart Café의 Lumi입니다. 세계에서 가장 행복한 나라 핀란드에서 왔어요.",ask:"Lumi에게 묻기",lang:"키오스크 40+ 언어 · 10개 언어 라이브.",
+ drH:"핫 & 아이스 컬렉션",drP:"깊은 에스프레소부터 층이 아름다운 아이스 말차까지 예정 메뉴.",f:{all:"전체",iced:"아이스",hot:"핫",matcha:"말차"},filter:"음료 필터",
+ search:"음료 검색",none:"검색 결과가 없습니다.",more:"전체 메뉴 보기",less:"접기",hot:"핫",multi:"핫 · 얼음 적게 · 아이스",iced:"아이스",tbc:"가격 추후 확정",op:"오픈가",custom:"커스터마이즈",close:"닫기",serve:"제공 방식",reg:"예정 가격",opn:"오픈 예정가",
+ foamPill:"3D 폼 프린트",foamDesc:"따뜻한 우유 거품 음료에 식용 3D 폼 프린트 가능 — Lumi, 로고 또는 사진을 담아보세요.",
+ fine:"예정 메뉴이며 현재 오픈 매장은 0곳입니다. 가격은 부가세 13.5% 포함이며 오픈 전 확정됩니다."},
+zh:{word:"Barista",barH:"一台 Barista，双色风尚。",barP:"每一杯都在透明视窗后现场鲜萃。",
+ pink:"樱花粉",turquoise:"北欧松石绿",both:"并排对比",edition:"Barista 版本",
+ cPink:"樱花粉限定版",cPinkP:"樱花细节与光影展台上的樱花粉 Lumi。",cTurq:"北欧松石绿版",cTurqP:"标志性松石绿搭配同色帽子与围巾的 Lumi。",
+ s:[["24/7","全天候自助"],["约55秒","现磨现萃"],["30款","冷热饮品"],["新地区","首个试点将启"]],
+ greet:"你好，我们是 Smart Café 的 Lumi，来自世界上最幸福的国家——芬兰。",ask:"询问 Lumi",lang:"自助站支持40+语言 · 10种语言实时可用。",
+ drH:"冷热饮品系列",drP:"从醇厚意式浓缩到分层冰抹茶，探索我们的计划菜单。",f:{all:"全部",iced:"冰饮",hot:"热饮",matcha:"抹茶"},filter:"筛选饮品",
+ search:"搜索饮品",none:"未找到匹配的饮品。",more:"查看全部菜单",less:"收起部分",hot:"热饮",multi:"热饮、少冰或冰饮",iced:"冰饮",tbc:"价格待确认",op:"开业价",custom:"自定义",close:"关闭",serve:"饮用方式",reg:"计划价格",opn:"开业优惠价",
+ foamPill:"3D 奶泡拉花",foamDesc:"热奶泡饮品支持可食用 3D 奶泡打印 — 可印制 Lumi、品牌徽标或自定义照片。",
+ fine:"计划菜单，目前尚无已开业门店。价格含 13.5% 增值税，开业前最终确认。"},
+ar:{word:"Barista",barH:"باريستا واحد. لونان.",barP:"يُحضّر كل كوب أمام عينيك خلف الزجاج.",
+ pink:"ساكورا الوردي",turquoise:"الفيروزي الشمالي",both:"جنباً إلى جنب",edition:"إصدار Barista",
+ cPink:"إصدار ساكورا الوردي",cPinkP:"تفاصيل زهر الكرز مع Pink Lumi على المنصة المضيئة.",cTurq:"إصدار الفيروزي الشمالي",cTurqP:"لوننا الفيروزي المميّز مع Lumi بقبعة ووشاح متناسقين.",
+ s:[["24/7","ذاتي التشغيل"],["~55 ث","تحضير طازج"],["30","مشروبات ساخنة ومثلّجة"],["أوسيما","أول موقع تجريبي قريباً"]],
+ greet:"مرحباً، نحن Lumi من Smart Café. من أسعد بلد في العالم، فنلندا.",ask:"اسأل Lumi",lang:"أكثر من 40 لغة بالكشك · 10 لغات مباشرة الآن.",
+ drH:"مجموعة المشروبات الساخنة والمثلّجة",drP:"قائمتنا المخطّطة، من الإسبريسو الهادئ إلى الماتشا المثلّجة المتعددة الطبقات.",f:{all:"الكل",iced:"مثلّجة",hot:"ساخنة",matcha:"ماتشا"},filter:"تصفية المشروبات",
+ search:"ابحث عن مشروب",none:"لا توجد مشروبات تطابق البحث.",more:"عرض القائمة الكاملة",less:"عرض أقل",hot:"ساخن",multi:"ساخن، قليل الثلج أو مثلّج",iced:"مثلّج",tbc:"السعر يُؤكّد لاحقاً",op:"عند الافتتاح",custom:"تخصيص",close:"إغلاق",serve:"التقديم",reg:"السعر المخطّط",opn:"سعر الافتتاح المخطّط",
+ foamPill:"طباعة رغوة ثلاثية الأبعاد",foamDesc:"طباعة ثلاثية الأبعاد صالحة للأكل على رغوة الحليب الساخنة — أضف Lumi أو شعارك أو صورتك.",
+ fine:"قائمة مخطّطة، لا توجد مواقع مفتوحة بعد. الأسعار تشمل ضريبة 13.5% وتُؤكّد قبل الافتتاح."}
+};
 var bar=document.getElementById("scx-barista"),dr=document.getElementById("scx-drinks");
 if(!bar&&!dr)return;
 var setView,dlg,html=document.documentElement,zr=document.querySelector(".sc-root"),lang="en",theme="pink",view="pink",filter="all",open=false,query="";
-function pageLang(){var l=(zr&&zr.getAttribute("lang"))||html.lang||"en";return l.toLowerCase().indexOf("fi")===0?"fi":"en"}
+function normLang(raw){var c=String(raw||"en").toLowerCase().trim().replace("_","-").split("-")[0];return SUPPORTED.indexOf(c)!==-1?c:"en"}
+function pageLang(){
+ if(window.SC_I18N_GLOBAL&&typeof window.SC_I18N_GLOBAL.getLang==="function")return normLang(window.SC_I18N_GLOBAL.getLang());
+ var l=(zr&&zr.getAttribute("lang"))||html.lang||"en";return normLang(l);
+}
 function pageTheme(){var t=zr?zr.getAttribute("data-sc-theme"):html.getAttribute("data-theme");return t==="turquoise"?"turquoise":"pink"}
 function q(r,s){return r.querySelector(s)}function qa(r,s){return [].slice.call(r.querySelectorAll(s))}
-function money(v){return lang==="fi"?v.toFixed(2).replace(".",",")+" €":"€"+v.toFixed(2)}
+function money(v){return COMMA_LANGS[lang]?v.toFixed(2).replace(".",",")+" €":"€"+v.toFixed(2)}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")}
+function drinkTitle(d,l){
+ if(l==="fi"&&d.fi)return d.fi;
+ if(l==="en")return d.en;
+ if(window.SC_I18N_GLOBAL&&typeof window.SC_I18N_GLOBAL.drinkName==="function"){
+  var loc=window.SC_I18N_GLOBAL.drinkName(d.id,l,d.en);
+  if(loc)return loc;
+ }
+ return d[l]||d.en;
+}
+function drinkDesc(d,l){
+ if(l==="fi"&&d.dfi)return d.dfi;
+ if(l==="en")return d.den;
+ if(window.SC_I18N_GLOBAL&&typeof window.SC_I18N_GLOBAL.drinkDesc==="function"){
+  var loc=window.SC_I18N_GLOBAL.drinkDesc(d.id,l,d.den);
+  if(loc)return loc;
+ }
+ return d.den;
+}
 var by={};MENU.forEach(function(d){by[d.id]=d});
 
 if(bar){bar.className="scx scx-bar";bar.innerHTML=
@@ -55,7 +155,7 @@ if(bar){bar.className="scx scx-bar";bar.innerHTML=
 }
 if(dr){dr.className="scx scx-dr";dr.innerHTML=
  '<div class="scx-w scx-head"><h2 data-x="drH"></h2><p data-x="drP"></p></div>'+
- '<div class="scx-w sca85-menu-foam"><img class="sca85-mf-img sca85-mf-img-turq" src="assets/foam-print-lumi.webp" alt="Turquoise Lumi 3D Foam Print on a Smart Café paper cup" width="640" height="540" loading="lazy" draggable="false"><img class="sca85-mf-img sca85-mf-img-pink" src="assets/foam-print-lumi-pink.webp" alt="Sakura Pink Lumi 3D Foam Print on a Smart Café paper cup" width="640" height="540" loading="lazy" draggable="false"><div class="sca85-mf-txt"><span class="sca85-mf-pill">'+(lang==="fi"?"3D-vaahtoprintti":"3D Foam Print")+'</span><p>'+(lang==="fi"?"3D-vaahtoprintti saatavilla kuumiin maitovaahtojuomiin — lisää Lumi, oma logo tai kuva.":"3D Edible Foam Printing available on hot foam drinks — add Lumi, your logo, or a custom photo.")+'</p></div></div>'+
+ '<div class="scx-w sca85-menu-foam"><img class="sca85-mf-img sca85-mf-img-turq" src="assets/foam-print-lumi.webp" alt="Turquoise Lumi 3D Foam Print on a Smart Café paper cup" width="640" height="540" loading="lazy" draggable="false"><img class="sca85-mf-img sca85-mf-img-pink" src="assets/foam-print-lumi-pink.webp" alt="Sakura Pink Lumi 3D Foam Print on a Smart Café paper cup" width="640" height="540" loading="lazy" draggable="false"><div class="sca85-mf-txt"><span class="sca85-mf-pill"></span><p></p></div></div>'+
  '<div class="scx-w scx-tools"><div class="scx-seg" role="group">'+["all","iced","hot","matcha"].map(function(f){return '<button type="button" data-f="'+f+'"></button>'}).join("")+'</div><input type="search" autocomplete="off"></div>'+
  '<div class="scx-w scx-grid"></div><div class="scx-w scx-more"><button type="button" class="scx-btn"></button><p class="fine" data-x="fine"></p></div><dialog class="scx-dlg"></dialog>';
  dlg=q(dr,"dialog");document.body.appendChild(dlg);dlg.addEventListener("click",function(e){if(e.target===dlg||e.target.closest(".x,[data-customise]"))dlg.close()});
@@ -64,34 +164,40 @@ if(dr){dr.className="scx scx-dr";dr.innerHTML=
  q(dr,"input").addEventListener("input",function(e){query=e.target.value.trim().toLowerCase();grid(false)});
 }
 function grid(anim){
- var L=T[lang],ids=ORDER.filter(function(id){var d=by[id],hot=HOTPIC.indexOf(id)>-1;
-  return (filter==="all"||(filter==="hot"&&hot)||(filter==="iced"&&!hot)||(filter==="matcha"&&MATCHA.indexOf(id)>-1))&&(!query||(d.en+" "+d.fi).toLowerCase().indexOf(query)>-1)});
+ var L=T[lang]||T.en,ids=ORDER.filter(function(id){var d=by[id],hot=HOTPIC.indexOf(id)>-1,locNm=drinkTitle(d,lang);
+  return (filter==="all"||(filter==="hot"&&hot)||(filter==="iced"&&!hot)||(filter==="matcha"&&MATCHA.indexOf(id)>-1))&&(!query||(d.en+" "+d.fi+" "+locNm).toLowerCase().indexOf(query)>-1)});
  var n=open||query?ids.length:Math.min(8,ids.length),g=q(dr,".scx-grid");
- g.innerHTML=ids.slice(0,n).map(function(id){var d=by[id],hot=HOTPIC.indexOf(id)>-1,nm=esc(d[lang]);
+ g.innerHTML=ids.slice(0,n).map(function(id){var d=by[id],hot=HOTPIC.indexOf(id)>-1,nm=esc(drinkTitle(d,lang));
   return '<article class="scx-card'+(hot?" hot":"")+'" style="--g:'+GLOW[id]+'"><div class="cup"><img src="'+u("d-"+id+".webp")+'" alt="'+nm+'" loading="lazy" draggable="false"></div>'+
-  '<h3>'+nm+'</h3>'+(FOAM.indexOf(id)>-1?'<span class="sca85-foam-badge">'+(lang==="fi"?"3D-vaahtoprintti":"3D Foam Print")+'</span>':'')+'<p class="srv">'+(id==="pk"?L.iced:d.multi?L.multi:L.hot)+'</p><p class="pr">'+(d.price?'<b>'+money(d.price)+'</b> <span>'+(lang==="fi"?L.op+" "+money(d.open):money(d.open)+" "+L.op)+'</span>':'<b class="txt">'+L.tbc+'</b>')+'</p>'+
+  '<h3>'+nm+'</h3>'+(FOAM.indexOf(id)>-1?'<span class="sca85-foam-badge">'+esc(L.foamPill)+'</span>':'')+'<p class="srv">'+(id==="pk"?L.iced:d.multi?L.multi:L.hot)+'</p><p class="pr">'+(d.price?'<b>'+money(d.price)+'</b> <span>'+(lang==="fi"?L.op+" "+money(d.open):money(d.open)+" "+L.op)+'</span>':'<b class="txt">'+L.tbc+'</b>')+'</p>'+
   '<button type="button" class="cz" data-d="'+id+'" aria-label="'+nm+'"></button>'+'</article>'}).join("")||'<p class="none">'+L.none+'</p>';
  qa(dr,"[data-f]").forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-f")===filter?"true":"false")});
  var m=q(dr,".scx-more .scx-btn");m.style.display=(ids.length>8&&!query)?"":"none";m.textContent=open?L.less:L.more;
  if(anim&&!calm&&g.animate)qa(g,".scx-card").forEach(function(c,i){c.animate([{opacity:0,transform:"translateY(18px)"},{opacity:1,transform:"none"}],{duration:420,delay:i*28,easing:"cubic-bezier(.2,.8,.2,1)",fill:"backwards"})});
 }
 function detail(id){
- var L=T[lang],d=by[id],nm=esc(d[lang]),g=dlg;
+ var L=T[lang]||T.en,d=by[id],nm=esc(drinkTitle(d,lang)),g=dlg;
  g.style.setProperty("--g",GLOW[id]);
- g.innerHTML='<button type="button" class="x" aria-label="'+L.close+'">×</button><div class="cup"><img src="'+u("d-"+id+".webp")+'" alt="'+nm+'"></div><div><h3>'+nm+'</h3><p>'+esc(lang==="fi"?d.dfi:d.den)+'</p><dl><div><dt>'+L.serve+'</dt><dd>'+(id==="pk"?L.iced:d.multi?L.multi:L.hot)+'</dd></div><div><dt>'+L.reg+'</dt><dd>'+(d.price?money(d.price):L.tbc)+'</dd></div>'+(d.price?'<div><dt>'+L.opn+'</dt><dd>'+money(d.open)+'</dd></div>':'')+'</dl>'+(d.price&&document.getElementById("customizer")?'<button type="button" class="scx-btn" data-customise="'+id+'">'+L.custom+'</button>':'')+'</div>';
+ g.innerHTML='<button type="button" class="x" aria-label="'+L.close+'">×</button><div class="cup"><img src="'+u("d-"+id+".webp")+'" alt="'+nm+'"></div><div><h3>'+nm+'</h3><p>'+esc(drinkDesc(d,lang))+'</p><dl><div><dt>'+L.serve+'</dt><dd>'+(id==="pk"?L.iced:d.multi?L.multi:L.hot)+'</dd></div><div><dt>'+L.reg+'</dt><dd>'+(d.price?money(d.price):L.tbc)+'</dd></div>'+(d.price?'<div><dt>'+L.opn+'</dt><dd>'+money(d.open)+'</dd></div>':'')+'</dl>'+(d.price&&document.getElementById("customizer")?'<button type="button" class="scx-btn" data-customise="'+id+'">'+L.custom+'</button>':'')+'</div>';
  if(g.showModal)g.showModal();
+}
+function foamLang(){
+ var L=T[pageLang()]||T.en;
+ document.querySelectorAll(".sca85-mf-pill,.sca85-foam-badge").forEach(function(e){e.textContent=L.foamPill});
+ document.querySelectorAll(".sca85-menu-foam p").forEach(function(e){e.textContent=L.foamDesc});
 }
 function sync(){var l=pageLang(),t=pageTheme(),lc=!sync.on||l!==lang,tc=!sync.on||t!==theme;if(!lc&&!tc)return;sync.on=1;lang=l;theme=t;html.setAttribute("data-scx",t);
  if(tc&&bar&&!(view==="both"&&bar.hasAttribute("data-view")))setView(t);
- if(lc){[bar,dr].forEach(function(r){if(r)qa(r,"[data-x]").forEach(function(e){e.textContent=T[lang][e.getAttribute("data-x")]})});
-  if(bar){q(bar,".scx-specs").innerHTML=T[lang].s.map(function(s){return "<li><b>"+s[0]+"</b><span>"+esc(s[1])+"</span></li>"}).join("");q(bar,".scx-seg").setAttribute("aria-label",T[lang].edition);q(bar,".scx-k.p img").alt=T[lang].cPink;q(bar,".scx-k.t img").alt=T[lang].cTurq}
-  if(dr){qa(dr,"[data-f]").forEach(function(b){b.textContent=T[lang].f[b.getAttribute("data-f")]});q(dr,".scx-tools .scx-seg").setAttribute("aria-label",T[lang].filter);var i=q(dr,"input");i.placeholder=T[lang].search;i.setAttribute("aria-label",T[lang].search);grid(false)}}
+ if(lc){var L=T[lang]||T.en;[bar,dr].forEach(function(r){if(r)qa(r,"[data-x]").forEach(function(e){e.textContent=L[e.getAttribute("data-x")]})});
+  if(bar){q(bar,".scx-specs").innerHTML=L.s.map(function(s){return "<li><b>"+s[0]+"</b><span>"+esc(s[1])+"</span></li>"}).join("");q(bar,".scx-seg").setAttribute("aria-label",L.edition);q(bar,".scx-k.p img").alt=L.cPink;q(bar,".scx-k.t img").alt=L.cTurq}
+  if(dr){qa(dr,"[data-f]").forEach(function(b){b.textContent=L.f[b.getAttribute("data-f")]});q(dr,".scx-tools .scx-seg").setAttribute("aria-label",L.filter);var i=q(dr,"input");i.placeholder=L.search;i.setAttribute("aria-label",L.search);grid(false)}
+  foamLang();}
 }
 sync();
-function foamLang(){var l=pageLang(),fi=l==="fi";document.querySelectorAll(".sca85-mf-pill,.sca85-foam-badge").forEach(function(e){e.textContent=fi?"3D-vaahtoprintti":"3D Foam Print"});document.querySelectorAll(".sca85-menu-foam p").forEach(function(e){e.textContent=fi?"3D-vaahtoprintti saatavilla kuumiin maitovaahtojuomiin — lisää Lumi, oma logo tai kuva.":"3D Edible Foam Printing available on hot foam drinks — add Lumi, your logo, or a custom photo."})}
-foamLang();new MutationObserver(foamLang).observe(html,{attributes:true,attributeFilter:["lang"]});if(zr)new MutationObserver(foamLang).observe(zr,{attributes:true,attributeFilter:["lang"]});
-document.addEventListener("click",function(e){if(e.target.closest("[data-lang],[data-sc-ql],.sc-lang,[data-sc-lang]"))setTimeout(foamLang,60)});
-if(dr)new MutationObserver(function(){var b=dr.querySelector(".sca85-foam-badge,.sca85-mf-pill");if(b){var fi=pageLang()==="fi",want=fi?"3D-vaahtoprintti":"3D Foam Print";if(b.textContent!==want)foamLang()}}).observe(dr,{childList:true,subtree:true});
+foamLang();
+window.addEventListener("sc:langchange",function(){sync();foamLang();});
+new MutationObserver(foamLang).observe(html,{attributes:true,attributeFilter:["lang"]});if(zr)new MutationObserver(foamLang).observe(zr,{attributes:true,attributeFilter:["lang"]});
+document.addEventListener("click",function(e){if(e.target.closest("[data-lang],[data-sc-ql],[data-sc-lang-opt],[data-sc-chip-lang],.sc-lang,[data-sc-lang]"))setTimeout(function(){sync();foamLang();},60)});
 new MutationObserver(sync).observe(html,{attributes:true,attributeFilter:["lang","data-theme"]});
 if(zr)new MutationObserver(sync).observe(zr,{attributes:true,attributeFilter:["lang","data-sc-theme"]});
 })();

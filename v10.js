@@ -1,9 +1,16 @@
-/* smartcafe.fi v10 PREVIEW additions (preview only — not live). Vanilla JS, no external calls. */
+/* smartcafe.fi v10 additions. Vanilla JS, no external calls. */
 (function () {
   "use strict";
   if (window.__scV10) return; window.__scV10 = true;
   var html = document.documentElement;
-  function lang() { return (html.getAttribute("lang") || "en").toLowerCase().indexOf("fi") === 0 ? "fi" : "en"; }
+  var SUPPORTED = ["en","fi","sv","de","fr","es","ja","ko","zh","ar"];
+  function lang() {
+    var raw = (window.SC_I18N_GLOBAL && typeof window.SC_I18N_GLOBAL.getLang === "function")
+      ? window.SC_I18N_GLOBAL.getLang()
+      : (html.getAttribute("lang") || "en");
+    var c = String(raw || "en").toLowerCase().trim().replace("_","-").split("-")[0];
+    return SUPPORTED.indexOf(c) !== -1 ? c : "en";
+  }
 
   var T = {
     en: {
@@ -11,7 +18,7 @@
       walkBody: "Tap Apple Pay, Google Pay, MobilePay or card at the kiosk.",
       lrKicker: "Meet Lumi",
       lrTitle: 'Your friendly <span>Smart Café host</span>',
-      lrLead: "Lumi welcomes every guest in Sakura Pink or Nordic Turquoise style. Tap Lumi in the corner any time to ask about the menu, in English or Finnish.",
+      lrLead: "Lumi welcomes every guest in Sakura Pink or Nordic Turquoise style. Tap Lumi in the corner any time to ask about the menu in your language.",
       lrAsk: "Ask Lumi", lrMenu: "See the menu",
       play: "Play Lumi reveal video", pause: "Pause Lumi reveal video",
       sugar: "Sugar", caff: "Caffeine",
@@ -26,7 +33,7 @@
       walkBody: "Lähimaksa kioskilla Apple Paylla, Google Paylla, MobilePaylla tai kortilla.",
       lrKicker: "Tapaa Lumi",
       lrTitle: 'Ystävällinen <span>Smart Café -isäntäsi</span>',
-      lrLead: "Lumi toivottaa jokaisen vieraan tervetulleeksi Sakura Pink- tai Nordic Turquoise -tyyliin. Napauta kulman Lumia milloin tahansa ja kysy menusta suomeksi tai englanniksi.",
+      lrLead: "Lumi toivottaa jokaisen vieraan tervetulleeksi Sakura Pink- tai Nordic Turquoise -tyyliin. Napauta kulman Lumia milloin tahansa ja kysy menusta omalla kielelläsi.",
       lrAsk: "Kysy Lumilta", lrMenu: "Katso menu",
       play: "Toista Lumin esittelyvideo", pause: "Keskeytä Lumin esittelyvideo",
       sugar: "Sokeri", caff: "Kofeiini",
@@ -35,10 +42,130 @@
       oat: "Kauraystävällinen",
       wbLabel: "Hyvinvointi · juomatyylin merkit",
       wbNote: "Hyvinvointimerkit kuvaavat juomatyyliä — lopulliset sokeri-, kofeiini- ja maitovaihtoehdot vahvistetaan kahvilakohtaisesti."
+    },
+    sv: {
+      walkTitle: "Ingen app krävs — kom fram och blippa",
+      walkBody: "Betala kontaktlöst vid kiosken med Apple Pay, Google Pay, MobilePay eller kort.",
+      lrKicker: "Möt Lumi",
+      lrTitle: 'Din vänliga <span>Smart Café-värd</span>',
+      lrLead: "Lumi välkomnar varje gäst i Sakura Pink- eller Nordic Turquoise-stil. Tryck på Lumi i hörnet när som helst och fråga om menyn på ditt språk.",
+      lrAsk: "Fråga Lumi", lrMenu: "Se menyn",
+      play: "Spela Lumis video", pause: "Pausa Lumis video",
+      sugar: "Socker", caff: "Koffein",
+      s_zero: "0 g tillsatt", s_light: "Lätt", s_classic: "Klassisk",
+      c_high: "Hög", c_medium: "Medel", c_free: "Koffeinfri",
+      oat: "Havrevänlig",
+      wbLabel: "Välmående · dryckesstil",
+      wbNote: "Välmåendemärken anger dryckesstil — slutliga uppgifter om socker, koffein och mjölkalternativ bekräftas vid varje café."
+    },
+    de: {
+      walkTitle: "Keine App nötig — einfach herantreten & kontaktlos zahlen",
+      walkBody: "Am Kiosk einfach mit Apple Pay, Google Pay, MobilePay oder Karte zahlen.",
+      lrKicker: "Lerne Lumi kennen",
+      lrTitle: 'Dein freundlicher <span>Smart Café-Gastgeber</span>',
+      lrLead: "Lumi begrüßt jeden Gast im Stil Sakura Pink oder Nordic Turquoise. Tippe jederzeit auf Lumi in der Ecke, um Fragen zum Menü in deiner Sprache zu stellen.",
+      lrAsk: "Frag Lumi", lrMenu: "Menü ansehen",
+      play: "Lumi-Video abspielen", pause: "Lumi-Video pausieren",
+      sugar: "Zucker", caff: "Koffein",
+      s_zero: "0 g zugesetzt", s_light: "Leicht", s_classic: "Klassisch",
+      c_high: "Hoch", c_medium: "Mittel", c_free: "Koffeinfrei",
+      oat: "Haferfreundlich",
+      wbLabel: "Wellness · Getränkestil-Hinweise",
+      wbNote: "Wellness-Badges zeigen den Getränkestil — endgültige Angaben zu Zucker, Koffein und Milchalternativen werden je Standort bestätigt."
+    },
+    fr: {
+      walkTitle: "Sans application — approchez et payez sans contact",
+      walkBody: "Payez au kiosque avec Apple Pay, Google Pay, MobilePay ou carte.",
+      lrKicker: "Découvrez Lumi",
+      lrTitle: 'Votre hôte <span>Smart Café</span> attentionné',
+      lrLead: "Lumi accueille chaque invité en style Sakura Pink ou Nordic Turquoise. Touchez Lumi dans le coin à tout moment pour poser vos questions sur le menu dans votre langue.",
+      lrAsk: "Demander à Lumi", lrMenu: "Voir le menu",
+      play: "Lire la vidéo Lumi", pause: "Mettre en pause la vidéo Lumi",
+      sugar: "Sucre", caff: "Caféine",
+      s_zero: "0 g ajouté", s_light: "Léger", s_classic: "Classique",
+      c_high: "Élevée", c_medium: "Moyenne", c_free: "Sans caféine",
+      oat: "Compatible avoine",
+      wbLabel: "Bien-être · repères de style",
+      wbNote: "Les badges bien-être indiquent le style de boisson — les détails finaux de sucre, caféine et lait sont confirmés dans chaque café."
+    },
+    es: {
+      walkTitle: "Sin app — acércate y paga sin contacto",
+      walkBody: "Paga en el kiosco con Apple Pay, Google Pay, MobilePay o tarjeta.",
+      lrKicker: "Conoce a Lumi",
+      lrTitle: 'Tu anfitrión de <span>Smart Café</span>',
+      lrLead: "Lumi da la bienvenida a cada invitado en estilo Sakura Pink o Nordic Turquoise. Toca a Lumi en la esquina cuando quieras para preguntar por el menú en tu idioma.",
+      lrAsk: "Preguntar a Lumi", lrMenu: "Ver el menú",
+      play: "Reproducir vídeo de Lumi", pause: "Pausar vídeo de Lumi",
+      sugar: "Azúcar", caff: "Cafeína",
+      s_zero: "0 g añadido", s_light: "Ligero", s_classic: "Clásico",
+      c_high: "Alta", c_medium: "Media", c_free: "Sin cafeína",
+      oat: "Apto con avena",
+      wbLabel: "Bienestar · estilo de bebida",
+      wbNote: "Las insignias de bienestar indican el estilo de bebida; los detalles finales de azúcar, cafeína y leche se confirman en cada café."
+    },
+    ja: {
+      walkTitle: "アプリ不要 — そのまま近づいてタッチ決済",
+      walkBody: "キオスクでApple Pay、Google Pay、MobilePay、またはカードでタッチ決済。",
+      lrKicker: "Lumiに会う",
+      lrTitle: '親しみやすい <span>Smart Caféホスト</span>',
+      lrLead: "LumiはSakura PinkまたはNordic Turquoiseスタイルで皆さまをお迎えします。画面のLumiをタップして、メニューについてお好みの言語でお尋ねください。",
+      lrAsk: "Lumiに聞く", lrMenu: "メニューを見る",
+      play: "Lumi紹介動画を再生", pause: "Lumi紹介動画を一時停止",
+      sugar: "糖分", caff: "カフェイン",
+      s_zero: "無糖", s_light: "控えめ", s_classic: "定番",
+      c_high: "高め", c_medium: "標準", c_free: "カフェインレス",
+      oat: "オーツミルク対応",
+      wbLabel: "ウェルネス・ドリンクスタイル目安",
+      wbNote: "ウェルネスバッジはドリンクスタイルの目安です。最終的な糖分・カフェイン・ミルクの詳細は各店舗で確認されます。"
+    },
+    ko: {
+      walkTitle: "앱 설치 불필요 — 바로 다가가 터치 결제",
+      walkBody: "키오스크에서 Apple Pay, Google Pay, MobilePay 또는 카드로 간편하게 결제하세요.",
+      lrKicker: "Lumi 만나기",
+      lrTitle: '친근한 <span>Smart Café 호스트</span>',
+      lrLead: "Lumi가 Sakura Pink 또는 Nordic Turquoise 스타일로 모든 고객을 맞이합니다. 화면 모서리의 Lumi를 눌러 원하는 언어로 메뉴를 물어보세요.",
+      lrAsk: "Lumi에게 묻기", lrMenu: "메뉴 보기",
+      play: "Lumi 소개 영상 재생", pause: "Lumi 소개 영상 일시정지",
+      sugar: "당류", caff: "카페인",
+      s_zero: "무가당", s_light: "라이트", s_classic: "클래식",
+      c_high: "높음", c_medium: "보통", c_free: "디카페인",
+      oat: "오트밀크 가능",
+      wbLabel: "웰니스 · 음료 스타일 지표",
+      wbNote: "웰니스 배지는 음료 스타일 안내용이며, 최종 당류·카페인·우유 옵션은 각 카페에서 확정됩니다."
+    },
+    zh: {
+      walkTitle: "无需下载应用 — 走近一碰即付",
+      walkBody: "在自助咖啡站使用 Apple Pay、Google Pay、MobilePay 或银行卡一碰支付。",
+      lrKicker: "认识 Lumi",
+      lrTitle: '亲切的 <span>Smart Café 东道主</span>',
+      lrLead: "Lumi 以樱花粉或北欧松石绿风格迎接每位客人。随时轻触角落的 Lumi，用您的语言了解菜单。",
+      lrAsk: "询问 Lumi", lrMenu: "查看菜单",
+      play: "播放 Lumi 介绍视频", pause: "暂停 Lumi 介绍视频",
+      sugar: "糖度", caff: "咖啡因",
+      s_zero: "零添加糖", s_light: "轻甜", s_classic: "经典",
+      c_high: "较高", c_medium: "适中", c_free: "无咖啡因",
+      oat: "支持燕麦奶",
+      wbLabel: "健康风味 · 饮品风格提示",
+      wbNote: "健康徽章用于提示饮品风格，最终糖度、咖啡因及奶类选项将在各门店确认。"
+    },
+    ar: {
+      walkTitle: "لا حاجة لتطبيق — اقترب وادفع باللمس",
+      walkBody: "ادفع في الكشك عبر Apple Pay أو Google Pay أو MobilePay أو البطاقة.",
+      lrKicker: "تعرّف على Lumi",
+      lrTitle: 'مضيفك الودود في <span>Smart Café</span>',
+      lrLead: "يرحّب Lumi بكل ضيف بأسلوب ساكورا الوردي أو الفيروزي الشمالي. انقر على Lumi في الزاوية في أي وقت للسؤال عن القائمة بلغتك.",
+      lrAsk: "اسأل Lumi", lrMenu: "استعرض القائمة",
+      play: "تشغيل فيديو Lumi", pause: "إيقاف فيديو Lumi مؤقتاً",
+      sugar: "السكر", caff: "الكافيين",
+      s_zero: "بدون سكر مضاف", s_light: "خفيف", s_classic: "كلاسيكي",
+      c_high: "مرتفع", c_medium: "متوسط", c_free: "خالٍ من الكافيين",
+      oat: "مناسب لحليب الشوفان",
+      wbLabel: "العافية · مؤشرات أسلوب المشروب",
+      wbNote: "تشير شارات العافية إلى أسلوب المشروب — وتُؤكّد تفاصيل السكر والكافيين وخيارات الحليب في كل مقهى."
     }
   };
 
-  /* Planned preview drink-style indicators (same mapping as the app preview; not verified nutrition) */
+  /* Planned drink-style indicators (not verified nutrition) */
   var WELLNESS = {
     pk:{s:"classic",c:"medium",oat:true},
     "01":{s:"zero",c:"high",oat:false}, "02":{s:"zero",c:"high",oat:false}, "03":{s:"zero",c:"medium",oat:true}, "04":{s:"light",c:"medium",oat:true},
@@ -197,6 +324,7 @@
     var dr = document.getElementById("scx-drinks");
     if (dr) new MutationObserver(function () { badges(); }).observe(dr, { childList: true, subtree: true });
     new MutationObserver(function () { localize(); }).observe(html, { attributes: true, attributeFilter: ["lang"] });
+    window.addEventListener("sc:langchange", function () { localize(); });
     // Late-loading hero/menu: retry briefly.
     var tries = 0, iv = setInterval(function () {
       hero(); showcase(); localize();
