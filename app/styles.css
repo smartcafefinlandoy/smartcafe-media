@@ -1493,3 +1493,29 @@ html[data-theme="pink"] .drink-back-btn.drink-details-btn {
   /* Where the right gutter is too narrow for the parked launcher, reserve a right-hand lane in the Store shipping boxes so it never covers S / M / L, the Add button or the note */
   #view-store .box-showcase { padding-right: 156px; }
 }
+
+/* PR #23 (2026-12-25): keep the fixed bottom-right Ask Lumi button clear of every Club control and Menu drink card while scrolling */
+/* Phones: compact avatar-only launcher (48px, 14px from the right) — reserve a slim right lane on Club and Menu */
+@media (max-width: 520px) {
+  #view-club,
+  #view-menu { padding-right: 52px; }
+}
+/* 521-759px: launcher is anchored beside the centered phone column and overlaps the right edge of Club / Menu */
+@media (min-width: 521px) and (max-width: 699px) {
+  #view-club,
+  #view-menu { padding-right: 136px; }
+}
+@media (min-width: 700px) and (max-width: 759px) {
+  #view-club,
+  #view-menu { padding-right: 272px; }
+}
+/* Tablet / laptop 760-1359px: launcher parked at the far bottom-right (PR #22) overlaps Club / Menu until the gutter widens at 1366px */
+@media (min-width: 760px) and (max-width: 1359px) {
+  #view-club,
+  #view-menu { padding-right: 156px; }
+}
+/* 1360-1399px: the wider Finnish "Kysy Lumilta" launcher still reaches the right-column Menu cards */
+@media (min-width: 1360px) and (max-width: 1399px) {
+  #view-club,
+  #view-menu { padding-right: 48px; }
+}
