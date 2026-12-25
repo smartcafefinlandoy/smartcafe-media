@@ -1355,7 +1355,7 @@
 
     var pink = state.side === "pink";
     var primary = pink ? "255,111,165" : "0,201,210";
-    var secondary = pink ? "0,201,210" : "255,111,165";
+    var secondary = pink ? "255,179,209" : "255,111,165";
 
     /* Nordic snow / aurora particles drifting across the stage */
     if (!particles.length || state.pw !== w || state.ph !== h) {
@@ -1809,7 +1809,7 @@
         ctx.beginPath();
         ctx.ellipse(pb.cx, pb.cy, pb.w * (0.52 + prog * 0.28), pb.h * (0.52 + prog * 0.28), 0, 0, Math.PI * 2);
         ctx.lineWidth = 1.6;
-        ctx.strokeStyle = "rgba(" + (rp % 2 ? TURQ : PINK) + "," + (0.45 * (1 - prog)).toFixed(3) + ")";
+        ctx.strokeStyle = "rgba(" + (vfxSide === "turquoise" ? (rp % 2 ? TURQ : PINK) : (rp % 2 ? "255,179,209" : PINK)) + "," + (0.45 * (1 - prog)).toFixed(3) + ")";
         ctx.stroke();
       }
 
@@ -1826,7 +1826,7 @@
           var bx = pb.cx + Math.cos(ang) * dist;
           var by = pb.cy + Math.sin(ang) * dist * 0.92 - ease * 8;
           var size = (3.2 + (j % 3)) * (1 - bp * 0.6);
-          var bc = j % 3 === 0 ? PINK : j % 3 === 1 ? TURQ : ICE;
+          var bc = j % 3 === 0 ? PINK : j % 3 === 1 ? (vfxSide === "turquoise" ? TURQ : "255,179,209") : (vfxSide === "turquoise" ? ICE : "255,214,231");
           ctx.save();
           ctx.globalAlpha = Math.max(0, 1 - bp);
           ctx.fillStyle = "rgba(" + bc + ",0.95)";

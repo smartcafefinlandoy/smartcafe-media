@@ -321,3 +321,83 @@ html[data-theme="pink"] .petal svg { width: 100%; height: 100%; display: block; 
 @media (prefers-reduced-motion: reduce) {
   html[data-theme="pink"] .petals, html[data-theme="pink"] .petal { display: none !important; animation: none !important; }
 }
+
+/* ==========================================================================
+   PINK MODE FULL COHESION (25 Dec 2026) for /store/:
+   html[data-theme="pink"] => primary CTAs, active pills, badges, chips and
+   highlights in pure Sakura Pink. Turquoise mode stays untouched.
+   ========================================================================== */
+html[data-theme="pink"] {
+  --sc-duo: linear-gradient(135deg, #E04A88 0%, #FF6FA5 50%, #FF9BC1 100%);
+  --sc-duo-h: linear-gradient(90deg, #FF6FA5 0%, #FF9BC1 100%);
+}
+html[data-theme="pink"] a { color: #FFB3D1; }
+html[data-theme="pink"] .brand img { filter: hue-rotate(148deg) saturate(1.05); }
+html[data-theme="pink"] .lang button[aria-pressed="true"],
+html[data-theme="pink"] .opt[aria-pressed="true"],
+html[data-theme="pink"] .region[aria-pressed="true"] {
+  background: linear-gradient(135deg, #FF6FA5, #FF9BC1);
+  color: #1c0511;
+}
+html[data-theme="pink"] .btn.primary {
+  background: linear-gradient(135deg, #E04A88 0%, #FF6FA5 50%, #FF9BC1 100%);
+  color: #1c0511;
+  box-shadow: 0 8px 26px rgba(255, 111, 165, 0.34), 0 0 22px rgba(255, 155, 193, 0.2);
+}
+html[data-theme="pink"] .switch input:checked + .switch-ui { background: linear-gradient(90deg, #FF6FA5, #FF9BC1); }
+html[data-theme="pink"] .btn:focus-visible,
+html[data-theme="pink"] .opt:focus-visible,
+html[data-theme="pink"] .lang button:focus-visible,
+html[data-theme="pink"] input:focus-visible,
+html[data-theme="pink"] summary:focus-visible,
+html[data-theme="pink"] .region:focus-visible,
+html[data-theme="pink"] .switch input:focus-visible + .switch-ui,
+html[data-theme="pink"] textarea:focus-visible,
+html[data-theme="pink"] select:focus-visible { outline-color: #FF9BC1; }
+html[data-theme="pink"] .hero-note,
+html[data-theme="pink"] .pill,
+html[data-theme="pink"] .brew-card,
+html[data-theme="pink"] .brew-chips li:nth-child(2),
+html[data-theme="pink"] .transit,
+html[data-theme="pink"] .vat-chip,
+html[data-theme="pink"] .courier-pills li,
+html[data-theme="pink"] .confirm,
+html[data-theme="pink"] .card.turq {
+  border-color: rgba(255, 148, 190, 0.46);
+}
+html[data-theme="pink"] .hero-note,
+html[data-theme="pink"] .brew-chips li:nth-child(2),
+html[data-theme="pink"] .transit,
+html[data-theme="pink"] .vat-chip,
+html[data-theme="pink"] .courier-pills li { background: rgba(255, 111, 165, 0.14); }
+html[data-theme="pink"] .pill,
+html[data-theme="pink"] .turq .badge,
+html[data-theme="pink"] .copy-status { color: #FFB3D1; }
+html[data-theme="pink"] .turq .badge { border-color: rgba(255, 148, 190, 0.46); }
+html[data-theme="pink"] .transit::before { background: #FF6FA5; box-shadow: 0 0 10px #FF6FA5; }
+html[data-theme="pink"] .best-value {
+  background: linear-gradient(rgba(30, 8, 20, 0.72), rgba(30, 8, 20, 0.72)) padding-box, linear-gradient(90deg, #FF6FA5, #FF9BC1) border-box;
+  box-shadow: 0 0 16px rgba(255, 111, 165, 0.2);
+}
+html[data-theme="pink"] .card.best-world {
+  box-shadow: inset 0 1px 0 var(--sc-glass-highlight), var(--sc-shadow-2), 0 0 0 1px rgba(255, 155, 193, 0.38), 0 0 28px rgba(255, 111, 165, 0.18);
+}
+html[data-theme="pink"] .card-media.portrait {
+  background: radial-gradient(ellipse at 50% 60%, rgba(255, 111, 165, 0.12), transparent 60%), radial-gradient(ellipse at 40% 30%, rgba(255, 179, 209, 0.10), transparent 60%), #0d0409;
+}
+html[data-theme="pink"] .scan-ring { border-color: rgba(255, 155, 193, 0.5); }
+html[data-theme="pink"] select {
+  background-image: linear-gradient(45deg, transparent 50%, #FF9BC1 50%), linear-gradient(135deg, #FF9BC1 50%, transparent 50%);
+}
+html[data-theme="pink"] .export-save {
+  border-color: rgba(255, 148, 190, 0.46);
+  background: linear-gradient(135deg, rgba(255, 111, 165, 0.16), rgba(255, 179, 209, 0.10));
+}
+html[data-theme="pink"] .bundle-media {
+  background: radial-gradient(ellipse at 20% 20%, rgba(255, 111, 165, 0.18), transparent 55%), radial-gradient(ellipse at 80% 30%, rgba(255, 179, 209, 0.18), transparent 55%), #0d0409;
+}
+html[data-theme="pink"] .cup-hot::after { background: linear-gradient(90deg, #FF6FA5, #FFB3D1); }
+html[data-theme="pink"] .cup-iced {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 179, 209, 0.18));
+  box-shadow: inset 0 0 18px rgba(255, 255, 255, 0.18), 0 0 26px rgba(255, 111, 165, 0.32);
+}
