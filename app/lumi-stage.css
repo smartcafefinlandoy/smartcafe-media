@@ -625,3 +625,54 @@ html[data-theme="pink"] .transit-dot { animation-name: transitPulsePink; }
 .lf-card[data-persona="turq"] .lumi-spatial-stage.is-speaking .lumi-depth-orbit {
   box-shadow: 0 0 30px rgba(0, 201, 210, 0.45), 0 0 0 7px rgba(0, 201, 210, 0.08);
 }
+
+
+/* ==========================================================================
+   PR #18 — Interactive 3D Lumi Rotation (isolated z-index:5 layer, flat-2D rings intact)
+   + Clean Vertical Breathing Room above Sakura Pink · Female pill on /app/ Lumi tab
+   ========================================================================== */
+.lf-portrait-wrap.lumi-spatial-stage {
+  padding: 6px 10px 22px;
+}
+.lf-portrait-wrap.lumi-spatial-stage .lumi-spatial-tilt {
+  transform: none !important;
+  transform-style: flat !important;
+  isolation: isolate;
+}
+.lumi-spatial-tilt > .lf-avatar {
+  z-index: 5 !important;
+  isolation: isolate;
+  transform: none !important;
+  transform-style: flat !important;
+  animation: none !important;
+  height: 80%;
+  max-height: 348px;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.lumi-spatial-tilt > .lf-avatar.is-dragging-3d,
+.lumi-spatial-tilt > .lf-avatar:active {
+  cursor: grabbing;
+}
+.lumi-spatial-tilt > .lf-avatar img {
+  animation: none !important;
+  transform: perspective(860px) rotateX(var(--lumi-3d-rx, 0deg)) rotateY(var(--lumi-3d-ry, 0deg)) translateY(var(--lumi-3d-fy, 0px));
+  transform-origin: 50% 54%;
+  will-change: transform;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.lf-welcome {
+  padding-top: 8px;
+}
+@media (max-height: 760px) {
+  .lf-portrait-wrap.lumi-spatial-stage { padding: 4px 10px 18px; }
+  .lumi-spatial-tilt > .lf-avatar { height: 76%; max-height: 292px; }
+}
+@media (max-height: 680px) {
+  .lf-portrait-wrap.lumi-spatial-stage { padding: 2px 10px 14px; }
+  .lumi-spatial-tilt > .lf-avatar { height: 72%; max-height: 248px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lumi-spatial-tilt > .lf-avatar img { transform: none !important; }
+}

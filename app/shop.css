@@ -77,10 +77,21 @@
 .shop-card { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
 .shop-card.flagship { border-color: rgba(0, 201, 210, 0.45); box-shadow: 0 0 26px rgba(0, 201, 210, 0.14); }
 .shop-card.accent-pink { border-color: rgba(255, 111, 165, 0.38); }
-.shop-media { aspect-ratio: 4 / 3; background: #05070f; overflow: hidden; }
-.shop-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.shop-card .shop-media:has(img[src*="500g"]), .shop-card .shop-media:has(img[src*="1kg"]) { aspect-ratio: 4 / 3; }
-.shop-card .shop-media img[src*="500g"], .shop-card .shop-media img[src*="1kg"] { object-fit: contain; padding: 6px 0; }
+.shop-media {
+  aspect-ratio: 3 / 4;
+  background: radial-gradient(circle at 50% 42%, rgba(0, 201, 210, 0.14), rgba(6, 9, 19, 0.96) 72%);
+  overflow: visible;
+}
+.shop-media img { width: 100%; height: 100%; object-fit: cover; object-position: center center; display: block; }
+.shop-card .shop-media.is-tall-pouch .pouch-face-front {
+  background: radial-gradient(circle at 50% 42%, rgba(0, 201, 210, 0.16), rgba(5, 7, 15, 0.98) 72%);
+  padding: 6px 4px 2px;
+}
+.shop-card .shop-media.is-tall-pouch .pouch-face-front img {
+  object-fit: contain;
+  object-position: center center;
+  filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.65));
+}
 .shop-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
 .shop-body h3 { font-size: 16.5px; line-height: 1.25; }
 .shop-price { font-size: 13px; font-weight: 700; color: #BFF6F8; }
@@ -329,7 +340,7 @@
 }
 .pouch-3d-wrap.is-tilting .pouch-3d-stage {
   animation-play-state: paused;
-  transform: perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry)) scale(1.03);
+  transform: rotateX(var(--rx)) rotateY(var(--ry)) scale(1.03);
 }
 .pouch-3d-stage.is-spinning {
   animation: pouchSpin360 0.88s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
@@ -374,10 +385,10 @@
 
 @keyframes pouchTurntable3d {
   0%, 100% {
-    transform: perspective(1000px) rotateY(-12deg) rotateX(1.8deg) translateY(0px);
+    transform: rotateY(-10deg) rotateX(1.6deg) translateY(0px);
   }
   50% {
-    transform: perspective(1000px) rotateY(12deg) rotateX(-1.8deg) translateY(-3px);
+    transform: rotateY(10deg) rotateX(-1.6deg) translateY(-3px);
   }
 }
 
@@ -506,3 +517,289 @@ html[data-theme="pink"] .box-chip {
     transition: none !important;
   }
 }
+
+
+/* ==========================================================================
+   PR #18 — Real Matte-Black Coffee Pouch Back Faces, Uniform Framing & Pure Sakura Pink Mode
+   ========================================================================== */
+.pouch-3d-wrap {
+  perspective: 1100px;
+  -webkit-perspective: 1100px;
+}
+.pouch-3d-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.pouch-3d-wrap.is-flipped .pouch-3d-stage {
+  animation: none !important;
+  transform: rotateY(180deg);
+}
+.pouch-3d-wrap.is-flipped.is-tilting .pouch-3d-stage {
+  animation: none !important;
+  transform: rotateX(var(--rx)) rotateY(calc(180deg + var(--ry))) scale(1.02);
+}
+.pouch-face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.pouch-face-front {
+  transform: rotateY(0deg) translateZ(1px);
+  -webkit-transform: rotateY(0deg) translateZ(1px);
+}
+.pouch-face-back {
+  transform: rotateY(180deg) translateZ(1px);
+  -webkit-transform: rotateY(180deg) translateZ(1px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 9px;
+  background: radial-gradient(circle at 50% 36%, rgba(0, 201, 210, 0.16), #05070f 74%);
+}
+.pouch-back-bag {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  background: linear-gradient(168deg, #1b1e28 0%, #11131a 46%, #0b0d12 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset -6px 0 14px rgba(0, 0, 0, 0.45),
+    inset 6px 0 14px rgba(0, 0, 0, 0.45),
+    0 10px 22px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 20px 10px 10px;
+}
+.pouch-back-seal {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 10px;
+  height: 5px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(0, 0, 0, 0.35);
+}
+.pouch-back-valve {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  width: 13px;
+  height: 13px;
+  margin-left: -6.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #2c3140, #0c0e14 75%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+.pouch-back-foil-top {
+  position: absolute;
+  top: -18px;
+  left: -18px;
+  width: 64px;
+  height: 44px;
+  transform: rotate(-36deg);
+  background: linear-gradient(125deg, #00C9D2 0%, #FFB3D1 52%, #FF6FA5 100%);
+  opacity: 0.92;
+  pointer-events: none;
+}
+.pouch-back-foil-bot {
+  position: absolute;
+  bottom: -18px;
+  right: -18px;
+  width: 72px;
+  height: 28px;
+  transform: rotate(-18deg);
+  background: linear-gradient(90deg, #FF6FA5, #FFB3D1);
+  opacity: 0.88;
+  pointer-events: none;
+}
+.pouch-face-back.accent-pink .pouch-back-foil-top {
+  background: linear-gradient(125deg, #FF6FA5 0%, #FFC2DC 60%, #FF6FA5 100%);
+}
+.pouch-face-back.accent-turq .pouch-back-foil-top,
+.pouch-face-back.accent-turq .pouch-back-foil-bot {
+  background: linear-gradient(125deg, #00C9D2 0%, #9FF3F6 60%, #009FA8 100%);
+}
+.pouch-back-label {
+  position: relative;
+  z-index: 2;
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+  color: #F4F7FF;
+}
+.pouch-back-brand {
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.86);
+}
+.pouch-back-ed {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-align: center;
+  color: #FF9CC2;
+}
+.pouch-face-back.accent-turq .pouch-back-ed { color: #8EF0F5; }
+.pouch-back-divider {
+  height: 1px;
+  margin: 2px 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+}
+.pouch-back-row {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  line-height: 1.18;
+}
+.pouch-back-row span {
+  font-size: 7.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.56);
+}
+.pouch-back-row strong {
+  font-size: 9.2px;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+.pouch-back-storage {
+  margin-top: 2px;
+  font-size: 7.6px;
+  line-height: 1.25;
+  color: rgba(255, 255, 255, 0.66);
+}
+.pouch-back-foot {
+  margin-top: 3px;
+  padding-top: 4px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 8.8px;
+  font-weight: 800;
+}
+.pouch-back-net { color: #FFFFFF; }
+.pouch-back-url { color: #FFB3D1; letter-spacing: 0.03em; }
+.pouch-face-back.accent-turq .pouch-back-url { color: #8EF0F5; }
+
+.spin-3d-pill {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* Bundle back face layout (wider aspect) */
+.bundle-media .pouch-face-back { padding: 12px 16px; }
+.bundle-media .pouch-back-bag { max-width: 320px; padding: 22px 14px 12px; }
+.bundle-media .pouch-back-row strong { font-size: 10.5px; }
+
+/* Pure Sakura Pink Mode Cohesion across ALL of /app/ Store — ZERO leftover turquoise */
+html[data-theme="pink"] .shop-media,
+html[data-theme="pink"] .shop-card .shop-media.is-tall-pouch .pouch-face-front,
+html[data-theme="pink"] .pouch-face-back {
+  background: radial-gradient(circle at 50% 42%, rgba(255, 111, 165, 0.18), rgba(14, 5, 12, 0.98) 74%) !important;
+}
+html[data-theme="pink"] .pouch-face-back .pouch-back-foil-top,
+html[data-theme="pink"] .pouch-face-back .pouch-back-foil-bot {
+  background: linear-gradient(125deg, #FF6FA5 0%, #FFB8D6 55%, #FF6FA5 100%) !important;
+}
+html[data-theme="pink"] .pouch-face-back .pouch-back-ed,
+html[data-theme="pink"] .pouch-face-back .pouch-back-url {
+  color: #FFB3D1 !important;
+}
+html[data-theme="pink"] .best-value {
+  color: #FFE4EF !important;
+  border: 1px solid transparent !important;
+  background:
+    linear-gradient(rgba(22, 6, 16, 0.86), rgba(22, 6, 16, 0.86)) padding-box,
+    linear-gradient(90deg, #FF6FA5, #FFB3D1) border-box !important;
+  box-shadow: 0 0 14px rgba(255, 111, 165, 0.34) !important;
+}
+html[data-theme="pink"] .shop-card.flagship,
+html[data-theme="pink"] .shop-card.best-world,
+html[data-theme="pink"] .shop-bundle,
+html[data-theme="pink"] .shop-bundle.best-world {
+  border-color: rgba(255, 111, 165, 0.56) !important;
+  box-shadow: 0 0 28px rgba(255, 111, 165, 0.18) !important;
+}
+html[data-theme="pink"] .transit-badge {
+  color: #FFE2EE !important;
+  background: rgba(255, 111, 165, 0.14) !important;
+  border-color: rgba(255, 111, 165, 0.52) !important;
+  box-shadow: 0 0 18px rgba(255, 111, 165, 0.22) !important;
+}
+html[data-theme="pink"] .shop-price,
+html[data-theme="pink"] .export-save-pct {
+  color: #FFC6DE !important;
+}
+html[data-theme="pink"] .export-save-box,
+html[data-theme="pink"] .sub-box {
+  border-color: rgba(255, 111, 165, 0.48) !important;
+  background: linear-gradient(135deg, rgba(255, 111, 165, 0.16), rgba(255, 179, 209, 0.08)) !important;
+}
+html[data-theme="pink"] .brew-lumi {
+  filter: drop-shadow(0 0 16px rgba(255, 111, 165, 0.48)) !important;
+}
+html[data-theme="pink"] .shop-field:focus {
+  border-color: rgba(255, 111, 165, 0.72) !important;
+  box-shadow: 0 0 0 3px rgba(255, 111, 165, 0.22) !important;
+}
+html[data-theme="pink"] .pouch-3d-wrap:focus-visible {
+  outline-color: #FF6FA5 !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pouch-3d-wrap.is-flipped .pouch-3d-stage {
+    transform: rotateY(180deg) !important;
+    transition: none !important;
+  }
+}
+
+/* PR #18 WebKit 3D flip lock: front strictly on top until .is-flipped, clean pill clearance on back */
+.pouch-face-front { z-index: 2; }
+.pouch-face-back { z-index: 1; }
+.pouch-3d-wrap.is-flipped .pouch-face-front { z-index: 1; }
+.pouch-3d-wrap.is-flipped .pouch-face-back { z-index: 2; }
+.pouch-back-bag {
+  justify-content: flex-start;
+  padding: 36px 9px 7px;
+}
+.pouch-back-seal { top: 6px; height: 4px; }
+.pouch-back-valve { top: 13px; width: 10px; height: 10px; margin-left: -5px; }
+.pouch-back-label { margin-top: 2px; gap: 3px; }
+.pouch-back-brand { font-size: 8px; }
+.pouch-back-ed { font-size: 9px; }
+.pouch-back-row span { font-size: 7px; }
+.pouch-back-row strong { font-size: 8.6px; }
+.pouch-back-storage { font-size: 7.2px; margin-top: 1px; }
+.pouch-back-foot { margin-top: auto; padding-top: 3px; font-size: 8.4px; }
+
+/* PR #18 final WebKit opacity + compact back-footer polish */
+.pouch-face-front { opacity: 1; transition: opacity 0.22s ease; background-color: #05070f; }
+.pouch-face-back { opacity: 0; transition: opacity 0.22s ease; }
+.pouch-3d-wrap.is-flipped .pouch-face-front { opacity: 0; }
+.pouch-3d-wrap.is-flipped .pouch-face-back { opacity: 1; }
+.pouch-back-bag { padding: 30px 8px 6px; }
+.pouch-back-label { margin-top: 0; gap: 2px; }
+.pouch-back-row { line-height: 1.1; }
+.pouch-back-row strong { font-size: 8.2px; }
+.pouch-back-storage { font-size: 6.8px; line-height: 1.15; }
+.pouch-back-foot { padding-top: 2px; font-size: 8px; }

@@ -308,6 +308,7 @@
     });
   }
 
+  window.addEventListener("sc-theme-change", syncThemeAndLang);
   syncThemeAndLang();
 })();
 
