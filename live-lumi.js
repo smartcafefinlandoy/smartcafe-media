@@ -458,11 +458,17 @@
             '<button type="button" class="ll-icon-btn" id="llCloseBtn" data-ll-close="1" title="Close">✕</button>' +
           '</div>' +
         '</div>' +
-        '<div class="ll-portrait-wrap" id="llPortraitWrap">' +
-          '<div class="ll-halo-glow" aria-hidden="true"></div>' +
-          '<div class="ll-avatar-frame" id="llAvatarFrame">' +
-            '<img src="icons/lumi-main.png" alt="Lumi">' +
-            '<span class="ll-blink-overlay" aria-hidden="true"></span>' +
+        '<div class="ll-portrait-wrap lumi-spatial-stage" id="llPortraitWrap">' +
+          '<div class="lumi-spatial-tilt" id="llSpatialTilt">' +
+            '<div class="lumi-depth-nebula" aria-hidden="true"></div>' +
+            '<div class="lumi-depth-orbit" aria-hidden="true"></div>' +
+            '<div class="ll-halo-glow" aria-hidden="true"></div>' +
+            '<div class="ll-avatar-frame" id="llAvatarFrame">' +
+              '<img src="icons/lumi-main.png" alt="Lumi">' +
+              '<span class="ll-blink-overlay" aria-hidden="true"></span>' +
+            '</div>' +
+            '<div class="lumi-depth-sheen" aria-hidden="true"></div>' +
+            '<canvas class="lumi-vfx-canvas" aria-hidden="true"></canvas>' +
           '</div>' +
         '</div>' +
         '<div class="ll-subtitle" id="llSubtitle" aria-live="polite" hidden>' +
@@ -597,6 +603,7 @@
     if (micBtn) micBtn.setAttribute("aria-pressed", m === "listening" ? "true" : "false");
     var corner = document.getElementById("scv9LumiCorner");
     if (corner) corner.setAttribute("data-speaking", m === "speaking" ? "true" : "false");
+  if (homeVfx) homeVfx.setSpeaking(m === "speaking");
   }
 
   function stopRecognition() {
@@ -1005,6 +1012,7 @@
     state.introCount = (state.introCount || 0) + 1;
     setSubtitle(COPY[state.lang].intro, "lumi");
     speakText(COPY[state.lang].intro);
+    if (homeVfx) homeVfx.burst(22);
   }
 
   /* ---------- Full-stage Canvas: audio-reactive halo rings + Nordic snow / aurora particles ---------- */
@@ -1277,9 +1285,11 @@
     setPhase("welcome");
     syncUI();
     startAnimation();
+    homeVfxOpen(true);
   }
 
   function closePanel() {
+    if (homeVfx) homeVfx.stop();
     interruptAll(false);
     if (state.subtitleTimer) { clearTimeout(state.subtitleTimer); state.subtitleTimer = null; }
     closeDrinkDetail();
@@ -1376,7 +1386,304 @@
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) stopAnimation();
     else if (state.open) startAnimation();
+    if (homeVfx) { if (document.hidden) homeVfx.stop(); else if (state.open) homeVfx.start(); }
   });
+
+
+  /* ---------- Lumi 3D Spatial Stage + Nordic Aurora Particle VFX (in-house canvas) ---------- */
+  var vfxReduce = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  function vfxReduced() { return !!(vfxReduce && vfxReduce.matches); }
+
+  function createLumiVfx(opts) {
+    var stage = null, tilt = null, canvas = null, ctx = null;
+    var raf = 0, tiltRaf = 0, lastT = 0, t0 = 0;
+    var sparks = [], steam = [], bursts = [], ripples = [];
+    var rx = 0, ry = 0, trx = 0, trY = 0;
+    var speaking = false, wasSpeaking = false, rippleClock = 0;
+    var W = 0, H = 0, dpr = 1, bound = false;
+    var PINK = "255,111,165", TURQ = "0,201,210", ICE = "235,244,255";
+
+    function visible() {
+      if (document.hidden || !stage || !canvas) return false;
+      if (opts.isVisible && !opts.isVisible()) return false;
+      var r = stage.getBoundingClientRect();
+      return r.width > 0 && r.height > 0;
+    }
+
+    function resize() {
+      if (!stage || !canvas) return;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var r = stage.getBoundingClientRect();
+      W = Math.max(1, Math.round(r.width));
+      H = Math.max(1, Math.round(r.height));
+      var pw = Math.round(W * dpr), ph = Math.round(H * dpr);
+      if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; }
+    }
+
+    function seed() {
+      sparks = [];
+      var n = W < 420 ? 26 : 38;
+      for (var i = 0; i < n; i++) {
+        sparks.push({
+          x: Math.random(), y: Math.random(),
+          r: 0.7 + Math.random() * 1.7,
+          vy: 0.025 + Math.random() * 0.05,
+          sway: 0.008 + Math.random() * 0.018,
+          sp: 0.5 + Math.random() * 0.9,
+          ph: Math.random() * Math.PI * 2,
+          c: i % 3
+        });
+      }
+      steam = [];
+      for (var s = 0; s < 6; s++) {
+        steam.push({ off: (s - 2.5) * 0.018, life: Math.random(), sp: 0.16 + Math.random() * 0.1, ph: Math.random() * Math.PI * 2 });
+      }
+    }
+
+    function portraitBox() {
+      var p = opts.portrait && opts.portrait();
+      var sr = stage.getBoundingClientRect();
+      if (!p) return { cx: W / 2, cy: H / 2, w: Math.min(W, H) * 0.6, h: Math.min(W, H) * 0.6 };
+      var pr = p.getBoundingClientRect();
+      return { cx: pr.left + pr.width / 2 - sr.left, cy: pr.top + pr.height / 2 - sr.top, w: pr.width, h: pr.height };
+    }
+
+    function star(x, y, r, rot) {
+      ctx.beginPath();
+      for (var i = 0; i < 8; i++) {
+        var a = rot + (i * Math.PI) / 4;
+        var rr = i % 2 === 0 ? r : r * 0.38;
+        var px = x + Math.cos(a) * rr, py = y + Math.sin(a) * rr;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+    }
+
+    function draw(t, still) {
+      if (!ctx) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      var pb = portraitBox();
+      var dt = still ? 0 : Math.min(0.05, Math.max(0, t - lastT));
+      lastT = t;
+      ctx.globalCompositeOperation = "lighter";
+
+      /* Frosted aurora sparks drifting upward with gentle sine sway */
+      for (var i = 0; i < sparks.length; i++) {
+        var s = sparks[i];
+        if (!still) {
+          s.y -= s.vy * dt * (speaking ? 1.35 : 1);
+          if (s.y < -0.04) { s.y = 1.04; s.x = Math.random(); }
+        }
+        var sx = (s.x + Math.sin(t * s.sp + s.ph) * s.sway) * W;
+        var sy = s.y * H;
+        var tw = 0.45 + 0.4 * Math.sin(t * 1.8 + s.ph);
+        var col = s.c === 0 ? PINK : s.c === 1 ? TURQ : ICE;
+        var rad = s.r * 3.2;
+        var g = ctx.createRadialGradient(sx, sy, 0, sx, sy, rad);
+        g.addColorStop(0, "rgba(" + col + "," + Math.max(0.25, tw).toFixed(3) + ")");
+        g.addColorStop(0.35, "rgba(" + col + "," + (Math.max(0.25, tw) * 0.45).toFixed(3) + ")");
+        g.addColorStop(1, "rgba(" + col + ",0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(sx, sy, rad, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      /* Warm steam wisps rising near Lumi's hot paper cup area (lower part of the portrait) */
+      var cupX = pb.cx + pb.w * (opts.cupX == null ? 0.2 : opts.cupX);
+      var cupY = pb.cy + pb.h * (opts.cupY == null ? 0.34 : opts.cupY);
+      ctx.globalCompositeOperation = "source-over";
+      for (var k = 0; k < steam.length; k++) {
+        var w = steam[k];
+        if (!still) {
+          w.life += w.sp * dt;
+          if (w.life > 1) w.life -= 1;
+        }
+        var rise = w.life * pb.h * 0.26;
+        ctx.beginPath();
+        for (var q = 0; q <= 10; q++) {
+          var f = q / 10;
+          var yy = cupY - rise - f * pb.h * 0.12;
+          var xx = cupX + w.off * pb.w + Math.sin(f * 4 + t * 1.3 + w.ph + w.life * 5) * (2 + f * 5);
+          if (q === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
+        }
+        var alpha = Math.sin(w.life * Math.PI) * 0.22;
+        ctx.strokeStyle = "rgba(255,236,226," + Math.max(0, alpha).toFixed(3) + ")";
+        ctx.lineWidth = 2.2;
+        ctx.lineCap = "round";
+        ctx.stroke();
+      }
+
+      ctx.globalCompositeOperation = "lighter";
+      /* Gentle ripple boost while speaking */
+      if (speaking && !still) {
+        rippleClock += dt;
+        if (rippleClock > 0.9) { rippleClock = 0; ripples.push({ age: 0 }); }
+      }
+      for (var rp = ripples.length - 1; rp >= 0; rp--) {
+        var R = ripples[rp];
+        if (!still) R.age += dt;
+        var prog = R.age / 1.6;
+        if (prog >= 1) { ripples.splice(rp, 1); continue; }
+        ctx.beginPath();
+        ctx.ellipse(pb.cx, pb.cy, pb.w * (0.52 + prog * 0.28), pb.h * (0.52 + prog * 0.28), 0, 0, Math.PI * 2);
+        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = "rgba(" + (rp % 2 ? TURQ : PINK) + "," + (0.45 * (1 - prog)).toFixed(3) + ")";
+        ctx.stroke();
+      }
+
+      /* Celebratory sparkle burst */
+      for (var b = bursts.length - 1; b >= 0; b--) {
+        var B = bursts[b];
+        if (!still) B.age += dt;
+        var bp = B.age / 1.5;
+        if (bp >= 1) { bursts.splice(b, 1); continue; }
+        var ease = 1 - Math.pow(1 - bp, 3);
+        for (var j = 0; j < B.n; j++) {
+          var ang = B.rot + (j / B.n) * Math.PI * 2;
+          var dist = pb.w * (0.42 + ease * (0.22 + (j % 3) * 0.06));
+          var bx = pb.cx + Math.cos(ang) * dist;
+          var by = pb.cy + Math.sin(ang) * dist * 0.92 - ease * 8;
+          var size = (3.2 + (j % 3)) * (1 - bp * 0.6);
+          var bc = j % 3 === 0 ? PINK : j % 3 === 1 ? TURQ : ICE;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, 1 - bp);
+          ctx.fillStyle = "rgba(" + bc + ",0.95)";
+          ctx.shadowColor = "rgba(" + bc + ",0.9)";
+          ctx.shadowBlur = 8;
+          star(bx, by, size, ang + bp * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+      ctx.globalCompositeOperation = "source-over";
+    }
+
+    function frame(now) {
+      raf = 0;
+      if (!visible()) return;
+      if (vfxReduced()) { staticFrame(); return; }
+      resize();
+      if (!sparks.length) seed();
+      draw((now || performance.now()) / 1000, false);
+      raf = requestAnimationFrame(frame);
+    }
+
+    function staticFrame() {
+      if (!visible()) return;
+      resize();
+      if (!sparks.length) seed();
+      bursts = [];
+      ripples = [];
+      draw(2.4, true);
+    }
+
+    function start() {
+      if (!canvas) return;
+      if (vfxReduced()) { if (raf) { cancelAnimationFrame(raf); raf = 0; } staticFrame(); return; }
+      if (!raf && visible()) { lastT = performance.now() / 1000; raf = requestAnimationFrame(frame); }
+    }
+
+    function stop() {
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    }
+
+    function burst(n) {
+      if (vfxReduced()) return;
+      bursts.push({ age: 0, n: n || (18 + Math.floor(Math.random() * 7)), rot: Math.random() * Math.PI });
+      start();
+    }
+
+    function applyTilt() {
+      if (!tilt) return;
+      tilt.style.setProperty("--lumi-rx", rx.toFixed(3) + "deg");
+      tilt.style.setProperty("--lumi-ry", ry.toFixed(3) + "deg");
+    }
+
+    function tiltTick() {
+      tiltRaf = 0;
+      if (vfxReduced()) { rx = 0; ry = 0; applyTilt(); return; }
+      rx += (trx - rx) * 0.14;
+      ry += (trY - ry) * 0.14;
+      if (Math.abs(trx - rx) < 0.01 && Math.abs(trY - ry) < 0.01) { rx = trx; ry = trY; applyTilt(); return; }
+      applyTilt();
+      tiltRaf = requestAnimationFrame(tiltTick);
+    }
+    function kickTilt() { if (!tiltRaf) tiltRaf = requestAnimationFrame(tiltTick); }
+
+    function onMove(e) {
+      if (vfxReduced() || !stage) return;
+      var r = stage.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      var nx = ((e.clientX - r.left) / r.width) * 2 - 1;
+      var ny = ((e.clientY - r.top) / r.height) * 2 - 1;
+      nx = Math.max(-1, Math.min(1, nx));
+      ny = Math.max(-1, Math.min(1, ny));
+      trY = nx * 7;
+      trx = -ny * 7;
+      kickTilt();
+    }
+    function onLeave() { trx = 0; trY = 0; kickTilt(); }
+
+    function attach() {
+      stage = opts.stage();
+      if (!stage) return false;
+      tilt = stage.querySelector(".lumi-spatial-tilt");
+      canvas = stage.querySelector(".lumi-vfx-canvas");
+      if (!canvas) return false;
+      ctx = canvas.getContext("2d");
+      if (!bound) {
+        bound = true;
+        var host = opts.pointerHost ? (opts.pointerHost() || stage) : stage;
+        host.addEventListener("pointermove", onMove, { passive: true });
+        host.addEventListener("pointerleave", onLeave, { passive: true });
+        host.addEventListener("pointerup", function (e) { if (e.pointerType !== "mouse") onLeave(); }, { passive: true });
+        host.addEventListener("pointercancel", onLeave, { passive: true });
+        document.addEventListener("visibilitychange", function () { if (document.hidden) stop(); else start(); });
+        window.addEventListener("resize", function () { if (visible()) { resize(); if (vfxReduced()) staticFrame(); } }, { passive: true });
+        if (vfxReduce) {
+          var onChange = function () { stop(); onLeave(); start(); };
+          if (vfxReduce.addEventListener) vfxReduce.addEventListener("change", onChange);
+          else if (vfxReduce.addListener) vfxReduce.addListener(onChange);
+        }
+        if (window.ResizeObserver) {
+          try { new ResizeObserver(function () { if (visible()) { resize(); if (vfxReduced()) staticFrame(); } }).observe(stage); } catch (e) {}
+        }
+      }
+      return true;
+    }
+
+    return {
+      attach: attach,
+      start: start,
+      stop: stop,
+      burst: burst,
+      setSpeaking: function (v) {
+        v = !!v;
+        if (stage) stage.classList.toggle("is-speaking", v);
+        if (v && !wasSpeaking && !vfxReduced()) ripples.push({ age: 0 });
+        speaking = v;
+        wasSpeaking = v;
+      },
+      sync: function () { if (visible()) start(); else stop(); }
+    };
+  }
+
+  var homeVfx = createLumiVfx({
+    stage: function () { return document.getElementById("llPortraitWrap"); },
+    portrait: function () { return avatarFrame; },
+    pointerHost: function () { return card; },
+    isVisible: function () { return !!state.open && !!panel && !panel.hidden; },
+    cupX: 0.0,
+    cupY: 0.36
+  });
+  function homeVfxOpen(burstIt) {
+    if (!homeVfx.attach()) return;
+    homeVfx.setSpeaking(state.mode === "speaking");
+    homeVfx.start();
+    if (burstIt) setTimeout(function () { homeVfx.burst(); }, 120);
+  }
 
   function boot() {
     buildUI();
