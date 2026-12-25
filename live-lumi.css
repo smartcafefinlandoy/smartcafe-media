@@ -1477,3 +1477,32 @@ html[data-theme="pink"] #lumiPanel.ll-active[data-ll-state="listening"] .ll-avat
 @media (prefers-reduced-motion: reduce) {
   #lumiPanel.ll-active .ll-avatar-frame img { transform: none !important; }
 }
+
+/* PR #26 (2026-12-25): phones <=520px — reserve a right-hand lane in the homepage menu grid so the fixed bottom-right
+   Lumi launcher never covers a drink card's wellness badges, prices or card content while scrolling */
+@media (max-width: 520px) {
+  #menu .scx-grid {
+    padding-right: 84px !important;
+    /* expanded (Show all) grid tracks were sized by min-content and ignored the lane; allow them to shrink */
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+/* PR #26 (2026-12-25): tablet / laptop / desktop — keep the bottom-right Lumi launcher clear of the right-hand homepage menu cards */
+@media (min-width: 521px) and (max-width: 1500px) {
+  #menu .scx-grid { padding-right: 104px !important; }
+}
+@media (min-width: 521px) and (max-width: 700px) {
+  #menu .scx-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+@media (min-width: 701px) and (max-width: 1000px) {
+  #menu .scx-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+}
+@media (min-width: 1001px) and (max-width: 1500px) {
+  #menu .scx-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+}
+
+/* PR #26 (2026-12-25): phones <=520px — long wellness badges (e.g. "Caffeine Caffeine-Free", "Kofeiini Kofeiiniton") were nowrap and spilled past the right-column card edge into the Lumi lane; keep them inside the card */
+@media (max-width: 520px) {
+  #menu .scx-card .v10-wb span { white-space: normal; max-width: 100%; min-width: 0; }
+}

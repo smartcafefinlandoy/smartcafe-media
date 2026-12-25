@@ -1527,3 +1527,72 @@ html[data-theme="pink"] .drink-back-btn.drink-details-btn {
   #view-club,
   #view-menu { padding-right: 48px; }
 }
+
+/* PR #26 (2026-12-25): Safari / real WebKit painted the mirrored back face over unflipped Menu cards.
+   Rock-solid flip: explicit z-separation + explicit front/back visibility so the back face can never bleed through when unflipped. */
+.drink-card.drink-flip .drink-flip-inner {
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  overflow: visible;
+}
+.drink-card.drink-flip .drink-face {
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease, visibility 0s linear 0s;
+}
+.drink-card.drink-flip .drink-face-front {
+  transform: translateZ(1px);
+  -webkit-transform: translateZ(1px);
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  z-index: 2;
+}
+.drink-card.drink-flip .drink-face-back {
+  transform: rotateY(180deg) translateZ(1px);
+  -webkit-transform: rotateY(180deg) translateZ(1px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 1;
+  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease 0.18s, visibility 0s linear 0.18s;
+}
+.drink-card.drink-flip.is-flipped .drink-face-front {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 1;
+  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease 0.18s, visibility 0s linear 0.31s;
+}
+.drink-card.drink-flip.is-flipped .drink-face-back {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  z-index: 2;
+}
+@media (prefers-reduced-motion: reduce) {
+  .drink-card.drink-flip .drink-face,
+  .drink-card.drink-flip .drink-face-back,
+  .drink-card.drink-flip.is-flipped .drink-face-front { transition: none !important; }
+}
+
+/* PR #26 (2026-12-25): phones <=520px — keep the fixed bottom-right Ask Lumi button clear of every Store product control
+   (Add to pre-order, quantity - / +, grind toggle, Details, box CTAs) across the whole scroll sweep, same right lane as PR #23 Club/Menu */
+@media (max-width: 520px) {
+  #view-store { padding-right: 56px; }
+}
+
+/* PR #26 (2026-12-25): tablet / small laptop — keep the parked Ask Lumi launcher clear of Store product controls */
+@media (min-width: 768px) and (max-width: 1359px) {
+  #view-store { padding-right: 156px; }
+}
+
+/* PR #26 (2026-12-25): phones <=520px — Finnish Store grid controls (Suodatinjauhatus, quantity - / +) must stay inside their card and left of the Ask Lumi lane */
+@media (max-width: 520px) {
+  #view-store .shop-grid .shop-controls,
+  #view-store .shop-grid .shop-grind,
+  #view-store .shop-grid .shop-qty { max-width: 100%; min-width: 0; box-sizing: border-box; }
+  #view-store .shop-grid .shop-grind-btn { min-width: 0; padding-left: 3px; padding-right: 3px; }
+  #view-store .shop-grid .shop-card,
+  #view-store .shop-grid .shop-bundle { overflow: hidden; }
+}
