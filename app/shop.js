@@ -22,6 +22,7 @@
   var SELLER_EMAIL = "info@smartcafe.fi";
   var CART_KEY = "sc-app-preorder";
   var REGION_KEY = "sc-app-region";
+  var COUNTRY_KEY = "sc-app-country";
   var MAX_QTY = 20;
 
   var PRODUCTS = [
@@ -111,8 +112,8 @@
       vat: { en: "Prices for the EU include 13.5% Finnish VAT (ALV 13,5 %).", fi: "EU-alueen hinnat sisältävät 13,5 %:n arvonlisäveron (ALV 13,5 %)." }
     },
     world: {
-      name: { en: "Worldwide Express", fi: "Worldwide Express" },
-      transit: { en: "Worldwide Express: est. 3–5 days from Helsinki", fi: "Worldwide Express: arviolta 3–5 päivää Helsingistä" },
+      name: { en: "Worldwide Express", fi: "Maailmanlaajuinen pikatoimitus" },
+      transit: { en: "Worldwide Express: est. 3–5 days from Helsinki", fi: "Maailmanlaajuinen pikatoimitus: arviolta 3–5 päivää Helsingistä" },
       note: { en: "Express delivery from Helsinki to the rest of the world. Shipping cost, customs duties and import taxes (if any) are confirmed on pre-order.", fi: "Pikatoimitus Helsingistä muualle maailmaan. Toimituskulut sekä mahdolliset tullit ja tuontiverot vahvistetaan ennakkotilauksen yhteydessä." },
       vat: { en: "0% Finnish VAT (tax-free export outside the EU). Any local import duties or taxes are handled at destination.", fi: "Suomen ALV 0 % (veroton vienti EU:n ulkopuolelle). Mahdolliset paikalliset tullit tai verot hoidetaan kohdemaassa." }
     }
@@ -159,7 +160,7 @@
       privacyNote: "Your details stay in your browser and are used only to prepare your pre-order summary. Nothing is charged.",
       reserveBtn: "Reserve pre-order", paypalBtn: "Pay with PayPal",
       payTitle: "Payment", payPaypal: "PayPal Business checkout opens as soon as verification is complete", payNext: "Coming next",
-      eName: "Please enter your name.", eEmail: "Please enter a valid email address.", eCountry: "Please enter your delivery country.", eCity: "Please enter your delivery city.", ePost: "Please enter your postal code.", eTray: "Please add at least one coffee bag to your pre-order.",
+      eName: "Please enter your name.", eEmail: "Please enter a valid email address.", eCountry: "Please choose your delivery country.", eCity: "Please enter your delivery city.", ePost: "Please enter your postal code.", eTray: "Please add at least one coffee bag to your pre-order.",
       confirmTitle: "Your pre-order reservation summary",
       confirmLead: "Nothing has been charged and no order has been placed. Send the summary to us by email, or copy it and send it later.",
       sendEmail: "Send by email", copyBtn: "Copy summary", copied: "Summary copied.", copyFail: "Copying failed — please select the summary text and copy it manually.",
@@ -175,7 +176,19 @@
       vStore: "Store in a cool, dry place away from direct light. Keep sealed after opening. Best before printed on bag.",
       vVat: "13.5% Finnish VAT included for Finland and EU orders.",
       weightNote: " (net weight confirmed on final label)",
-      close: "Close", back: "Back to pre-order"
+      close: "Close", back: "Back to pre-order",
+      exportSave: "Save ~11.9% with 0% Finnish VAT (tax-free export outside the EU)",
+      recipientPays: "Recipient handles any local import duties or taxes at destination",
+      mExportSave: "Export saving: Save ~11.9% with 0% Finnish VAT (tax-free export outside the EU)",
+      subTitle: "Join monthly coffee subscription & gift-subscription waitlist",
+      subSub: "Optional — we let you know by email when monthly deliveries open",
+      subKindLabel: "Which monthly option interests you?",
+      subPersonal: "Personal monthly delivery",
+      subGift: "Monthly gift subscription",
+      mSub: "Monthly coffee subscription & gift-subscription waitlist: yes",
+      mSubKind: "Waitlist preference",
+      chooseCountry: "Choose delivery country",
+      countryShip: "Delivery country"
     },
     fi: {
       lead: "Viisi 100 % mattamustaa kahvipussia koossa 250 g, 500 g ja 1 kg sekä Nordic Trio -tutustumislaatikko. Valitse kokopapu tai suodatinjauhatus ja tee sitoumukseton ennakkotilausvaraus — toimitamme Suomesta koko maailmaan.",
@@ -217,7 +230,7 @@
       privacyNote: "Tietosi pysyvät selaimessasi, ja niitä käytetään vain ennakkotilausyhteenvedon laatimiseen. Mitään ei veloiteta.",
       reserveBtn: "Varaa ennakkotilaus", paypalBtn: "Maksa PayPalilla",
       payTitle: "Maksu", payPaypal: "PayPal Business -kassa avautuu heti, kun vahvistus on valmis", payNext: "Tulossa seuraavaksi",
-      eName: "Kirjoita nimesi.", eEmail: "Kirjoita kelvollinen sähköpostiosoite.", eCountry: "Kirjoita toimitusmaa.", eCity: "Kirjoita toimituskaupunki.", ePost: "Kirjoita postinumero.", eTray: "Lisää vähintään yksi kahvipussi ennakkotilaukseen.",
+      eName: "Kirjoita nimesi.", eEmail: "Kirjoita kelvollinen sähköpostiosoite.", eCountry: "Valitse toimitusmaa.", eCity: "Kirjoita toimituskaupunki.", ePost: "Kirjoita postinumero.", eTray: "Lisää vähintään yksi kahvipussi ennakkotilaukseen.",
       confirmTitle: "Ennakkotilausvarauksesi yhteenveto",
       confirmLead: "Mitään ei ole veloitettu eikä tilausta ole tehty. Lähetä yhteenveto meille sähköpostitse tai kopioi se ja lähetä myöhemmin.",
       sendEmail: "Lähetä sähköpostilla", copyBtn: "Kopioi yhteenveto", copied: "Yhteenveto kopioitu.", copyFail: "Kopiointi epäonnistui — valitse yhteenvetoteksti ja kopioi se itse.",
@@ -233,7 +246,19 @@
       vStore: "Säilytä kuivassa, viileässä ja valolta suojattuna. Sulje huolellisesti avaamisen jälkeen. Parasta ennen merkitty pussiin.",
       vVat: "Sisältää 13,5 %:n Suomen ALV:n Suomeen ja EU-alueelle toimitettavissa tilauksissa.",
       weightNote: " (nettopaino vahvistetaan lopullisessa etiketissä)",
-      close: "Sulje", back: "Takaisin ennakkotilaukseen"
+      close: "Sulje", back: "Takaisin ennakkotilaukseen",
+      exportSave: "Säästä ~11,9 % verottomalla viennillä (Suomen ALV 0 % EU:n ulkopuolelle)",
+      recipientPays: "Vastaanottaja vastaa mahdollisista paikallisista tulleista ja veroista kohdemaassa",
+      mExportSave: "Vientisäästö: Säästä ~11,9 % verottomalla viennillä (Suomen ALV 0 % EU:n ulkopuolelle)",
+      subTitle: "Liity kuukausittaisen kahvitilauksen ja lahjatilauksen jonotuslistalle",
+      subSub: "Valinnainen — ilmoitamme sähköpostitse, kun kuukausitoimitukset avautuvat",
+      subKindLabel: "Mikä kuukausivaihtoehto kiinnostaa sinua?",
+      subPersonal: "Henkilökohtainen kuukausitoimitus",
+      subGift: "Kuukausittainen lahjatilaus",
+      mSub: "Kuukausittaisen kahvitilauksen ja lahjatilauksen jonotuslista: kyllä",
+      mSubKind: "Jonotuslistan toive",
+      chooseCountry: "Valitse toimitusmaa",
+      countryShip: "Toimitusmaa"
     }
   };
 
@@ -242,6 +267,9 @@
   var cart = [];
   var picks = {};
   var gift = { on: false, msg: "" };
+  var sub = { on: false, kind: "personal" };
+  var country = "fi";
+  var formMemo = { name: "", email: "", city: "", post: "" };
   var lastSummary = "";
   var sheetMode = "tray";
   var detailId = null;
@@ -253,9 +281,53 @@
   function find(id) { for (var i = 0; i < ALL.length; i++) if (ALL[i].id === id) return ALL[i]; return null; }
   function bagsPer(id) { return id === BUNDLE.id ? 3 : 1; }
   function isWorld() { return region === "world"; }
+
+  /* Delivery countries. zone: fi = Finland, eu = EU member, world = non-EU (0% Finnish VAT export).
+     Norway and Switzerland are outside the EU, so they are export destinations. */
+  var COUNTRIES = [
+    { code: "fi", zone: "fi", en: "Finland", fi: "Suomi" },
+    { code: "se", zone: "eu", en: "Sweden", fi: "Ruotsi" },
+    { code: "ee", zone: "eu", en: "Estonia", fi: "Viro" },
+    { code: "no", zone: "world", en: "Norway", fi: "Norja" },
+    { code: "dk", zone: "eu", en: "Denmark", fi: "Tanska" },
+    { code: "de", zone: "eu", en: "Germany", fi: "Saksa" },
+    { code: "fr", zone: "eu", en: "France", fi: "Ranska" },
+    { code: "nl", zone: "eu", en: "Netherlands", fi: "Alankomaat" },
+    { code: "eu-other", zone: "eu", en: "Other EU country", fi: "Muu EU-maa" },
+    { code: "gb", zone: "world", en: "United Kingdom", fi: "Yhdistynyt kuningaskunta" },
+    { code: "us", zone: "world", en: "United States", fi: "Yhdysvallat" },
+    { code: "jp", zone: "world", en: "Japan", fi: "Japani" },
+    { code: "sg", zone: "world", en: "Singapore", fi: "Singapore" },
+    { code: "ca", zone: "world", en: "Canada", fi: "Kanada" },
+    { code: "au", zone: "world", en: "Australia", fi: "Australia" },
+    { code: "ch", zone: "world", en: "Switzerland", fi: "Sveitsi" },
+    { code: "world-other", zone: "world", en: "Other non-EU country", fi: "Muu EU:n ulkopuolinen maa" }
+  ];
+  function countryInfo(code) { for (var i = 0; i < COUNTRIES.length; i++) if (COUNTRIES[i].code === code) return COUNTRIES[i]; return null; }
+  function zoneOf(code) { var c = countryInfo(code); return c ? c.zone : ""; }
+  function countryLabel(code) { var c = countryInfo(code); return c ? c[lang] : ""; }
+  function defaultCountryFor(reg) { return reg === "fi" ? "fi" : reg === "eu" ? "eu-other" : "world-other"; }
+  function saveCountry() { try { localStorage.setItem(COUNTRY_KEY, country); } catch (e) {} }
+  function countryOptions() {
+    return '<option value="">' + esc(t("chooseCountry")) + '</option>' + COUNTRIES.map(function (c) {
+      return '<option value="' + c.code + '"' + (c.code === country ? " selected" : "") + '>' + esc(c[lang]) + '</option>';
+    }).join("");
+  }
+  function exportSaveBlock(id) {
+    if (!isWorld()) return "";
+    return '<div class="export-save"' + (id ? ' id="' + id + '"' : "") + '><p class="export-save-pct">' + esc(t("exportSave")) + '</p>' +
+      '<p class="export-save-dap">' + esc(t("recipientPays")) + '</p></div>';
+  }
+  function rememberForm() {
+    ["rsName", "rsEmail", "rsCity", "rsPost"].forEach(function (id) {
+      var el = $(id);
+      if (el) formMemo[id.slice(2).toLowerCase()] = el.value;
+    });
+    var gm = $("giftMsg"); if (gm) gift.msg = gm.value;
+  }
   var BEST_WORLD = { "nordic-trio-discovery-box": 1, "lumi-duo-reserve-500g": 1, "office-blend-1kg": 1 };
   function vatChipText() { return isWorld() ? t("vatExport") : t("vatChip"); }
-  function detailVat() { return isWorld() ? t("vatExport") + ". " + L(REGIONS.world.vat) : t("vVat"); }
+  function detailVat() { return isWorld() ? t("vatExport") + ". " + t("exportSave") + ". " + t("recipientPays") + "." : t("vVat"); }
   function bestPill(id) {
     if (!isWorld() || !BEST_WORLD[id]) return "";
     return '<span class="best-value">' + esc(t("bestWorld")) + '</span>';
@@ -280,6 +352,10 @@
       if (Array.isArray(raw)) cart = raw.filter(function (l) { return l && find(l.id) && GRINDS[l.grind]; }).map(function (l) { return { id: l.id, grind: l.grind, qty: Math.min(MAX_QTY, Math.max(1, parseInt(l.qty, 10) || 1)) }; });
     } catch (e) { cart = []; }
     try { var r = localStorage.getItem(REGION_KEY); if (r && REGIONS[r]) region = r; } catch (e) {}
+    var c = null;
+    try { c = localStorage.getItem(COUNTRY_KEY); } catch (e) {}
+    if (c && countryInfo(c) && zoneOf(c) === region) country = c;
+    else country = defaultCountryFor(region);
   }
   function saveCart() { try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (e) {} }
   function totalBags() { return cart.reduce(function (s, l) { return s + l.qty * bagsPer(l.id); }, 0); }
@@ -352,6 +428,9 @@
       '</div>' +
       '<p class="muted ship-note" id="shopRegionNote">' + esc(L(R.note)) + '</p>' +
       '<p class="vat-note' + (isWorld() ? " vat-export" : "") + '" id="shopRegionVat">' + esc(L(R.vat)) + '</p>' +
+      '<div class="country-pick"><label class="shop-label" for="shopCountry">' + esc(t("countryShip")) + '</label>' +
+        '<select class="shop-field shop-select" id="shopCountry" autocomplete="country">' + countryOptions() + '</select></div>' +
+      exportSaveBlock("shopExportSave") +
       courierStrip() +
       '<div class="box-sizes">' +
         '<img src="assets/store/shipping-boxes-3-sizes.webp" alt="' + esc(t("boxTitle")) + '" loading="lazy" decoding="async" width="1200" height="675">' +
@@ -408,8 +487,39 @@
     var btn = $("shopTrayBtn"); if (btn) btn.onclick = function () { openTray(); };
   }
 
+  function syncCountrySelects() {
+    ["shopCountry", "rsCountry"].forEach(function (id) {
+      var el = $(id);
+      if (!el) return;
+      el.innerHTML = countryOptions();
+      el.value = countryInfo(country) ? country : "";
+    });
+  }
+
+  function refreshExportBlocks() {
+    var host = $("shopRegionVat");
+    var old = $("shopExportSave");
+    if (old) old.remove();
+    if (host && isWorld()) host.insertAdjacentHTML("afterend", exportSaveBlock("shopExportSave"));
+  }
+
+  /* Region pill clicked: keep the chosen country if it already belongs to that zone. */
   function setRegion(k) {
     if (!REGIONS[k]) return;
+    if (zoneOf(country) !== k) { country = defaultCountryFor(k); saveCountry(); }
+    applyRegion(k);
+  }
+
+  /* Delivery country chosen: the country drives the VAT and shipping zone. */
+  function setCountry(code) {
+    if (!countryInfo(code)) { country = ""; saveCountry(); syncCountrySelects(); return; }
+    country = code;
+    saveCountry();
+    applyRegion(zoneOf(code));
+  }
+
+  function applyRegion(k) {
+    rememberForm();
     region = k;
     try { localStorage.setItem(REGION_KEY, k); } catch (e) {}
     document.querySelectorAll("#shopRoot .region-pill").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-region") === k ? "true" : "false"); });
@@ -421,6 +531,8 @@
       $("shopRegionVat").classList.toggle("vat-export", isWorld());
     }
     syncHeaderChip();
+    syncCountrySelects();
+    refreshExportBlocks();
     document.querySelectorAll("#shopRoot [data-id]").forEach(function (card) {
       var id = card.getAttribute("data-id");
       card.classList.toggle("best-world", !!(isWorld() && BEST_WORLD[id]));
@@ -503,6 +615,7 @@
         '<dt>' + esc(t("region")) + '</dt><dd>' + esc(L(R.name)) + '</dd>' +
         '<dt>' + esc(t("vatLbl")) + '</dt><dd id="trayVat">' + esc(isWorld() ? t("vatExport") : t("vatChip")) + '</dd>' +
       '</dl>' +
+      exportSaveBlock("trayExportSave") +
       '<div class="region-pills compact" role="group" aria-label="' + esc(t("region")) + '">' +
         ["fi", "eu", "world"].map(function (k) { return '<button type="button" class="region-pill" data-region="' + k + '" aria-pressed="' + (region === k ? "true" : "false") + '">' + esc(L(REGIONS[k].name)) + '</button>'; }).join("") +
       '</div>' +
@@ -517,14 +630,24 @@
           '<p class="gift-lumi"><img src="assets/lumi/lumi-pink.webp" alt=""><span><strong>' + esc(t("giftLumi")) + '</strong><small>' + esc(t("giftLumiText")) + '</small></span></p>' +
         '</div>' +
       '</div>' +
+      '<div class="gift-box sub-box">' +
+        '<label class="gift-switch"><input type="checkbox" id="subToggle"' + (sub.on ? " checked" : "") + '>' +
+          '<span class="gift-ui" aria-hidden="true"></span>' +
+          '<span class="gift-label"><strong>' + esc(t("subTitle")) + '</strong><small>' + esc(t("subSub")) + '</small></span></label>' +
+        '<div class="sub-extra"' + (sub.on ? "" : " hidden") + ' id="subExtra" role="radiogroup" aria-label="' + esc(t("subKindLabel")) + '">' +
+          '<p class="sub-kind-label">' + esc(t("subKindLabel")) + '</p>' +
+          '<label class="sub-choice"><input type="radio" name="subKind" value="personal"' + (sub.kind !== "gift" ? " checked" : "") + '> <span>' + esc(t("subPersonal")) + '</span></label>' +
+          '<label class="sub-choice"><input type="radio" name="subKind" value="gift"' + (sub.kind === "gift" ? " checked" : "") + '> <span>' + esc(t("subGift")) + '</span></label>' +
+        '</div>' +
+      '</div>' +
       '<form id="reserveForm" class="reserve-form" novalidate>' +
         '<h4>' + esc(t("formTitle")) + '</h4>' +
         '<p class="muted">' + esc(t("formLead")) + '</p>' +
-        '<label class="shop-label" for="rsName">' + esc(t("fName")) + '</label><input class="shop-field" id="rsName" name="name" type="text" autocomplete="name">' +
-        '<label class="shop-label" for="rsEmail">' + esc(t("fEmail")) + '</label><input class="shop-field" id="rsEmail" name="email" type="email" autocomplete="email" inputmode="email">' +
-        '<label class="shop-label" for="rsCountry">' + esc(t("fCountry")) + '</label><input class="shop-field" id="rsCountry" name="country" type="text" autocomplete="country-name">' +
-        '<div class="field-row"><div><label class="shop-label" for="rsCity">' + esc(t("fCity")) + '</label><input class="shop-field" id="rsCity" name="city" type="text" autocomplete="address-level2"></div>' +
-        '<div><label class="shop-label" for="rsPost">' + esc(t("fPost")) + '</label><input class="shop-field" id="rsPost" name="post" type="text" autocomplete="postal-code"></div></div>' +
+        '<label class="shop-label" for="rsName">' + esc(t("fName")) + '</label><input class="shop-field" id="rsName" name="name" type="text" autocomplete="name" value="' + esc(formMemo.name) + '">' +
+        '<label class="shop-label" for="rsEmail">' + esc(t("fEmail")) + '</label><input class="shop-field" id="rsEmail" name="email" type="email" autocomplete="email" inputmode="email" value="' + esc(formMemo.email) + '">' +
+        '<label class="shop-label" for="rsCountry">' + esc(t("fCountry")) + '</label><select class="shop-field shop-select" id="rsCountry" name="country" autocomplete="country">' + countryOptions() + '</select>' +
+        '<div class="field-row"><div><label class="shop-label" for="rsCity">' + esc(t("fCity")) + '</label><input class="shop-field" id="rsCity" name="city" type="text" autocomplete="address-level2" value="' + esc(formMemo.city) + '"></div>' +
+        '<div><label class="shop-label" for="rsPost">' + esc(t("fPost")) + '</label><input class="shop-field" id="rsPost" name="post" type="text" autocomplete="postal-code" value="' + esc(formMemo.post) + '"></div></div>' +
         '<p class="tiny-note">' + esc(t("privacyNote")) + '</p>' +
         '<p class="form-error" id="reserveError" role="alert"></p>' +
         (link
@@ -536,7 +659,6 @@
         '<span class="pay-method"><strong>PayPal Business</strong> <span class="chip">' + esc(link ? t("paypalBtn") : t("payNext")) + '</span></span>' +
         '<small>' + esc(t("payPaypal")) + '</small>' +
       '</div>';
-    var c = $("rsCountry"); if (c && !c.value && region === "fi") c.value = lang === "fi" ? "Suomi" : "Finland";
   }
 
   function onReserve(ev) {
@@ -546,18 +668,20 @@
     if (!cart.length) { err.textContent = t("eTray"); return; }
     if (!v("rsName")) { err.textContent = t("eName"); $("rsName").focus(); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v("rsEmail"))) { err.textContent = t("eEmail"); $("rsEmail").focus(); return; }
-    if (!v("rsCountry")) { err.textContent = t("eCountry"); $("rsCountry").focus(); return; }
+    if (!countryInfo(v("rsCountry"))) { err.textContent = t("eCountry"); $("rsCountry").focus(); return; }
     if (!v("rsCity")) { err.textContent = t("eCity"); $("rsCity").focus(); return; }
     if (!v("rsPost")) { err.textContent = t("ePost"); $("rsPost").focus(); return; }
     var R = REGIONS[region];
-    var lines = [t("mHead"), "", t("mName") + ": " + v("rsName"), t("mEmail") + ": " + v("rsEmail"), t("mCountry") + ": " + v("rsCountry"), t("mCity") + ": " + v("rsCity"), t("mPost") + ": " + v("rsPost"), "", t("mItems") + ":"];
+    var lines = [t("mHead"), "", t("mName") + ": " + v("rsName"), t("mEmail") + ": " + v("rsEmail"), t("mCountry") + ": " + countryLabel(v("rsCountry")), t("mCity") + ": " + v("rsCity"), t("mPost") + ": " + v("rsPost"), "", t("mItems") + ":"];
     cart.forEach(function (l) { lines.push("- " + L(find(l.id).name) + " · " + GRINDS[l.grind][lang] + " · × " + l.qty); });
     lines.push(t("mBags") + ": " + totalBags(), t("mPrice"), t("region") + ": " + L(R.name), t("transit") + ": " + L(R.transit), isWorld() ? t("mVatExport") : t("mVatIncl"));
+    if (isWorld()) lines.push(t("mExportSave"), t("recipientPays"));
     if (gift.on) {
       lines.push(t("mGift") + ": " + t("yes"));
       if (gift.msg.trim()) lines.push(t("mGiftMsg") + ": " + gift.msg.trim());
       lines.push(t("mGiftLumi"));
     }
+    if (sub.on) lines.push(t("mSub"), t("mSubKind") + ": " + t(sub.kind === "gift" ? "subGift" : "subPersonal"));
     lines.push("", t("mNote"));
     lastSummary = lines.join("\n");
     sheetMode = "confirm";
@@ -626,7 +750,15 @@
   });
 
   document.addEventListener("change", function (ev) {
-    if (ev.target && ev.target.id === "giftToggle") {
+    if (!ev.target) return;
+    if (ev.target.id === "shopCountry" || ev.target.id === "rsCountry") { setCountry(ev.target.value); return; }
+    if (ev.target.id === "subToggle") {
+      sub.on = ev.target.checked;
+      var sx = $("subExtra"); if (sx) sx.hidden = !sub.on;
+      return;
+    }
+    if (ev.target.name === "subKind") { sub.kind = ev.target.value === "gift" ? "gift" : "personal"; return; }
+    if (ev.target.id === "giftToggle") {
       gift.on = ev.target.checked;
       var ex = $("giftExtra"); if (ex) ex.hidden = !gift.on;
     }

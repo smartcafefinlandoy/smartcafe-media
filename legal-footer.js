@@ -1,4 +1,4 @@
-/* Smart Café Finland Oy — Legal footer (EN/FI). Approved by Patrick 24.12.2026. */
+/* Smart Café Finland Oy — Legal footer (EN/FI). */
 (function () {
   "use strict";
   if (window.__scLegalFooter) return;

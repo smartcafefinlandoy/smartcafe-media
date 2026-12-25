@@ -82,6 +82,10 @@
         </div>
         <p class="ship-note" id="regionNote" aria-live="polite"></p>
         <p class="vat-note" id="regionVat"></p>
+        <div class="export-save" id="exportSave" hidden aria-live="polite">
+          <p class="export-save-pct" id="exportSavePct"></p>
+          <p class="export-save-dap" id="exportSaveDap"></p>
+        </div>
         <div class="courier-strip" id="courierStrip">
           <span class="courier-label" data-t="courierLabel">Tracked door-to-door from Helsinki:</span>
           <ul class="courier-pills" aria-label="Tracked carriers">
@@ -127,6 +131,19 @@
             <p class="lumi-greet" id="lumiGreet"></p>
           </div>
         </div>
+
+        <div class="gift sub-wait" id="subWait">
+          <label class="switch">
+            <input type="checkbox" id="subToggle">
+            <span class="switch-ui" aria-hidden="true"></span>
+            <span class="switch-label"><strong data-t="subTitle">Join monthly coffee subscription &amp; gift-subscription waitlist</strong><small data-t="subSub">Optional — we let you know by email when monthly deliveries open</small></span>
+          </label>
+          <div class="sub-fields" id="subFields" hidden role="radiogroup" aria-labelledby="subKindLabel">
+            <p class="sub-kind-label" id="subKindLabel" data-t="subKindLabel">Which monthly option interests you?</p>
+            <label class="sub-choice"><input type="radio" name="subKind" value="personal" checked> <span data-t="subPersonal">Personal monthly delivery</span></label>
+            <label class="sub-choice"><input type="radio" name="subKind" value="gift"> <span data-t="subGift">Monthly gift subscription</span></label>
+          </div>
+        </div>
       </div>
 
       <div class="glass panel form-panel">
@@ -146,7 +163,7 @@
           </div>
           <div class="field">
             <label for="fCountry" data-t="fCountry">Country</label>
-            <input id="fCountry" name="country" type="text" autocomplete="country-name" maxlength="60" required>
+            <select id="fCountry" name="country" autocomplete="country" required></select>
             <p class="err" id="eCountry" hidden></p>
           </div>
           <div class="row2">
