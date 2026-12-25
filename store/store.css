@@ -506,3 +506,20 @@ html[data-theme="pink"] #scv9LumiCorner .scv9-lumi-tag {
   .topbar { flex-wrap: wrap; row-gap: 8px; }
   .top-tools { flex-wrap: wrap; justify-content: flex-end; max-width: 100%; }
 }
+
+/* PR #34 follow-up (2026-12-25): Finnish WebKit /store/ horizontal overflow.
+   Below 820px .preorder is a one-column grid whose track is minmax(auto, 1fr).
+   The automatic minimum is the items' min-content. .breakdown is 1fr auto, and
+   long Finnish values (e.g. "Vahvistetaan ennakkotilauksessa") plus the <=768px
+   Ask Lumi padding-right of 88px make that min-content about 383px on WebKit,
+   so .glass.panel.tray and .glass.panel.form-panel grow past a 360-390px viewport.
+   Allow the track and panels to shrink to the container. */
+@media (max-width: 819px) {
+  .preorder {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .preorder > .glass.panel {
+    min-width: 0;
+    max-width: 100%;
+  }
+}

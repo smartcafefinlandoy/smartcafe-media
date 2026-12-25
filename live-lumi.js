@@ -52,7 +52,7 @@
       recSkip: "Skip",
       recAgain: "Start over",
       recOpenStore: "View in Store",
-      intro: "Hi, we're Lumi from Smart Café. From the happiest country in the world, Finland.",
+      intro: "Hi, I am Lumi from Smart Café, from the happiest country in the world, Finland.",
       canvasFeatured: "Featured drinks",
       canvasMatches: "Matching drinks",
       canvasCount: function (n) { return n + (n === 1 ? " drink" : " drinks"); },
@@ -120,7 +120,7 @@
       recSkip: "Ohita",
       recAgain: "Aloita alusta",
       recOpenStore: "Katso kaupassa",
-      intro: "Hei, me olemme Lumi Smart Cafesta, maailman onnellisimmasta maasta, Suomesta.",
+      intro: "Hei, olen Lumi Smart Cafesta, maailman onnellisimmasta maasta, Suomesta.",
       canvasFeatured: "Suosikkijuomat",
       canvasMatches: "Sopivat juomat",
       canvasCount: function (n) { return n + (n === 1 ? " juoma" : " juomaa"); },
@@ -754,7 +754,22 @@
     }
   }
 
+
+  /* PR #34: clean speech text — strip markdown/symbols/emoji and never speak "Lumi AI" / "AI Barista" */
+  function cleanSpeechText(text) {
+    var s = String(text == null ? "" : text);
+    s = s.replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1");
+    s = s.replace(/https?:\/\/\S+/g, "");
+    s = s.replace(/[*_~`#>|]+/g, " ");
+    s = s.replace(/\b(?:Lumi\s+AI|AI\s+Barista|Talking\s+AI)\b/gi, "Lumi");
+    s = s.replace(/[\u2190-\u21FF\u2300-\u27BF\u2B00-\u2BFF\uFE0F\u200D]|[\uD800-\uDBFF][\uDC00-\uDFFF]/g, " ");
+    s = s.replace(/\s+([,.!?;:])/g, "$1");
+    s = s.replace(/\s{2,}/g, " ").trim();
+    return s;
+  }
+
   function speakText(text, speakLang) {
+    text = cleanSpeechText(text);
     interruptAll(false);
     var lang = speakLang || state.lang;
     state.lastSpokenText = String(text || "");
@@ -796,8 +811,9 @@
         ut.lang = lang === "fi" ? "fi-FI" : "en-US";
         var v = pickAdultVoice(lang, state.side);
         if (v) ut.voice = v;
-        ut.pitch = state.side === "pink" ? 1.02 : 0.90;
-        ut.rate = state.side === "pink" ? 0.98 : 0.95;
+        /* PR #34 Muse voice: slower, clearer, warm adult delivery */
+        ut.pitch = state.side === "pink" ? 1.04 : 0.95;
+        ut.rate = lang === "fi" ? 0.91 : 0.90;
         ut.onstart = function () { setMode("speaking"); state.speakPulse = 0.9; };
         ut.onboundary = function () { state.speakPulse = 0.65 + Math.random() * 0.35; };
         ut.onend = ut.onerror = finishSpeak;

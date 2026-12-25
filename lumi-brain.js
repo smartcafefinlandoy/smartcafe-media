@@ -735,8 +735,8 @@
         bags: [],
         chips: fallbackChips(lang),
         text: fi
-          ? "Hei! Olen Lumi. Kysy minulta 30 juomastamme, kahvipusseista, toimituslaatikoista, maksutavoista tai pyydä minua suosittelemaan juomaa!"
-          : "Hi! I'm Lumi. Ask me about our 30 planned drinks, matte-black coffee pouches, shipping boxes, payments, or let me recommend a drink for you!"
+          ? "Hei, olen Lumi Smart Cafesta, maailman onnellisimmasta maasta, Suomesta. Kysy minulta 30 juomastamme, kahvipusseista, toimituslaatikoista, maksutavoista tai pyydä minua suosittelemaan juomaa!"
+          : "Hi, I am Lumi from Smart Café, from the happiest country in the world, Finland. Ask me about our 30 planned drinks, matte-black coffee pouches, shipping boxes, payments, or let me recommend a drink for you!"
       };
     }
     if (hasWord(q, "thank|thanks|kiitos|kiitti")) {
@@ -765,7 +765,7 @@
   }
 
   /* ---------- Unified Voice & Speech Recognition Helpers ---------- */
-  var BLOCK_VOICE = /(whisper|bells|boing|bubbles|cellos|deranged|good news|bad news|hysterical|organ|trinoids|zarvox|albert|bahh|fred|junior|kathy|princess|ralph|superstar|wobble|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|jester)/i;
+  var BLOCK_VOICE = /(child|kid|kids|baby|toddler|cartoon|chipmunk|novelty|whisper|bells|boing|bubbles|cellos|deranged|good news|bad news|hysterical|organ|trinoids|zarvox|albert|bahh|fred|junior|kathy|princess|ralph|superstar|wobble|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|jester)/i;
   var FEMALE_HINT = /(samantha|victoria|karen|moira|tessa|serena|kate|allison|ava|zoe|susan|aria|jenny|sara|emma|olivia|nora|satu|sanna|helena|sofia|female|woman|google uk english female|google us english)/i;
   var MALE_HINT = /(daniel|alex|arthur|oliver|aaron|tom|gordon|lee|rishi|guy|davis|ryan|matthew|andrew|christopher|mikko|harri|onni|male|man|google uk english male)/i;
 
@@ -837,9 +837,24 @@
     }
   }
 
+
+  /* PR #34: clean speech text — strip markdown/symbols/emoji and never speak "Lumi AI" / "AI Barista" */
+  function cleanSpeechText(text) {
+    var s = String(text == null ? "" : text);
+    s = s.replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1");
+    s = s.replace(/https?:\/\/\S+/g, "");
+    s = s.replace(/[*_~`#>|]+/g, " ");
+    s = s.replace(/\b(?:Lumi\s+AI|AI\s+Barista|Talking\s+AI)\b/gi, "Lumi");
+    s = s.replace(/[\u2190-\u21FF\u2300-\u27BF\u2B00-\u2BFF\uFE0F\u200D]|[\uD800-\uDBFF][\uDC00-\uDFFF]/g, " ");
+    s = s.replace(/\s+([,.!?;:])/g, "$1");
+    s = s.replace(/\s{2,}/g, " ").trim();
+    return s;
+  }
+
   function speak(text, opts) {
     opts = opts || {};
     stopSpeech();
+    text = cleanSpeechText(text);
     if (!text || !hasSpeechSynthesis()) {
       if (opts.onEnd) opts.onEnd();
       return false;
@@ -851,8 +866,9 @@
       u.lang = lang === "fi" ? "fi-FI" : "en-US";
       var v = pickAdultVoice(lang, side);
       if (v) u.voice = v;
-      u.pitch = side === "pink" ? 1.02 : 0.90;
-      u.rate = side === "pink" ? 0.98 : 0.95;
+      /* PR #34 Muse voice: slower, clearer, warm adult delivery */
+      u.pitch = side === "pink" ? 1.04 : 0.95;
+      u.rate = lang === "fi" ? 0.91 : 0.90;
       u.onstart = function () { if (opts.onStart) opts.onStart(); };
       u.onboundary = function () { if (opts.onBoundary) opts.onBoundary(); };
       u.onend = function () { if (opts.onEnd) opts.onEnd(); };
@@ -866,7 +882,7 @@
   }
 
   root.SCLumiBrain = {
-    version: "2.0.0",
+    version: "2.0.1",
     MENU: MENU,
     WELLNESS: WELLNESS,
     BAGS: BAGS,

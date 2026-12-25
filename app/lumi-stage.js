@@ -8,7 +8,7 @@
       title: "Lumi · Smart Café",
       pink: "Sakura Pink · Female", turq: "Nordic Turquoise · Male",
       start: "Start conversation",
-      intro: "Hi, we're Lumi from Smart Café. From the happiest country in the world, Finland.",
+      intro: "Hi, I am Lumi from Smart Café, from the happiest country in the world, Finland.",
       voice: "Voice", menu: "Menu", type: "Type", end: "End", talk: "Talk to Lumi", stop: "Stop", listen: "Listen", recSkip: "Skip", recOpenStore: "Open Store", recOpenMenu: "View details",
       mute: "Mute Lumi's voice", unmute: "Unmute Lumi's voice",
       placeholder: "Ask Lumi about coffee, bags or brewing…", send: "Send",
@@ -41,7 +41,7 @@
       title: "Lumi · Smart Café",
       pink: "Sakura Pink · Nainen", turq: "Nordic Turquoise · Mies",
       start: "Aloita keskustelu",
-      intro: "Hei, me olemme Lumi Smart Cafesta, maailman onnellisimmasta maasta, Suomesta.",
+      intro: "Hei, olen Lumi Smart Cafesta, maailman onnellisimmasta maasta, Suomesta.",
       voice: "Ääni", menu: "Valikko", type: "Kirjoita", end: "Lopeta", talk: "Puhu Lumille", stop: "Lopeta", listen: "Kuuntele", recSkip: "Ohita", recOpenStore: "Avaa kauppa", recOpenMenu: "Katso tiedot",
       mute: "Mykistä Lumin ääni", unmute: "Poista Lumin äänen mykistys",
       placeholder: "Kysy Lumilta kahvista, pusseista tai valmistuksesta…", send: "Lähetä",
@@ -189,7 +189,22 @@
     if (lb) { lb.hidden = !hasTTS; lb.style.display = hasTTS ? "" : "none"; }
   }
 
+
+  /* PR #34: clean speech text — strip markdown/symbols/emoji and never speak "Lumi AI" / "AI Barista" */
+  function cleanSpeechText(text) {
+    var s = String(text == null ? "" : text);
+    s = s.replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1");
+    s = s.replace(/https?:\/\/\S+/g, "");
+    s = s.replace(/[*_~`#>|]+/g, " ");
+    s = s.replace(/\b(?:Lumi\s+AI|AI\s+Barista|Talking\s+AI)\b/gi, "Lumi");
+    s = s.replace(/[\u2190-\u21FF\u2300-\u27BF\u2B00-\u2BFF\uFE0F\u200D]|[\uD800-\uDBFF][\uDC00-\uDFFF]/g, " ");
+    s = s.replace(/\s+([,.!?;:])/g, "$1");
+    s = s.replace(/\s{2,}/g, " ").trim();
+    return s;
+  }
+
   function speak(text, speakLang) {
+    text = cleanSpeechText(text);
     if (st.speakTimer) { clearTimeout(st.speakTimer); st.speakTimer = null; }
     var lg = speakLang || lang();
     st.lastSpokenText = String(text || "");
@@ -220,8 +235,9 @@
         window.speechSynthesis.cancel();
         var u = new SpeechSynthesisUtterance(text);
         u.lang = lg === "fi" ? "fi-FI" : "en-US";
-        u.pitch = side === "pink" ? 1.02 : 0.90;
-        u.rate = side === "pink" ? 0.98 : 0.95;
+        /* PR #34 Muse voice: slower, clearer, warm adult delivery */
+        u.pitch = side === "pink" ? 1.04 : 0.95;
+        u.rate = lg === "fi" ? 0.91 : 0.90;
         u.onend = u.onerror = finishSpeak;
         window.speechSynthesis.speak(u);
       } catch (e) {}

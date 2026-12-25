@@ -171,8 +171,8 @@
   /* Quick responses for standalone Zoner drawer */
   var LINES = {
     intro: {
-      en: "Hi, we're Lumi from Smart Café. From the happiest country in the world, Finland.",
-      fi: "Hei, me olemme Lumi Smart Cafesta, maailman onnellisimmasta maasta, Suomesta."
+      en: "Hi, I am Lumi from Smart Café, from the happiest country in the world, Finland.",
+      fi: "Hei, olen Lumi Smart Cafesta, maailman onnellisimmasta maasta, Suomesta."
     },
     menu: {
       en: "We serve 30 specialty hot and iced drinks, freshly brewed in about 55 seconds.",

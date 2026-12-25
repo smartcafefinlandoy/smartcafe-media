@@ -1688,3 +1688,47 @@ html[data-theme="pink"] #lumiPanel.ll-active .ll-rec-opt:hover,
 @media (min-width: 769px) and (max-width: 1200px) {
   #sensory-pour .sp-card { padding-right: 112px; box-sizing: border-box; }
 }
+
+/* PR #34 follow-up (2026-12-25): homepage Ask Lumi (#scv9LumiCorner) clearance from 769px upward
+   for copy the PR #33 lanes did not cover: the menu wellness note (#v10WbNote),
+   the Barista heading paragraph (.scx-head p), the stats row (#stats),
+   the Lumi welcome bubble (#lumi.scx-lumi) and the hygiene cards (#hygieneGrid),
+   plus adjacent right-edge copy/cards (why grid, specs, barista highlights, host grid,
+   multilingual panel, end banner, edition switch). Right-lane inset only.
+   PR #33 rules above and every <=768px PR #28-#32 rule stay unchanged. */
+@media (min-width: 769px) {
+  #v10WbNote.v10-wb-note {
+    padding-right: 112px;
+    box-sizing: border-box;
+  }
+  .scx-head p {
+    padding-right: 88px;
+    box-sizing: border-box;
+    max-width: 100%;
+  }
+  #stats.stats {
+    padding-right: 88px;
+    box-sizing: border-box;
+  }
+  #lumi.scx-lumi {
+    padding-right: max(88px, clamp(20px, 4cqw, 56px));
+    box-sizing: border-box;
+    width: calc(100% - 96px);
+    max-width: calc(100% - 96px);
+    margin-right: auto;
+  }
+  #hygieneGrid.grid-4,
+  #whyGrid.grid-4,
+  #baristaHighlights.sca85-hl,
+  #hostGrid.host-grid,
+  #specs.card.specs {
+    padding-right: 88px;
+    box-sizing: border-box;
+  }
+  .sc-ml-panel,
+  #endBanner .wrap,
+  .scx-ctl {
+    padding-right: 88px;
+    box-sizing: border-box;
+  }
+}
