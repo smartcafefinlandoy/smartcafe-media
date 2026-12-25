@@ -19,6 +19,7 @@ const SHELL = [
   "./data.js",
   "./manifest.webmanifest",
   "./assets/foam-print-lumi.webp",
+  "./assets/foam-print-lumi-pink.webp",
   "./assets/smart-cafe-ambient.mp3",
   "./assets/finland-map-3d.webp",
   "./assets/smart-cafe-logo-round.svg",
