@@ -1763,3 +1763,45 @@ html[data-theme="pink"] #lumiPanel.ll-active .ll-rec-opt:hover,
     line-height: 0 !important;
   }
 }
+
+/* PR #37 (2026-12-25): floating Ask Lumi launcher (#scv9LumiCorner) runs on 769px+ only.
+   On phones and small tablets (<=768px) across /, /app/ and /store/ the launcher is hidden; the bottom nav
+   bar's Lumi tab (and the other [data-open-lumi] entries) still opens Live Lumi. No mobile right-edge
+   padding is added, so mobile cards stay full-width. PR #36 769px+ clearance stays unchanged. */
+@media (max-width: 768px) {
+  #scv9LumiCorner,
+  #scv9LumiCorner.scv9-lumi-corner {
+    display: none !important;
+  }
+}
+
+/* PR #37: #whyGrid at 769-960px — four columns are too narrow for long Finnish titles
+   ("Nopea ja tasalaatuinen", "Hygieeninen"); use a clean 2x2 grid and allow wrapping. */
+@media (min-width: 769px) and (max-width: 960px) {
+  #whyGrid.grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+@media (min-width: 769px) {
+  #whyGrid.grid-4 .card,
+  #whyGrid.grid-4 .card h3,
+  #whyGrid.grid-4 .card p {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+}
+
+/* PR #37: top mobile promo bar ("Ei sovelluspakkoa — tule ja lähimaksa") — clean right-edge
+   breathing room on phones; let the Finnish text wrap instead of clipping. */
+@media (max-width: 520px) {
+  .v10-walkup {
+    max-width: calc(100% - 32px);
+    padding-right: 18px;
+  }
+  .v10-walkup__txt b,
+  .v10-walkup__txt small {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
