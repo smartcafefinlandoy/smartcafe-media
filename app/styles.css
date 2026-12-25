@@ -1483,3 +1483,13 @@ html[data-theme="pink"] .drink-back-btn.drink-details-btn {
     transition: none !important;
   }
 }
+
+/* PR #21 (2026-12-25): keep the fixed bottom-right Ask Lumi button clear of the Store shipping-box cards */
+@media (min-width: 760px) and (max-width: 1439px) {
+  /* Tablet / small desktop: reserve a right-hand lane in the Store so the launcher never covers the Large box card, Add button or note */
+  #view-store .box-showcase { padding-right: 150px; }
+}
+@media (min-width: 1440px) {
+  /* Wide desktop: park the launcher in the viewport's far bottom-right corner, outside the centered app column */
+  .lumi-fab { left: auto; right: 12px; }
+}
