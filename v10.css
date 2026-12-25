@@ -1,5 +1,5 @@
 /* ==========================================================================
-   smartcafe.fi v10 PREVIEW additions (preview only — not live)
+   smartcafe.fi v10 additions
    Locked Liquid Glass tokens (design-system/tokens.css) + Nordic Aurora hero shader
    + Lumi Reveal motion showcase + Wellness badges + walk-up tap-to-pay callout.
    ========================================================================== */
@@ -101,4 +101,53 @@ html[data-theme="turquoise"] .scv .hero > .v10-aurora{opacity:.7}
 @media (max-width:420px){
   .scx-card .v10-wb{gap:4px}
   .scx-card .v10-wb span{font-size:10px;padding:2.5px 6px}
+}
+
+/* Frosted aurora halo ring around the fixed bottom-right Lumi launcher (anchored, bounces in place only) */
+.scv9-lumi-corner .scv9-corner-wrap::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 72px;
+  height: 72px;
+  margin-left: -36px;
+  border-radius: 50%;
+  padding: 2px;
+  box-sizing: border-box;
+  pointer-events: none;
+  z-index: -1;
+  background: conic-gradient(from 0deg, rgba(255, 111, 165, 0.95), rgba(255, 255, 255, 0.55), rgba(0, 201, 210, 0.95), rgba(255, 255, 255, 0.45), rgba(255, 111, 165, 0.95));
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+  filter: drop-shadow(0 0 6px rgba(255, 111, 165, 0.55)) drop-shadow(0 0 10px rgba(0, 201, 210, 0.45));
+  opacity: 0.85;
+  animation: lumiAuroraHaloSpin 9s linear infinite, lumiAuroraHaloBreathe 3.6s ease-in-out infinite;
+}
+.scv9-lumi-corner .scv9-corner-wrap::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -4px;
+  width: 80px;
+  height: 80px;
+  margin-left: -40px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: -2;
+  background: radial-gradient(circle, rgba(255, 111, 165, 0.22) 0%, rgba(0, 201, 210, 0.16) 55%, transparent 72%);
+  filter: blur(4px);
+}
+@keyframes lumiAuroraHaloSpin { to { transform: rotate(360deg); } }
+@keyframes lumiAuroraHaloBreathe { 0%, 100% { opacity: 0.65; } 50% { opacity: 1; } }
+@media (max-width: 760px) {
+  .scv9-lumi-corner .scv9-corner-wrap::before { width: 64px; height: 64px; margin-left: -32px; }
+  .scv9-lumi-corner .scv9-corner-wrap::after { width: 72px; height: 72px; margin-left: -36px; }
+}
+@media (max-width: 520px) {
+  .scv9-lumi-corner .scv9-corner-wrap::before { width: 60px !important; height: 60px !important; margin-left: -30px !important; }
+  .scv9-lumi-corner .scv9-corner-wrap::after { width: 68px !important; height: 68px !important; margin-left: -34px !important; top: -4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scv9-lumi-corner .scv9-corner-wrap::before { animation: none; }
 }

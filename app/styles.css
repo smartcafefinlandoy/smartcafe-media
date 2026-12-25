@@ -1089,3 +1089,37 @@ input, textarea, select, .field, .chat-form input { font-size: 16px !important; 
 
 /* Six tabs: Home, Menu, Store, Lumi, Barista, Club */
 .bottom-nav { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+
+/* Frosted aurora halo ring around the fixed bottom-right Lumi launcher (anchored, bounces in place only) */
+.lumi-fab { isolation: isolate; }
+.lumi-fab::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 999px;
+  padding: 2px;
+  pointer-events: none;
+  z-index: -1;
+  background: conic-gradient(from 0deg, rgba(255, 111, 165, 0.95), rgba(255, 255, 255, 0.55), rgba(0, 201, 210, 0.95), rgba(255, 255, 255, 0.45), rgba(255, 111, 165, 0.95));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  filter: drop-shadow(0 0 6px rgba(255, 111, 165, 0.55)) drop-shadow(0 0 10px rgba(0, 201, 210, 0.45));
+  animation: lumiAuroraHaloSpin 9s linear infinite, lumiAuroraHaloBreathe 3.6s ease-in-out infinite;
+}
+.lumi-fab::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border-radius: 999px;
+  pointer-events: none;
+  z-index: -2;
+  background: radial-gradient(ellipse, rgba(255, 111, 165, 0.22) 0%, rgba(0, 201, 210, 0.16) 55%, transparent 74%);
+  filter: blur(4px);
+}
+@keyframes lumiAuroraHaloSpin { to { transform: rotate(360deg); } }
+@keyframes lumiAuroraHaloBreathe { 0%, 100% { opacity: 0.65; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .lumi-fab, .lumi-fab::before { animation: none; }
+}
