@@ -1,4 +1,4 @@
-/* PR #28 (2026-12-25): Grounded Sensory Pour & Liquid-Swirl — €0 in-house canvas, no external libraries */
+/* PR #28 (2026-12-25): Grounded Sensory Pour & Liquid-Swirl — canvas, no external libraries */
 (function () {
   "use strict";
   var root = document.getElementById("sensory-pour");

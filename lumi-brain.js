@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Smart Café Finland Oy — Shared Lumi v2.0 Brain, Voice & Recommender (EUR 0)
+   Smart Café Finland Oy — Shared Lumi v2.0 Brain, Voice & Recommender
    Single source of truth for /, /app/, and /store/ — 100% in-house vanilla JS.
    ========================================================================== */
 (function (root) {
@@ -490,6 +490,26 @@
     var lang = chipId ? pageLang : detectLang(raw, pageLang);
     var fi = lang === "fi";
 
+    /* Milk & oat-milk questions — before location, because Finnish "Missä" is also a location stem. */
+    if (
+      !chipId && (
+        hasWord(q, "milk|oat milk|oat drink|oat") ||
+        hasStem(q, "maito|maidon|maitoa|kauramait|kaurajuom|kaura")
+      )
+    ) {
+      var milkEn = "Pink Iced Latte, Café au Lait, Southeast Asian White Coffee, Americano Latte, Cappuccino, Dry Cappuccino, Wet Cappuccino, Flat White, Italian Latte, Caramel Latte, Vanilla Latte, Hazelnut Latte, Caramel Sea Salt Latte, Mocha, Caramel Macchiato, Middle Eastern Mocaccino, Caramel Sea Salt Mocha, Japanese Green Tea Coffee, Hazelnut Matcha Latte, Matcha Latte, Strawberry Matcha Latte, Mango Matcha Latte, Vanilla Matcha Latte, Coconut Matcha Latte, Caramel Matcha Latte, Hazelnut Milk, Caramel Sea Salt Chocolate, Hazelnut Milk Chocolate, and Milk Chocolate";
+      var milkFi = "Pink Jäälatte, Maitokahvi, Kaakkoisaasialainen valkoinen kahvi, Americano Latte, Cappuccino, Kuiva cappuccino, Märkä cappuccino, Flat White, Italialainen latte, Karamellilatte, Vaniljalatte, Hasselpähkinälatte, Suolakaramellilatte, Mokka, Karamellimacchiato, Lähi-idän mocaccino, Suolakaramellimokka, Japanilainen vihreä tee -kahvi, Hasselpähkinä-matchalatte, Matchalatte, Mansikka-matchalatte, Mango-matchalatte, Vanilja-matchalatte, Kookos-matchalatte, Karamelli-matchalatte, Hasselpähkinämaito, Suolakaramellikaakao, Hasselpähkinäkaakao ja Maitokaakao";
+      return {
+        lang: lang,
+        topic: "milk",
+        ids: [],
+        bags: [],
+        text: fi
+          ? "Kyllä — sekä tavallinen maito että kauramaito ovat saatavilla. Maitopohjaiset juomat, joissa on oletuksena maitoa: " + milkFi + ". Kauramaito on kasvipohjainen vaihtoehto näihin maitoa sisältäviin juomiin. Espressossa ja Americanossa ei ole lisättyä maitoa vakiona. Lopulliset reseptit ja allergeenit vahvistetaan ennen avausta."
+          : "Yes — both regular dairy milk and oat milk are available. Milk-based drinks that contain dairy milk by default: " + milkEn + ". Oat milk is available as a plant-based option for these milk drinks. Espresso and Americano have no added milk by default. Final recipes and allergens will be confirmed before launch."
+      };
+    }
+
     /* 1. Recommender trigger */
     if (
       chipId === "recommend" ||
@@ -838,7 +858,7 @@
   }
 
 
-  /* PR #34: clean speech text — strip markdown/symbols/emoji and never speak "Lumi AI" / "AI Barista" */
+  /* PR #34: clean speech text — strip markdown/symbols/emoji and never speak banned Lumi labels */
   function cleanSpeechText(text) {
     var s = String(text == null ? "" : text);
     s = s.replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1");

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Smart Café Finland Oy — Lotus-style Full-Bleed Face-to-Face Live Lumi (EUR 0)
+   Smart Café Finland Oy — Lotus-style Full-Bleed Face-to-Face Live Lumi
    100% in-house vanilla JS. Zero external CDNs/APIs. Zero third-party libs.
    ========================================================================== */
 (function () {
@@ -304,7 +304,7 @@
     return notes.join(". ") + ".";
   }
 
-  /* ---------- Optional EUR 0 Live LLM Endpoint Hook (graceful fallback when unconfigured) ---------- */
+  /* ---------- Optional live endpoint hook (graceful fallback when unconfigured) ---------- */
   var LUMI_LIVE_ENDPOINT = (typeof window.LUMI_LIVE_ENDPOINT === "string" ? window.LUMI_LIVE_ENDPOINT.trim() : "");
   var convo = {
     lastTopic: "",
@@ -755,7 +755,7 @@
   }
 
 
-  /* PR #34: clean speech text — strip markdown/symbols/emoji and never speak "Lumi AI" / "AI Barista" */
+  /* PR #34: clean speech text — strip markdown/symbols/emoji and never speak banned Lumi labels */
   function cleanSpeechText(text) {
     var s = String(text == null ? "" : text);
     s = s.replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1");

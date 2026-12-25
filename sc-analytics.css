@@ -1,0 +1,64 @@
+/* Consent banner: top of the viewport, clear of the bottom-right Ask Lumi launcher. */
+.sc-analytics-consent {
+  position: fixed;
+  top: max(10px, env(safe-area-inset-top, 0px));
+  left: 10px;
+  right: 10px;
+  width: auto;
+  max-width: 520px;
+  margin: 0 auto;
+  z-index: 9400;
+  box-sizing: border-box;
+  padding: 14px 14px 12px;
+  border-radius: 18px;
+  color: #f7fbff;
+  background: rgba(12, 22, 32, 0.88);
+  border: 1px solid rgba(0, 201, 210, 0.45);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  font-family: "Outfit", system-ui, -apple-system, sans-serif;
+}
+html[data-theme="pink"] .sc-analytics-consent {
+  background: rgba(28, 12, 24, 0.9);
+  border-color: rgba(255, 111, 165, 0.5);
+}
+.sc-analytics-title {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 650;
+}
+.sc-analytics-body {
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: rgba(247, 251, 255, 0.9);
+}
+.sc-analytics-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sc-analytics-accept,
+.sc-analytics-decline {
+  appearance: none;
+  border-radius: 999px;
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.sc-analytics-accept {
+  border: 0;
+  color: #062026;
+  background: #00c9d2;
+}
+html[data-theme="pink"] .sc-analytics-accept {
+  color: #2a0d1a;
+  background: #ff6fa5;
+}
+.sc-analytics-decline {
+  color: #f7fbff;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
