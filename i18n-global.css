@@ -492,3 +492,10 @@ html[dir="rtl"] .skip:not(:focus) {
 }
 
 .sc-ml-wrap { scroll-margin-top: 84px; }
+
+/* /store/ variant alignment */
+.sc-ml-wrap.sc-ml-store {
+  max-width: 1120px;
+  margin: 0 auto 28px;
+  padding: 0 20px;
+}
