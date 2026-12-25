@@ -12,6 +12,7 @@
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="stylesheet" href="../design-system/tokens.css">
   <link rel="stylesheet" href="store.css">
+  <link rel="stylesheet" href="../i18n-global.css">
 </head>
 <body>
   <div class="petals" id="storePetals" aria-hidden="true"></div>
@@ -28,11 +29,7 @@
         <button type="button" data-store-theme="turquoise" aria-pressed="true">Turq</button>
         <button type="button" data-store-theme="pink" aria-pressed="false">Pink</button>
       </div>
-      <div class="lang" role="group" aria-label="Language / Kieli">
-        <button type="button" data-lang="fi" aria-pressed="false">FI</button>
-        <span aria-hidden="true">|</span>
-        <button type="button" data-lang="en" aria-pressed="true">EN</button>
-      </div>
+      <div class="sc-lang-picker" data-sc-lang-picker></div>
       <a class="cart-badge" href="#preorder" id="cartBadge">
         <span data-t="cartLabel">Pre-Order</span> · <span id="cartCount">0</span>
       </a>
@@ -239,6 +236,7 @@
     <p>© 2026 Smart Café Finland Oy · <span data-t="bid">Business ID</span> 3657319-3 · <a href="../">smartcafe.fi</a></p>
   </footer>
 
+  <script src="../i18n-global.js"></script>
   <script src="store.js" defer></script>
 </body>
 </html>

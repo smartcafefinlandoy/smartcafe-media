@@ -269,8 +269,10 @@ const I18N = {
   }
 };
 
+const SC_G = window.SC_I18N_GLOBAL;
+if (SC_G) SC_G.extendAppI18n(I18N);
 const state = {
-  lang: "en",
+  lang: SC_G ? SC_G.getLang() : "en",
   tab: "home",
   category: "ALL",
   baristaEdition: "turq",
@@ -284,7 +286,7 @@ const state = {
   messages: []
 };
 
-function t(key) { return I18N[state.lang][key]; }
+function t(key) { return (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key] || key; }
 
 /* Planned wellness drink-style indicators (planned; not verified nutrition) */
 const WELLNESS = {
@@ -371,7 +373,7 @@ function speakLumi(text) {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = state.lang === "fi" ? "fi-FI" : "en-US";
+    utter.lang = SC_G ? SC_G.getBcp47(state.lang) : (state.lang === "fi" ? "fi-FI" : "en-US");
     utter.pitch = state.voicePersona === "pink" ? 1.12 : 0.86;
     utter.rate = 0.98;
     const voices = window.speechSynthesis.getVoices() || [];
@@ -386,13 +388,14 @@ function speakLumi(text) {
 
 function renderTextBindings() {
   document.documentElement.lang = state.lang;
+  const dict = I18N[state.lang] || I18N.en;
   document.querySelectorAll("[data-i18n]").forEach((el) => {
     const k = el.getAttribute("data-i18n");
-    if (I18N[state.lang][k] !== undefined) el.textContent = I18N[state.lang][k];
+    if (dict[k] !== undefined) el.textContent = dict[k];
   });
   document.querySelectorAll("[data-i18n-ph]").forEach((el) => {
     const k = el.getAttribute("data-i18n-ph");
-    if (I18N[state.lang][k] !== undefined) el.setAttribute("placeholder", I18N[state.lang][k]);
+    if (dict[k] !== undefined) el.setAttribute("placeholder", dict[k]);
   });
   document.querySelectorAll(".lang-btn").forEach((b) => {
     b.classList.toggle("active", b.dataset.lang === state.lang);
@@ -831,4 +834,16 @@ function init() {
   document.querySelectorAll(".hero-showcase .cup-stage").forEach(bindSpatialTilt);
 }
 
+window.addEventListener("sc:langchange", (ev) => {
+  const next = (ev && ev.detail && ev.detail.lang) || (SC_G ? SC_G.getLang() : "en");
+  if (state.lang !== next) {
+    state.lang = next;
+    renderTextBindings();
+    renderMenu();
+    renderBarista();
+    renderLumiChat();
+    renderStore();
+    renderDrop();
+  }
+});
 document.addEventListener("DOMContentLoaded", init);

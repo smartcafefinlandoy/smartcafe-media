@@ -183,7 +183,10 @@
     micNoteCode: ""
   };
 
+  var SC_G = window.SC_I18N_GLOBAL;
+  if (SC_G) SC_G.extendLumiCopy(COPY);
   function getPageLang() {
+    if (SC_G) return SC_G.normalize(document.documentElement.getAttribute("lang") || SC_G.getLang());
     var l = (document.documentElement.getAttribute("lang") || "en").toLowerCase();
     return l.indexOf("fi") === 0 ? "fi" : "en";
   }
@@ -202,7 +205,7 @@
 
   function pickAdultVoice(lang, side) {
     loadVoices();
-    var code = lang === "fi" ? "fi" : "en";
+    var code = SC_G ? SC_G.normalize(lang) : (lang === "fi" ? "fi" : "en");
     var clean = state.voices.filter(function (v) {
       var n = (v.name || "") + " " + (v.voiceURI || "");
       return !BLOCK_VOICE.test(n);
@@ -430,7 +433,7 @@
     /* 1. Escalation: money, refunds, complaints, legal */
     if (/(refund|money|charged|pay.?issue|complain|complaint|legal|lawyer|gdpr|privacy request|hyvit|raha|reklamaatio|valit|laki|tietosuoja)/.test(ql)) {
       convo.lastTopic = "contact";
-      return { text: COPY[lang].rContact, ids: null };
+      return { text: (COPY[lang] || COPY.en).rContact, ids: null };
     }
 
     /* 2. Follow-up turns using conversation memory */
@@ -541,7 +544,7 @@
     /* 7. Walk-up & Payments */
     if (/(no app|walk up|tap to pay|apple pay|google pay|mobilepay|card|payment|lähimaks|sovellu|maksu|kortti)/.test(ql)) {
       convo.lastTopic = "walkup";
-      return { text: COPY[lang].rWalkup, ids: null };
+      return { text: (COPY[lang] || COPY.en).rWalkup, ids: null };
     }
 
     /* 8. Calories / Nutrition / Macros (honest — never invent unpublished numbers) */
@@ -558,7 +561,7 @@
     /* 9. Greetings & Thanks */
     if (/^(hi|hello|hey|good morning|good afternoon|hei|moi|moikka|terve|huomenta)\b/.test(ql) && ql.length < 30) {
       convo.lastTopic = "greet";
-      return { text: COPY[lang].intro, ids: null };
+      return { text: (COPY[lang] || COPY.en).intro, ids: null };
     }
     if (/(thank|thanks|kiitos|kiitti|awesome|great|nice|mahtava|hienoa)/.test(ql) && ql.length < 40) {
       return {
@@ -699,11 +702,7 @@
             '<h2 class="ll-stage-title" id="llTitle">Lumi · Smart Café</h2>' +
           '</div>' +
           '<div class="ll-top-actions">' +
-            '<div class="ll-seg" role="group" aria-label="Language">' +
-              '<button type="button" id="llLangFi" aria-pressed="false">FI</button>' +
-              '<span class="ll-seg-sep" aria-hidden="true">|</span>' +
-              '<button type="button" id="llLangEn" aria-pressed="true">EN</button>' +
-            '</div>' +
+            '<div class="sc-lang-picker" data-sc-lang-picker></div>' +
             '<button type="button" class="ll-icon-btn" id="llMuteBtn" aria-pressed="false" title="Mute">🔊</button>' +
             '<button type="button" class="ll-icon-btn" id="llCloseBtn" data-ll-close="1" title="Close">✕</button>' +
           '</div>' +
@@ -846,7 +845,7 @@
   function setMode(m) {
     state.mode = m;
     if (panel) panel.setAttribute("data-ll-state", m);
-    var L = COPY[state.lang];
+    var L = (COPY[state.lang] || COPY.en);
     if (statusText) {
       statusText.textContent = m === "listening" ? L.listening : m === "speaking" ? L.speaking : L.ready;
     }
@@ -897,7 +896,7 @@
     if (window.speechSynthesis && typeof window.SpeechSynthesisUtterance === "function") {
       try {
         var u = new SpeechSynthesisUtterance(text);
-        u.lang = state.lang === "fi" ? "fi-FI" : "en-US";
+        u.lang = SC_G ? SC_G.getBcp47(state.lang) : (state.lang === "fi" ? "fi-FI" : "en-US");
         var v = pickAdultVoice(state.lang, state.side);
         if (v) u.voice = v;
         u.pitch = state.side === "pink" ? 1.02 : 0.92;
@@ -926,7 +925,7 @@
   }
 
   function micErrorMessage(code) {
-    var L = COPY[state.lang];
+    var L = (COPY[state.lang] || COPY.en);
     if (code === "not-allowed") return L.micNotAllowed;
     if (code === "service-not-allowed") return L.micServiceNotAllowed;
     if (code === "no-speech") return L.micNoSpeech;
@@ -978,7 +977,7 @@
 
   /* Mic tap: everything here runs synchronously inside the user gesture so iOS Safari allows rec.start(). */
   function startMic() {
-    var L = COPY[state.lang];
+    var L = (COPY[state.lang] || COPY.en);
 
     /* Second tap while listening = stop cleanly */
     if (state.listening || state.mode === "listening") {
@@ -1035,7 +1034,7 @@
     }
     state.recog = r;
     try {
-      r.lang = state.lang === "fi" ? "fi-FI" : "en-US";
+      r.lang = SC_G ? SC_G.getBcp47(state.lang) : (state.lang === "fi" ? "fi-FI" : "en-US");
       r.interimResults = true;
       r.continuous = false;
       r.maxAlternatives = 1;
@@ -1116,7 +1115,7 @@
   }
 
   function renderCanvas() {
-    var L = COPY[state.lang];
+    var L = (COPY[state.lang] || COPY.en);
     canvasTitleEl.textContent = state.canvasIsMatches ? L.canvasMatches : L.canvasFeatured;
     canvasCountEl.textContent = L.canvasCount(state.activeDrinks.length);
     canvasNoteEl.textContent = L.canvasNote;
@@ -1147,7 +1146,7 @@
     if (!d) return;
     if (!state.menuOpen) setMenuOpen(true);
     state.detailId = id;
-    var L = COPY[state.lang];
+    var L = (COPY[state.lang] || COPY.en);
     var w = WELLNESS[id] || { s: "classic", c: "medium", oat: false };
     var nm = state.lang === "fi" ? d.fi : d.en;
     var desc = state.lang === "fi" ? d.dfi : d.den;
@@ -1190,7 +1189,7 @@
   }
 
   function renderChips() {
-    var L = COPY[state.lang];
+    var L = (COPY[state.lang] || COPY.en);
     chipsEl.innerHTML = L.chips.map(function (c) {
       return '<button type="button" class="ll-chip" data-ll-chip="' + c.id + '" data-active="' + (state.activeChip === c.id ? "true" : "false") + '">' + c.label + '</button>';
     }).join("");
@@ -1270,8 +1269,8 @@
     setPhase("active");
     state.greeted = true;
     state.introCount = (state.introCount || 0) + 1;
-    setSubtitle(COPY[state.lang].intro, "lumi");
-    speakText(COPY[state.lang].intro);
+    setSubtitle((COPY[state.lang] || COPY.en).intro, "lumi");
+    speakText((COPY[state.lang] || COPY.en).intro);
     if (homeVfx) homeVfx.burst(22);
   }
 
@@ -1472,7 +1471,7 @@
   function syncUI() {
     if (!card) return;
     state.lang = getPageLang();
-    var L = COPY[state.lang];
+    var L = (COPY[state.lang] || COPY.en);
     card.querySelector("#llTitle").textContent = L.title;
     sidePinkBtn.querySelector("span").textContent = L.pinkBtn;
     sideTurqBtn.querySelector("span").textContent = L.turqBtn;
@@ -1490,8 +1489,8 @@
     menuBtn.setAttribute("aria-label", L.ctlMenu);
     typeBtn.setAttribute("aria-label", L.ctlType);
     endBtn.setAttribute("aria-label", L.ctlEnd);
-    langFiBtn.setAttribute("aria-pressed", state.lang === "fi" ? "true" : "false");
-    langEnBtn.setAttribute("aria-pressed", state.lang === "en" ? "true" : "false");
+    if (langFiBtn) langFiBtn.setAttribute("aria-pressed", state.lang === "fi" ? "true" : "false");
+    if (langEnBtn) langEnBtn.setAttribute("aria-pressed", state.lang === "en" ? "true" : "false");
     sidePinkBtn.setAttribute("aria-pressed", state.side === "pink" ? "true" : "false");
     sideTurqBtn.setAttribute("aria-pressed", state.side === "turquoise" ? "true" : "false");
     muteBtn.setAttribute("aria-pressed", state.muted ? "true" : "false");
@@ -1536,7 +1535,10 @@
     }
   }
 
+  if (SC_G) SC_G.mountSelectors(card);
+  window.addEventListener("sc:langchange", function () { syncUI(); });
   function setSiteLang(lang) {
+    if (SC_G) { SC_G.setLang(lang); return; }
     interruptAll(false);
     var targetBtn = document.querySelector('[data-lang="' + lang + '"]:not(#llLangFi):not(#llLangEn)');
     if (targetBtn) {
@@ -1605,8 +1607,8 @@
 
     sidePinkBtn.addEventListener("click", function () { setSide("pink"); });
     sideTurqBtn.addEventListener("click", function () { setSide("turquoise"); });
-    langFiBtn.addEventListener("click", function () { setSiteLang("fi"); });
-    langEnBtn.addEventListener("click", function () { setSiteLang("en"); });
+    if (langFiBtn) langFiBtn.addEventListener("click", function () { setSiteLang("fi"); });
+    if (langEnBtn) langEnBtn.addEventListener("click", function () { setSiteLang("en"); });
 
     startBtn.addEventListener("click", startConversation);
 

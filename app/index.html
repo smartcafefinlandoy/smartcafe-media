@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="shop.css">
   <link rel="stylesheet" href="lumi-stage.css">
+  <link rel="stylesheet" href="../i18n-global.css">
 </head>
 <body>
   <div class="petals" id="appPetals" aria-hidden="true"></div>
@@ -32,10 +33,7 @@
           <button type="button" class="theme-btn" data-app-theme="turquoise" aria-pressed="true" title="Nordic Turquoise">Turq</button>
           <button type="button" class="theme-btn" data-app-theme="pink" aria-pressed="false" title="Sakura Pink">Pink</button>
         </div>
-        <div class="lang-toggle" role="group" aria-label="Language">
-          <button type="button" class="lang-btn active" data-lang="en">EN</button>
-          <button type="button" class="lang-btn" data-lang="fi">FI</button>
-        </div>
+        <div class="sc-lang-picker" data-sc-lang-picker></div>
       </div>
     </header>
 
@@ -79,6 +77,8 @@
           <div class="kpi-lbl" data-i18n="kpiOpen">Open locations</div>
         </div>
       </section>
+
+      <div id="sc-multilang-advantage" data-variant="app"></div>
 
       <section class="glass-card walkup-callout" aria-label="Walk-up tap to pay">
         <span class="walkup-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="7" y="2.5" width="10" height="19" rx="2.4"/><path d="M4 9.5a4 4 0 0 1 0 5"/><path d="M20 9.5a4 4 0 0 0 0 5"/><path d="M10.5 18.5h3"/></svg></span>
@@ -335,6 +335,7 @@
     </div>
   </div>
 
+  <script src="../i18n-global.js"></script>
   <script src="app.js"></script>
   <script src="shop.js"></script>
   <script src="lumi-stage.js"></script>

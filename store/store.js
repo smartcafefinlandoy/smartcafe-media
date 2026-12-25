@@ -139,7 +139,7 @@
     { code: "world-other", zone: "world", en: "Other non-EU country", fi: "Muu EU:n ulkopuolinen maa" }
   ];
   function countryInfo(code) { for (var i = 0; i < COUNTRIES.length; i++) if (COUNTRIES[i].code === code) return COUNTRIES[i]; return null; }
-  function countryLabel(code) { var c = countryInfo(code); return c ? c[lang] : ""; }
+  function countryLabel(code) { var c = countryInfo(code); return c ? (c[lang] || c.en) : ""; }
   function zoneOf(code) { var c = countryInfo(code); return c ? c.zone : ""; }
   function defaultCountryFor(reg) { return reg === "fi" ? "fi" : reg === "eu" ? "eu-other" : "world-other"; }
   function saveCountry() { try { localStorage.setItem(COUNTRY_KEY, country); } catch (e) {} }
@@ -147,7 +147,7 @@
     var sel = $("fCountry");
     if (!sel) return;
     sel.innerHTML = '<option value="">' + esc(t("chooseCountry")) + '</option>' + COUNTRIES.map(function (c) {
-      return '<option value="' + c.code + '">' + esc(c[lang]) + '</option>';
+      return '<option value="' + c.code + '">' + esc((c[lang] || c.en)) + '</option>';
     }).join("");
     sel.value = countryInfo(country) ? country : "";
   }
@@ -352,6 +352,8 @@
   var lastData = null;
 
   function $(id) { return document.getElementById(id); }
+  var SC_G = window.SC_I18N_GLOBAL;
+  if (SC_G) SC_G.extendStoreI18n(T, GRINDS);
   function t(k) { return (T[lang] && T[lang][k]) || T.en[k] || k; }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function product(id) { for (var i = 0; i < ALL.length; i++) if (ALL[i].id === id) return ALL[i]; return null; }
@@ -365,6 +367,7 @@
   function markBest(el, p) { el.classList.toggle("best-world", !!(isWorld() && BEST_WORLD[p.id])); }
 
   function readLang() {
+    if (SC_G) return SC_G.getLang();
     var v = "";
     try { v = localStorage.getItem("sc-lang") || localStorage.getItem("smartcafe_lang") || ""; } catch (e) {}
     if (v === "fi" || v === "en") return v;
@@ -397,7 +400,7 @@
       '<div><span class="opt-label" id="gl-' + p.id + '">' + esc(t("grind")) + '</span>' +
       '<div class="opts" role="group" aria-labelledby="gl-' + p.id + '">' +
         ["beans", "filter"].map(function (g) {
-          return '<button type="button" class="opt" data-grind="' + g + '" aria-pressed="' + (pick.grind === g) + '">' + esc(GRINDS[g][lang]) + '</button>';
+          return '<button type="button" class="opt" data-grind="' + g + '" aria-pressed="' + (pick.grind === g) + '">' + esc((GRINDS[g][lang] || GRINDS[g].en)) + '</button>';
         }).join("") +
       '</div></div>' +
       '<div class="buy-row"><div><span class="opt-label">' + esc(t("qty")) + '</span>' +
@@ -407,11 +410,11 @@
 
   function specs(p) {
     return '<details class="specs"><summary>' + esc(t("specs")) + '</summary><dl>' +
-      (p.bundle ? '<dt>' + esc(t("sContents")) + '</dt><dd>' + esc(p.contents[lang].join(" · ")) + '</dd>' : '') +
-      '<dt>' + esc(t("sDesc")) + '</dt><dd>' + esc(p.desc[lang]) + '</dd>' +
+      (p.bundle ? '<dt>' + esc(t("sContents")) + '</dt><dd>' + esc((p.contents[lang] || p.contents.en).join(" · ")) + '</dd>' : '') +
+      '<dt>' + esc(t("sDesc")) + '</dt><dd>' + esc((p.desc[lang] || p.desc.en)) + '</dd>' +
       '<dt>' + esc(t("sIng")) + '</dt><dd>' + esc(t("vIng")) + '</dd>' +
       '<dt>' + esc(t("sAll")) + '</dt><dd>' + esc(t("vAll")) + '</dd>' +
-      '<dt>' + esc(t("sWeight")) + '</dt><dd>' + esc(p.weight[lang]) + '</dd>' +
+      '<dt>' + esc(t("sWeight")) + '</dt><dd>' + esc((p.weight[lang] || p.weight.en)) + '</dd>' +
       '<dt>' + esc(t("sStore")) + '</dt><dd>' + esc(t("vStore")) + '</dd>' +
       '<dt>' + esc(t("sRoast")) + '</dt><dd>' + esc(t("vRoast")) + '</dd>' +
       '<dt>' + esc(t("bVatRate")) + '</dt><dd>' + esc(cardVat()) + '</dd>' +
@@ -423,10 +426,10 @@
     $("bundleCard").innerHTML =
       '<div class="bundle-media">' + b.imgs.map(function (src) { return '<img src="' + src + '" alt="" width="960" height="720" loading="eager" decoding="async">'; }).join("") + '</div>' +
       '<div class="card-body">' +
-        '<span class="badge">' + esc(b.badge[lang]) + '</span>' + bestPill(b) +
-        '<h3 id="bundleName">' + esc(b.name[lang]) + '</h3>' +
-        '<p class="desc">' + esc(b.desc[lang]) + '</p>' +
-        '<ul class="bundle-contents">' + b.contents[lang].map(function (c) { return '<li>' + esc(c) + '</li>'; }).join("") + '</ul>' +
+        '<span class="badge">' + esc((b.badge[lang] || b.badge.en)) + '</span>' + bestPill(b) +
+        '<h3 id="bundleName">' + esc((b.name[lang] || b.name.en)) + '</h3>' +
+        '<p class="desc">' + esc((b.desc[lang] || b.desc.en)) + '</p>' +
+        '<ul class="bundle-contents">' + (b.contents[lang] || b.contents.en).map(function (c) { return '<li>' + esc(c) + '</li>'; }).join("") + '</ul>' +
         controls(b) + specs(b) +
       '</div>';
     $("bundleCard").setAttribute("data-id", b.id);
@@ -438,11 +441,11 @@
     renderBundle();
     $("productGrid").innerHTML = PRODUCTS.map(function (p) {
       return '<article class="glass card ' + p.accent + '" data-id="' + p.id + '">' +
-        '<div class="card-media' + (p.portrait ? " portrait" : "") + '"><img src="' + p.img + '" alt="' + esc(p.alt[lang]) + '" loading="eager" decoding="async"></div>' +
+        '<div class="card-media' + (p.portrait ? " portrait" : "") + '"><img src="' + p.img + '" alt="' + esc((p.alt[lang] || p.alt.en)) + '" loading="eager" decoding="async"></div>' +
         '<div class="card-body">' +
-          '<span class="badge">' + esc(p.badge[lang]) + '</span>' + bestPill(p) +
-          '<h3>' + esc(p.name[lang]) + '</h3>' +
-          '<p class="desc">' + esc(p.desc[lang]) + '</p>' +
+          '<span class="badge">' + esc((p.badge[lang] || p.badge.en)) + '</span>' + bestPill(p) +
+          '<h3>' + esc((p.name[lang] || p.name.en)) + '</h3>' +
+          '<p class="desc">' + esc((p.desc[lang] || p.desc.en)) + '</p>' +
           controls(p) + specs(p) +
         '</div></article>';
     }).join("");
@@ -477,7 +480,7 @@
       box.innerHTML = cart.map(function (l, i) {
         var p = product(l.id);
         return '<div class="line" data-i="' + i + '"><img src="' + p.img + '" alt="" width="56" height="56">' +
-          '<div><b>' + esc(p.name[lang]) + '</b><small>' + esc(GRINDS[l.grind][lang]) + ' · ' + esc(t("qty")) + ': ' + l.qty + '</small></div>' +
+          '<div><b>' + esc((p.name[lang] || p.name.en)) + '</b><small>' + esc((GRINDS[l.grind][lang] || GRINDS[l.grind].en)) + ' · ' + esc(t("qty")) + ': ' + l.qty + '</small></div>' +
           '<button type="button" class="rm" data-rm="' + i + '">' + esc(t("remove")) + '</button></div>';
       }).join("");
     }
@@ -557,7 +560,7 @@
   function buildSummary(d) {
     var lines = [t("mHead"), "", t("mName") + ": " + d.name, t("mEmail") + ": " + d.email, t("mCountry") + ": " + d.country, t("mCity") + ": " + d.city, t("mPost") + ": " + d.postal,
       t("mRegion") + ": " + regionName(), t("mTransit") + ": " + transitText(), "", t("mItems") + ":"];
-    cart.forEach(function (l) { lines.push("- " + product(l.id).name[lang] + " · " + GRINDS[l.grind][lang] + " × " + l.qty); });
+    cart.forEach(function (l) { lines.push("- " + (product(l.id).name[lang] || product(l.id).name.en) + " · " + (GRINDS[l.grind][lang] || GRINDS[l.grind].en) + " × " + l.qty); });
     lines.push(t("mBags") + ": " + totalBags(), t("mPrice"), isWorld() ? t("mVatExport") : t("mVatIncl"));
     if (isWorld()) lines.push(t("mExportSave"), t("mRecipient"));
     if (gift) {
@@ -722,6 +725,13 @@
   try { initTheme = localStorage.getItem("sc-theme-v5") || localStorage.getItem("smartcafe_theme") || "turquoise"; } catch (e) {}
   applyStoreTheme(initTheme);
 
+  window.addEventListener("sc:langchange", function (ev) {
+    var next = (ev && ev.detail && ev.detail.lang) || (SC_G ? SC_G.getLang() : "en");
+    if (lang !== next) {
+      lang = next;
+      applyLang();
+    }
+  });
   lang = readLang();
   loadCart();
   applyLang();
