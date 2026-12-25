@@ -173,7 +173,7 @@ function grid(anim){
   '<button type="button" class="cz" data-d="'+id+'" aria-label="'+nm+'"></button>'+'</article>'}).join("")||'<p class="none">'+L.none+'</p>';
  qa(dr,"[data-f]").forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-f")===filter?"true":"false")});
  var m=q(dr,".scx-more .scx-btn");m.style.display=(ids.length>8&&!query)?"":"none";m.textContent=open?L.less:L.more;
- if(anim&&!calm&&g.animate)qa(g,".scx-card").forEach(function(c,i){c.animate([{opacity:0,transform:"translateY(18px)"},{opacity:1,transform:"none"}],{duration:420,delay:i*28,easing:"cubic-bezier(.2,.8,.2,1)",fill:"backwards"})});
+ if(anim&&!calm&&g.animate)qa(g,".scx-card").forEach(function(c,i){c.animate([{opacity:0},{opacity:1}],{duration:420,delay:i*28,easing:"cubic-bezier(.2,.8,.2,1)",fill:"backwards"})});
 }
 function detail(id){
  var L=T[lang]||T.en,d=by[id],nm=esc(drinkTitle(d,lang)),g=dlg;
