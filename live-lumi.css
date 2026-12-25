@@ -1534,3 +1534,30 @@ html[data-theme="pink"] #lumiPanel.ll-active[data-ll-state="listening"] .ll-avat
     margin-right: auto;
   }
 }
+
+/* PR #31 (2026-12-25): homepage Ask Lumi (#scv9LumiCorner) edge cases.
+   1) .sc-legal-note passes beside the fixed launcher while scrolling (not only at max scroll): give the note a right lane
+      so its text wraps left of the launcher at every scroll position.
+   2) Breakpoint gap 521–767px: above 520px the launcher shows the wider "Kysy Lumilta" / "Ask Lumi" tag (visual left edge
+      ~94px from the right screen edge, vs ~76px for the compact circle), and the <=520px clearance rules stopped applying,
+      so the Matcha chip, search field, 3D foam-print text, Lumi Reveal video/heading and footer disclaimer slid under it.
+      Extend the homepage clearance lane (104px, wider than the tag) through 768px (at 768px the search field and 3D foam-print text also slid under the launcher). Desktop unchanged. */
+@media (max-width: 768px) {
+  footer .sc-legal-note, .sc-legal-note { padding-right: 76px; box-sizing: border-box; }
+}
+@media (min-width: 521px) and (max-width: 768px) {
+  .sc-legal-note { padding-right: 100px; }
+  #v10-lumi-reveal .v10-lr-copy { padding-right: 104px; }
+  footer.site-footer { padding-bottom: calc(176px + env(safe-area-inset-bottom, 0px)); }
+  #v10-lumi-reveal .v10-lr-toggle { right: auto; left: 12px; }
+  #menu .scx-tools, .scx-dr .scx-tools, .scx-tools { padding-right: 116px !important; box-sizing: border-box; }
+  #menu .sca85-menu-foam .sca85-mf-txt { padding-right: 88px; }
+  #foamFeature { padding-right: 104px; box-sizing: border-box; }
+  #v10-lumi-reveal .v10-lr-media {
+    width: calc(100% - 104px);
+    max-width: min(340px, calc(100% - 104px));
+    margin-left: 0;
+    margin-right: auto;
+  }
+  #sensory-pour .sp-card { padding-right: 104px; box-sizing: border-box; }
+}
