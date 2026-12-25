@@ -3,7 +3,7 @@
   "use strict";
   if (window.__scV10) return; window.__scV10 = true;
   var html = document.documentElement;
-  var SUPPORTED = ["en","fi","sv","de","fr","es","ja","ko","zh","ar"];
+  var SUPPORTED = ["en", "fi"];
   function lang() {
     var raw = (window.SC_I18N_GLOBAL && typeof window.SC_I18N_GLOBAL.getLang === "function")
       ? window.SC_I18N_GLOBAL.getLang()

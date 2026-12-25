@@ -19,6 +19,15 @@
   var VAT_RATE = 13.5; /* Finnish packaged-coffee VAT, included in prices */
   var SELLER_EMAIL = "info@smartcafe.fi";
   var CART_KEY = "sc-store-preorder";
+  var BOX_KEY = "sc-store-ship-box";
+  var BOX_SIZES = {
+    S: { label: "boxSizeS", dim: "220 × 160 × 90 mm" },
+    M: { label: "boxSizeM", dim: "310 × 230 × 125 mm" },
+    L: { label: "boxSizeL", dim: "420 × 320 × 240 mm" }
+  };
+  var BOX_ORDER = ["S", "M", "L"];
+  var boxChoice = "M";
+  var shipBox = null;
   var REGION_KEY = "sc-store-region";
   var COUNTRY_KEY = "sc-store-country";
   var MAX_QTY = 20;
@@ -192,7 +201,12 @@
       boxS: "Small S: 220×160×90 mm", boxSCap: "for 1–2 × 250 g",
       boxM: "Medium M: 310×230×125 mm", boxMCap: "for 4–6 × 250 g or 2 × 500 g",
       boxL: "Large L / B2B: 420×320×240 mm", boxLCap: "for 10–12 × 250 g or 6 × 1 kg",
-      boxPick: "The box is chosen to fit your pre-order. Shipping cost and delivery time are confirmed on pre-order.",
+      boxPick: "Choose the box size for your pre-order. Shipping cost and delivery time are confirmed on pre-order.",
+      boxSizeS: "Small (S)", boxSizeM: "Medium (M)", boxSizeL: "Large (L / B2B)",
+      boxGroup: "Choose shipping box size", boxSelected: "Selected", boxTap: "Tap to choose",
+      boxAdd: "Add selected box to pre-order", boxAdded: "Added to pre-order",
+      boxItem: "Matte-Black Shipping Box", boxLine: "Shipping box", boxChange: "Change box size", boxRemove: "Remove",
+      boxPrice: "Price confirmed on pre-order",
       boxAlt: "Smart Café matte-black shipping boxes in three sizes: Small S, Medium M and Large L / B2B",
       trayTitle: "Your pre-order", empty: "Nothing yet. Choose a coffee bag or the Discovery Box above.", remove: "Remove",
       bItems: "Items", bBags: "Coffee bags", bPrice: "Price", bVatRate: "VAT rate", bVat: "VAT", bRegion: "Shipping region", bTotal: "Total",
@@ -283,7 +297,12 @@
       boxS: "Pieni S: 220×160×90 mm", boxSCap: "1–2 × 250 g",
       boxM: "Keskikoko M: 310×230×125 mm", boxMCap: "4–6 × 250 g tai 2 × 500 g",
       boxL: "Suuri L / B2B: 420×320×240 mm", boxLCap: "10–12 × 250 g tai 6 × 1 kg",
-      boxPick: "Laatikko valitaan ennakkotilauksesi mukaan. Toimituskulut ja toimitusaika vahvistetaan ennakkotilauksessa.",
+      boxPick: "Valitse lähetyslaatikon koko ennakkotilaustasi varten. Toimituskulut ja toimitusaika vahvistetaan ennakkotilauksessa.",
+      boxSizeS: "Pieni (S)", boxSizeM: "Keskikoko (M)", boxSizeL: "Suuri (L / B2B)",
+      boxGroup: "Valitse lähetyslaatikon koko", boxSelected: "Valittu", boxTap: "Napauta valitaksesi",
+      boxAdd: "Lisää valittu laatikko ennakkotilaukseen", boxAdded: "Lisätty ennakkotilaukseen",
+      boxItem: "Mattamusta lähetyslaatikko", boxLine: "Lähetyslaatikko", boxChange: "Vaihda laatikon koko", boxRemove: "Poista",
+      boxPrice: "Hinta vahvistetaan ennakkotilauksessa",
       boxAlt: "Smart Cafén mattamustat lähetyslaatikot kolmessa koossa: pieni S, keskikoko M ja suuri L / B2B",
       trayTitle: "Ennakkotilauksesi", empty: "Ei vielä mitään. Valitse kahvipussi tai Discovery Box yllä.", remove: "Poista",
       bItems: "Tuotteita", bBags: "Kahvipusseja", bPrice: "Hinta", bVatRate: "ALV-kanta", bVat: "ALV", bRegion: "Toimitusalue", bTotal: "Yhteensä",
@@ -387,6 +406,64 @@
     else country = defaultCountryFor(region);
   }
   function saveCart() { try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (e) {} }
+  function loadShipBox() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(BOX_KEY) || "null");
+      if (raw && BOX_SIZES[raw.size]) { shipBox = { size: raw.size, qty: Math.min(MAX_QTY, Math.max(1, parseInt(raw.qty, 10) || 1)) }; boxChoice = raw.size; }
+    } catch (e) { shipBox = null; }
+  }
+  function saveShipBox() { try { if (shipBox) localStorage.setItem(BOX_KEY, JSON.stringify(shipBox)); else localStorage.removeItem(BOX_KEY); } catch (e) {} }
+  function boxSizeLabel(size) { return t(BOX_SIZES[size].label); }
+  function boxItemName(size) { return t("boxItem") + " — " + boxSizeLabel(size) + " · " + BOX_SIZES[size].dim; }
+  function hasAnything() { return cart.length > 0 || !!shipBox; }
+  function syncBoxChoice() {
+    var group = $("storeBoxPicker");
+    if (group) group.setAttribute("aria-label", t("boxGroup"));
+    document.querySelectorAll("#storeBoxPicker .box-option").forEach(function (el) {
+      var on = el.getAttribute("data-box-size") === boxChoice;
+      el.classList.toggle("is-selected", on);
+      el.setAttribute("aria-checked", on ? "true" : "false");
+      var pill = el.querySelector(".box-sel-pill"); if (pill) pill.hidden = !on;
+      var hint = el.querySelector(".box-tap-hint"); if (hint) hint.hidden = on;
+    });
+  }
+  function chooseBox(size, focus) {
+    if (!BOX_SIZES[size]) return;
+    boxChoice = size;
+    syncBoxChoice();
+    if (focus) { var el = document.querySelector('#storeBoxPicker .box-option[data-box-size="' + size + '"]'); if (el) el.focus(); }
+  }
+  function addChosenBox() {
+    if (shipBox && shipBox.size === boxChoice) shipBox.qty = Math.min(MAX_QTY, shipBox.qty + 1);
+    else if (shipBox) shipBox = { size: boxChoice, qty: shipBox.qty };
+    else shipBox = { size: boxChoice, qty: 1 };
+    saveShipBox(); renderTray();
+    var btn = $("storeBoxAdd");
+    var st = $("storeBoxStatus");
+    if (st) st.textContent = t("boxAdded") + ": " + boxItemName(shipBox.size);
+    if (btn) {
+      btn.textContent = t("boxAdded") + " ✓";
+      clearTimeout(btn._t);
+      btn._t = setTimeout(function () { btn.textContent = t("boxAdd"); }, 1600);
+    }
+  }
+  function renderTrayBox() {
+    var host = $("trayShipBox");
+    if (!host) return;
+    if (!shipBox) { host.hidden = true; host.innerHTML = ""; return; }
+    host.hidden = false;
+    host.innerHTML = '<div class="tray-box-head"><span class="tray-box-kicker">' + esc(t("boxLine")) + '</span>' +
+        '<button type="button" class="rm" data-box-rm="1">' + esc(t("boxRemove")) + '</button></div>' +
+      '<b class="tray-box-name">' + esc(boxItemName(shipBox.size)) + '</b>' +
+      '<small class="tray-box-meta">× ' + shipBox.qty + ' · ' + esc(t("boxPrice")) + '</small>' +
+      '<div class="tray-box-change"><span class="tray-box-change-label" id="trayBoxChangeLabel">' + esc(t("boxChange")) + '</span>' +
+        '<div class="tray-box-sizes" role="radiogroup" aria-labelledby="trayBoxChangeLabel">' +
+          BOX_ORDER.map(function (s) {
+            var on = shipBox.size === s;
+            return '<button type="button" class="tray-box-size' + (on ? " is-selected" : "") + '" role="radio" aria-checked="' + (on ? "true" : "false") + '" data-box-tray-size="' + s + '">' + esc(boxSizeLabel(s)) + '</button>';
+          }).join("") +
+        '</div></div>';
+  }
 
   function totalItems() { return cart.reduce(function (s, l) { return s + l.qty; }, 0); }
   function totalBags() { return cart.reduce(function (s, l) { return s + l.qty * (product(l.id).bundle ? 3 : 1); }, 0); }
@@ -474,8 +551,9 @@
 
   function renderTray() {
     var box = $("trayLines");
+    renderTrayBox();
     if (!cart.length) {
-      box.innerHTML = '<p class="empty">' + esc(t("empty")) + '</p>';
+      box.innerHTML = shipBox ? '' : '<p class="empty">' + esc(t("empty")) + '</p>';
     } else {
       box.innerHTML = cart.map(function (l, i) {
         var p = product(l.id);
@@ -484,10 +562,10 @@
           '<button type="button" class="rm" data-rm="' + i + '">' + esc(t("remove")) + '</button></div>';
       }).join("");
     }
-    $("cartCount").textContent = String(totalItems());
+    $("cartCount").textContent = String(totalItems() + (shipBox ? shipBox.qty : 0));
     var vatPct = isWorld() ? (lang === "fi" ? "0 %" : "0%") : (lang === "fi" ? "13,5 %" : "13.5%");
     $("breakdown").innerHTML =
-      '<dt>' + esc(t("bItems")) + '</dt><dd id="bdItems">' + totalItems() + '</dd>' +
+      '<dt>' + esc(t("bItems")) + '</dt><dd id="bdItems">' + (totalItems() + (shipBox ? shipBox.qty : 0)) + '</dd>' +
       '<dt>' + esc(t("bBags")) + '</dt><dd id="bdBags">' + totalBags() + '</dd>' +
       '<dt>' + esc(t("bRegion")) + '</dt><dd id="bdRegion">' + esc(regionName()) + '</dd>' +
       '<dt>' + esc(t("bPrice")) + '</dt><dd>' + esc(t("tbd")) + '</dd>' +
@@ -539,6 +617,7 @@
     renderProducts();
     renderRegion();
     renderTray();
+    syncBoxChoice();
     renderGift();
     renderSub();
     if (!$("confirm").hidden && lastSummary) refreshSummary();
@@ -561,6 +640,7 @@
     var lines = [t("mHead"), "", t("mName") + ": " + d.name, t("mEmail") + ": " + d.email, t("mCountry") + ": " + d.country, t("mCity") + ": " + d.city, t("mPost") + ": " + d.postal,
       t("mRegion") + ": " + regionName(), t("mTransit") + ": " + transitText(), "", t("mItems") + ":"];
     cart.forEach(function (l) { lines.push("- " + (product(l.id).name[lang] || product(l.id).name.en) + " · " + (GRINDS[l.grind][lang] || GRINDS[l.grind].en) + " × " + l.qty); });
+    if (shipBox) lines.push("- " + boxItemName(shipBox.size) + " × " + shipBox.qty);
     lines.push(t("mBags") + ": " + totalBags(), t("mPrice"), isWorld() ? t("mVatExport") : t("mVatIncl"));
     if (isWorld()) lines.push(t("mExportSave"), t("mRecipient"));
     if (gift) {
@@ -602,7 +682,7 @@
     if (finland ? !/^[0-9]{5}$/.test(d.postal) : !/^[A-Za-z0-9][A-Za-z0-9 \-]{1,11}$/.test(d.postal)) {
       setErr("fPost", "ePost", finland ? "ePostFi" : "ePost"); ok = false; first = first || "fPost";
     }
-    if (!cart.length) { setErr(null, "eTray", "eTray"); ok = false; }
+    if (!hasAnything()) { setErr(null, "eTray", "eTray"); ok = false; }
     if (!ok) { if (first) $(first).focus(); else $("products").scrollIntoView(); return; }
     lastData = d;
     refreshSummary();
@@ -630,6 +710,14 @@
   }
 
   document.addEventListener("click", function (ev) {
+    if (ev.target && ev.target.closest) {
+      var bo = ev.target.closest("#storeBoxPicker .box-option");
+      if (bo) { chooseBox(bo.getAttribute("data-box-size")); return; }
+      if (ev.target.closest("[data-box-add]")) { addChosenBox(); return; }
+      var tb = ev.target.closest("[data-box-tray-size]");
+      if (tb && shipBox) { shipBox.size = tb.getAttribute("data-box-tray-size"); boxChoice = shipBox.size; saveShipBox(); syncBoxChoice(); renderTray(); if (!$("confirm").hidden) refreshSummary(); return; }
+      if (ev.target.closest("[data-box-rm]")) { shipBox = null; saveShipBox(); renderTray(); if (!$("confirm").hidden) refreshSummary(); return; }
+    }
     var lb = ev.target.closest("[data-lang]");
     if (lb) { lang = lb.getAttribute("data-lang") === "fi" ? "fi" : "en"; saveLang(lang); applyLang(); return; }
     var rb = ev.target.closest("[data-region]");
@@ -668,6 +756,19 @@
   });
 
   $("giftToggle").addEventListener("change", function () { gift = $("giftToggle").checked; renderGift(); if (!$("confirm").hidden) refreshSummary(); });
+  document.addEventListener("keydown", function (ev) {
+    var bo = ev.target && ev.target.closest && ev.target.closest("#storeBoxPicker .box-option");
+    if (!bo) return;
+    var i = BOX_ORDER.indexOf(bo.getAttribute("data-box-size"));
+    if (ev.key === " " || ev.key === "Enter" || ev.key === "Spacebar") { ev.preventDefault(); chooseBox(BOX_ORDER[i]); return; }
+    var rtl = document.documentElement.dir === "rtl";
+    var next = null;
+    if (ev.key === "ArrowRight") next = rtl ? i - 1 : i + 1;
+    else if (ev.key === "ArrowLeft") next = rtl ? i + 1 : i - 1;
+    else if (ev.key === "ArrowDown") next = i + 1;
+    else if (ev.key === "ArrowUp") next = i - 1;
+    if (next !== null) { ev.preventDefault(); chooseBox(BOX_ORDER[(next + 3) % 3], true); }
+  });
   $("giftMsg").addEventListener("input", function () { if (!$("confirm").hidden) refreshSummary(); });
   $("fCountry").addEventListener("change", function () {
     var code = $("fCountry").value;
@@ -734,5 +835,6 @@
   });
   lang = readLang();
   loadCart();
+  loadShipBox();
   applyLang();
 })();

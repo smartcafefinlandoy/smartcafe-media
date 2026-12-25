@@ -103,12 +103,14 @@
           <img src="assets/shipping-boxes-3-sizes.webp" alt="" id="boxImg" width="1200" height="675" loading="eager" decoding="async">
           <div>
             <h3 data-t="boxTitle">Our 3 shipping box sizes</h3>
-            <ul class="box-list">
-              <li><strong data-t="boxS">Small S: 220×160×90 mm</strong> <span data-t="boxSCap">for 1–2 × 250 g</span></li>
-              <li><strong data-t="boxM">Medium M: 310×230×125 mm</strong> <span data-t="boxMCap">for 4–6 × 250 g or 2 × 500 g</span></li>
-              <li><strong data-t="boxL">Large L / B2B: 420×320×240 mm</strong> <span data-t="boxLCap">for 10–12 × 250 g or 6 × 1 kg</span></li>
-            </ul>
-            <p class="muted small" data-t="boxPick">The box is chosen to fit your pre-order. Shipping cost and delivery time are confirmed on pre-order.</p>
+            <div class="box-list box-picker" id="storeBoxPicker" role="radiogroup" aria-label="Choose shipping box size">
+              <div class="box-option" role="radio" aria-checked="false" tabindex="0" data-box-size="S"><span class="box-opt-size" data-t="boxSizeS">Small (S)</span><span class="box-opt-dim">220 × 160 × 90 mm</span><span class="box-opt-cap" data-t="boxSCap">for 1–2 × 250 g</span><span class="box-state"><span class="box-sel-pill" hidden>✓ <span data-t="boxSelected">Selected</span></span><span class="box-tap-hint" data-t="boxTap">Tap to choose</span></span></div>
+              <div class="box-option is-selected" role="radio" aria-checked="true" tabindex="0" data-box-size="M"><span class="box-opt-size" data-t="boxSizeM">Medium (M)</span><span class="box-opt-dim">310 × 230 × 125 mm</span><span class="box-opt-cap" data-t="boxMCap">for 4–6 × 250 g or 2 × 500 g</span><span class="box-state"><span class="box-sel-pill">✓ <span data-t="boxSelected">Selected</span></span><span class="box-tap-hint" hidden data-t="boxTap">Tap to choose</span></span></div>
+              <div class="box-option" role="radio" aria-checked="false" tabindex="0" data-box-size="L"><span class="box-opt-size" data-t="boxSizeL">Large (L / B2B)</span><span class="box-opt-dim">420 × 320 × 240 mm</span><span class="box-opt-cap" data-t="boxLCap">for 10–12 × 250 g or 6 × 1 kg</span><span class="box-state"><span class="box-sel-pill" hidden>✓ <span data-t="boxSelected">Selected</span></span><span class="box-tap-hint" data-t="boxTap">Tap to choose</span></span></div>
+            </div>
+            <button type="button" class="btn primary box-add-btn" id="storeBoxAdd" data-box-add="1" data-t="boxAdd">Add selected box to pre-order</button>
+            <p class="box-add-status" id="storeBoxStatus" role="status" aria-live="polite"></p>
+            <p class="muted small box-pick-note" data-t="boxPick">Choose the box size for your pre-order. Shipping cost and delivery time are confirmed on pre-order.</p>
           </div>
         </div>
       </div>
@@ -118,6 +120,7 @@
       <div class="glass panel tray">
         <h2 id="preorderTitle" data-t="trayTitle">Your pre-order</h2>
         <div id="trayLines" class="tray-lines"></div>
+        <div id="trayShipBox" class="tray-box" hidden></div>
         <dl class="breakdown" id="breakdown"></dl>
         <p class="tray-transit"><span class="transit" id="trayTransit"></span></p>
 
