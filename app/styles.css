@@ -1608,3 +1608,15 @@ html[data-theme="pink"] .drink-back-btn.drink-details-btn {
 @media (max-width: 420px) {
   #view-menu .drink-name { font-size: 12px; max-width: 100%; overflow-wrap: break-word; word-break: normal; hyphens: manual; -webkit-hyphens: manual; }
 }
+
+
+/* 26 Dec 2026: Sakura petals strictly behind app content, cards and text. */
+.petals,
+html[data-theme="pink"] .petals {
+  z-index: 0 !important;
+  pointer-events: none !important;
+}
+body > .app-shell {
+  position: relative;
+  z-index: 2;
+}

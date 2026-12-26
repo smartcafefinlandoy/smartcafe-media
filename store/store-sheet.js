@@ -119,6 +119,7 @@
       stickyCheckout: "Checkout · {price}",
       decQty: "Decrease quantity",
       incQty: "Increase quantity",
+      backAlt: "Back of the matte-black Smart Café coffee pouch with the Smart Café Finland Oy label",
       backTitle: "Back of package · Finland",
       backRoast: "100% Arabica · Roasted in Finland",
       backIng: "100% roasted coffee beans (allergen-free)",
@@ -146,6 +147,7 @@
       stickyCheckout: "Maksa · {price}",
       decQty: "Vähennä määrää",
       incQty: "Lisää määrää",
+      backAlt: "Mattamustan Smart Café -kahvipussin taustapuoli, jossa Smart Café Finland Oy:n etiketti",
       backTitle: "Pakkauksen taustapuoli · Suomi",
       backRoast: "100 % Arabica · Paahdettu Suomessa",
       backIng: "100 % paahdetut kahvipavut (allergeeniton)",
@@ -190,6 +192,8 @@
     for (var i = 0; i < SKUS.length; i++) if (SKUS[i].id === st.skuId) return SKUS[i];
     return SKUS[0];
   }
+  var BACK_IMG = "assets/pouch-back-matte-black.webp";
+
   function boxImgSrc() {
     return isPink() ? "assets/shipping-boxes-3-sizes-pink.webp" : "assets/shipping-boxes-3-sizes.webp";
   }
@@ -222,16 +226,8 @@
     if (st.view === "back") {
       pillTxt = t("pillBack");
       stageHtml =
-        '<div class="ss-back-panel">' +
-          '<h4>' + esc(sku.edition) + ' · ' + esc(sku.weight) + '</h4>' +
-          '<div>' + esc(t("backTitle")) + '</div>' +
-          '<dl>' +
-            '<dt>Roast</dt><dd>' + esc(t("backRoast")) + '</dd>' +
-            '<dt>100%</dt><dd>' + esc(t("backIng")) + '</dd>' +
-            '<dt>VAT</dt><dd>' + esc(t("backVat")) + '</dd>' +
-            '<dt>Oy</dt><dd>' + esc(t("backSeller")) + '</dd>' +
-          '</dl>' +
-        '</div>';
+        '<img class="ss-back-img" src="' + BACK_IMG + '" alt="' + esc(t("backAlt")) + '" width="1068" height="1830" decoding="async">' +
+        '<p class="ss-back-caption">' + esc(sku.edition) + ' · ' + esc(sku.weight) + ' · ' + esc(t("backTitle")) + '</p>';
     } else if (st.view === "box") {
       pillTxt = t("pillBox").replace("{size}", st.box);
       stageHtml = '<img src="' + esc(bImg) + '" alt="Smart Café matte-black shipping boxes S M L" width="340" height="240" decoding="async">';
@@ -273,7 +269,7 @@
             '</button>' +
             '<button type="button" class="ss-thumb" data-sheet-thumb="back" aria-pressed="' + (st.view === "back" ? "true" : "false") + '">' +
               '<span class="ss-check" aria-hidden="true">✓</span>' +
-              '<span class="ss-thumb-ico" aria-hidden="true">BACK</span>' +
+              '<img class="ss-thumb-back-img" src="' + BACK_IMG + '" alt="" width="46" height="38" loading="eager" decoding="async">' +
               '<span>' + esc(t("thumbBack")) + '</span>' +
             '</button>' +
             '<button type="button" class="ss-thumb" data-sheet-thumb="box" aria-pressed="' + (st.view === "box" ? "true" : "false") + '">' +

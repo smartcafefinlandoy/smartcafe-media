@@ -625,3 +625,25 @@ html[data-theme="pink"] .stripe-checkout,html[data-theme="pink"] .order-success{
 
 .pouch-flip:not(.is-flipped) .pouch-face-back { visibility: hidden; }
 .pouch-flip.is-flipped .pouch-face-front { visibility: hidden; }
+
+
+/* 26 Dec 2026: Sakura petals stay strictly BEHIND store content, cards, text and bars. */
+.petals,
+html[data-theme="pink"] .petals {
+  z-index: 0 !important;
+  pointer-events: none !important;
+}
+body > main#main,
+body > footer {
+  position: relative;
+  z-index: 2;
+}
+
+/* Pink mode header Lumi pill uses the Pink accent only (no turquoise border leak). */
+html[data-theme="pink"] .store-header-lumi {
+  border-color: #FF6FA5;
+  background: linear-gradient(135deg, rgba(255, 111, 165, 0.26), rgba(255, 158, 197, 0.16));
+}
+html[data-theme="pink"] .store-header-lumi:focus-visible {
+  outline-color: #FF6FA5;
+}
