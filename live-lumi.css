@@ -1805,3 +1805,25 @@ html[data-theme="pink"] #lumiPanel.ll-active .ll-rec-opt:hover,
     overflow-wrap: anywhere;
   }
 }
+
+
+/* PR #39: live interim captions + Thinking state (Turquoise & Pink) */
+#lumiPanel.ll-active .ll-subtitle.is-interim .ll-subtitle-text::after {
+  content: " ▍";
+  opacity: 0.7;
+  animation: llPulseDot 0.9s ease-in-out infinite;
+}
+#lumiPanel.ll-active .ll-subtitle.is-thinking { opacity: 0.85; }
+#lumiPanel.ll-active[data-ll-state="thinking"] .ll-dot {
+  background: #ffd166;
+  box-shadow: 0 0 12px #ffd166;
+  animation: llPulseDot 0.5s ease-in-out infinite;
+}
+html[data-theme="pink"] #lumiPanel.ll-active[data-ll-state="thinking"] .ll-dot {
+  background: #ffb3d1;
+  box-shadow: 0 0 12px #ffb3d1;
+}
+@media (prefers-reduced-motion: reduce) {
+  #lumiPanel.ll-active .ll-subtitle.is-interim .ll-subtitle-text::after,
+  #lumiPanel.ll-active[data-ll-state="thinking"] .ll-dot { animation: none; }
+}
