@@ -405,10 +405,13 @@
     setMode("idle");
   }
 
+  var appPetalsBuilt = false;
   function renderAppPetals(isPink) {
     var host = $("appPetals");
     if (!host) return;
-    if (!isPink) { host.innerHTML = ""; return; }
+    /* Build once; Turquoise hides .petals via CSS, so toggling never rebuilds petal DOM. */
+    if (appPetalsBuilt && host.childNodes.length) return;
+    appPetalsBuilt = true;
     var svg = '<svg viewBox="0 0 32 32" fill="currentColor"><path d="M16 3c2.8 4.2 3.2 8.4 0 13-3.2-4.6-2.8-8.8 0-13zm0 13c4.8-1.2 8.8.6 11 4.8-4.6 1.6-8.6.4-11-4.8zm0 0c-4.8-1.2-8.8.6-11 4.8 4.6 1.6 8.6.4 11-4.8zm0 0c1.8 4.6.8 8.8-2.8 12.2C11.4 24.2 12.2 20 16 16zm0 0c-1.8 4.6-.8 8.8 2.8 12.2C20.6 24.2 19.8 20 16 16z"/></svg>';
     var shades = ["#FF88B7", "#FFA8CC", "#FFD0E3", "#FF6FA5"];
     var html = "";
@@ -424,8 +427,21 @@
     host.innerHTML = html;
   }
 
+
+  function markThemeSwitch() {
+    var root = document.documentElement;
+    root.setAttribute("data-theme-switching", "");
+    clearTimeout(markThemeSwitch.t);
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        markThemeSwitch.t = setTimeout(function () { root.removeAttribute("data-theme-switching"); }, 0);
+      });
+    });
+  }
+
   function applyAppTheme(theme, fromPersona) {
     var t = theme === "pink" ? "pink" : "turquoise";
+    if (t !== document.documentElement.getAttribute("data-theme")) markThemeSwitch();
     document.documentElement.setAttribute("data-theme", t);
     try {
       localStorage.setItem("sc-theme-v5", t);
@@ -1037,6 +1053,17 @@
       savedTheme = localStorage.getItem("sc-theme-v5") || localStorage.getItem("smartcafe_theme") || "turquoise";
     } catch (e) {}
     applyAppTheme(savedTheme, false);
+    (function preloadLumiThemes() {
+      var run = function () {
+        ["assets/lumi/lumi-pink.webp", "assets/lumi/lumi-turquoise.webp"].forEach(function (src) {
+          var im = new Image();
+          im.src = src;
+          if (im.decode) im.decode().catch(function () {});
+        });
+      };
+      if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 1200 });
+      else setTimeout(run, 400);
+    })();
     /* Corner Lumi button opens the Face-to-Face Lumi tab */
     var fab = $("lumiFab");
     if (fab) fab.onclick = function () { var n = document.querySelector('.nav-btn[data-tab="lumi"]'); if (n) n.click(); };
