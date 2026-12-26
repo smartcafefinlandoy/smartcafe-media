@@ -1,4 +1,4 @@
-const CACHE = "smartcafe-v20261226-menu-customizer";
+const CACHE = "smartcafe-v20261226-app-lumi-cards";
 const SHELL = [
   "./",
   "./index.html",
