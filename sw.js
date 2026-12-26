@@ -1,4 +1,4 @@
-const CACHE = "smartcafe-v20261226-lumi-concierge";
+const CACHE = "smartcafe-v20261226-store-visual-fix";
 const SHELL = [
   "./",
   "./index.html",

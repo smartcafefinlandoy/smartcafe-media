@@ -469,3 +469,17 @@ html[data-theme="pink"] .sc-amb-btn:focus-visible {
 html[data-theme="pink"] .sc3d .sc3d-chip.pilot i {
   box-shadow: 0 0 6px #FF6FA5;
 }
+
+
+/* 26 Dec 2026: Sakura petals strictly behind homepage content, cards and text. */
+html[data-theme="pink"] .petals,
+.petals {
+  z-index: 0 !important;
+  pointer-events: none !important;
+}
+body > main,
+body > footer,
+body > .site-footer {
+  position: relative;
+  z-index: 2;
+}
