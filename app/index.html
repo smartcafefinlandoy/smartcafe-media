@@ -20,7 +20,8 @@
   <link rel="stylesheet" href="../payments.css?v=35">
   <link rel="stylesheet" href="../sc-analytics.css?v=35">
   <link rel="stylesheet" href="../still-editorial.css?v=20261226se">
-  <link rel="stylesheet" href="../menu-customizer.css?v=20261226mc">
+  <link rel="stylesheet" href="../menu-customizer.css?v=20261226lc">
+  <link rel="stylesheet" href="lumi-cup-cards.css?v=20261226lc">
 </head>
 <body>
   <div class="petals" id="appPetals" aria-hidden="true"></div>
@@ -34,11 +35,17 @@
         </div>
       </div>
       <div class="topbar-tools">
+        <div class="lang-pill" id="appLangPill" role="group" aria-label="Language / Kieli">
+          <button type="button" class="lang-pill-btn" data-app-lang="fi" aria-pressed="false" lang="fi">FI</button>
+          <span class="pill-sep" aria-hidden="true">|</span>
+          <button type="button" class="lang-pill-btn active" data-app-lang="en" aria-pressed="true" lang="en">EN</button>
+        </div>
         <div class="theme-toggle" role="group" aria-label="Theme">
-          <button type="button" class="theme-btn" data-app-theme="turquoise" aria-pressed="true" title="Nordic Turquoise">Turq</button>
+          <button type="button" class="theme-btn" data-app-theme="turquoise" aria-pressed="true" title="Nordic Turquoise">Turquoise</button>
+          <span class="pill-sep" aria-hidden="true">|</span>
           <button type="button" class="theme-btn" data-app-theme="pink" aria-pressed="false" title="Sakura Pink">Pink</button>
         </div>
-        <div class="sc-lang-picker" data-sc-lang-picker></div>
+        <div class="sc-lang-picker sc-lang-picker--legacy" data-sc-lang-picker hidden></div>
       </div>
     </header>
 
@@ -112,9 +119,9 @@
         <p class="muted" data-i18n="menuLead"></p>
         <p class="wellness-note" data-i18n="menuWellnessNote">Wellness badges are planned drink-style indicators — final sugar, caffeine and milk-option details are confirmed before launch.</p>
       </div>
-      <div id="scmc-root" data-scmc-context="app"></div>
       <div id="catScroll" class="cat-scroll" role="tablist"></div>
-      <div id="drinkGrid" class="drink-grid"></div>
+      <div id="drinkGrid" class="drink-grid lumi-cup-list"></div>
+      <div id="scmc-root" data-scmc-context="app"></div>
     </main>
 
     <!-- STORE / KAUPPA VIEW (worldwide multi-size coffee collection, rendered by shop.js) -->
@@ -259,7 +266,7 @@
       <span data-i18n="lumiFab">Ask Lumi</span>
     </button>
 
-    <!-- Bottom Tab Bar (5 tabs, 100% crisp inline SVGs, zero emojis) -->
+    <!-- Bottom Tab Bar: Home | Menu | Lumi | Bag 0 | Contact (100% crisp inline SVGs, zero emojis) -->
     <nav class="bottom-nav" aria-label="Main navigation">
       <button type="button" class="nav-btn active" data-tab="home">
         <span class="ico" aria-hidden="true"><svg class="nav-svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M9.5 20v-5.5h5V20"/></svg></span>
@@ -274,21 +281,25 @@
         </svg></span>
         <span data-i18n="navMenu">Menu</span>
       </button>
-      <button type="button" class="nav-btn" data-tab="store">
-        <span class="ico" aria-hidden="true"><svg class="nav-svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M6 8h12l-1 12.5a1.5 1.5 0 0 1-1.5 1.3h-7A1.5 1.5 0 0 1 7 20.5z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></span>
-        <span data-i18n="navStore">Store</span>
-      </button>
       <button type="button" class="nav-btn" data-tab="lumi">
         <span class="ico" aria-hidden="true"><svg class="nav-svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="12" cy="9" r="5.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/><path d="M19.5 4.5v3M18 6h3"/></svg></span>
         <span data-i18n="navLumi">Lumi</span>
       </button>
-      <button type="button" class="nav-btn" data-tab="barista">
+      <button type="button" class="nav-btn" data-tab="bag" id="navBagBtn">
+        <span class="ico" aria-hidden="true"><svg class="nav-svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M6 8h12l-1 12.5a1.5 1.5 0 0 1-1.5 1.3h-7A1.5 1.5 0 0 1 7 20.5z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></span>
+        <span><span data-i18n="navBag">Bag</span> <span class="nav-bag-count" id="navBagCount">0</span></span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="club" data-nav-contact="1">
+        <span class="ico" aria-hidden="true"><svg class="nav-svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span>
+        <span data-i18n="navContact">Contact</span>
+      </button>
+      <button hidden tabindex="-1" aria-hidden="true" type="button" class="nav-btn nav-legacy" data-tab="store">
+        <span class="ico" aria-hidden="true"><svg class="nav-svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M6 8h12l-1 12.5a1.5 1.5 0 0 1-1.5 1.3h-7A1.5 1.5 0 0 1 7 20.5z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></span>
+        <span data-i18n="navStore">Store</span>
+      </button>
+      <button hidden tabindex="-1" aria-hidden="true" type="button" class="nav-btn nav-legacy" data-tab="barista">
         <span class="ico" aria-hidden="true"><svg class="nav-svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 7h8M8 11h8M9 16h6"/></svg></span>
         <span data-i18n="navBarista">Barista</span>
-      </button>
-      <button type="button" class="nav-btn" data-tab="club">
-        <span class="ico" aria-hidden="true"><svg class="nav-svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span>
-        <span data-i18n="navClub">Club</span>
       </button>
     </nav>
   </div>
@@ -341,10 +352,10 @@
 
   <script src="../i18n-global.js?v=35"></script>
   <script src="../lumi-brain.js?v=38"></script>
-  <script src="app.js?v=20261226se"></script>
+  <script src="app.js?v=20261226lc"></script>
   <script src="shop.js?v=20261226se"></script>
   <script src="../still-editorial.js?v=20261226se" defer></script>
-  <script src="../menu-customizer.js?v=20261226mc" defer></script>
+  <script src="../menu-customizer.js?v=20261226lc" defer></script>
   <script src="lumi-stage.js?v=20261226t"></script>
   <script src="../sc-analytics.js?v=35" defer></script>
 </body>

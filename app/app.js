@@ -96,6 +96,8 @@ const I18N = {
     navStore: "Store",
     navBarista: "Barista",
     navClub: "Club",
+    navBag: "Bag",
+    navContact: "Contact",
     lumiFab: "Ask Lumi",
     lumiTitle: "Lumi · Smart Café Assistant",
     lumiSub: "Official Smart Café Finland Oy guide",
@@ -229,6 +231,8 @@ const I18N = {
     navStore: "Kauppa",
     navBarista: "Barista",
     navClub: "Club",
+    navBag: "Kori",
+    navContact: "Yhteys",
     lumiFab: "Kysy Lumilta",
     lumiTitle: "Lumi · Smart Café -opas",
     lumiSub: "Virallinen Smart Café Finland Oy -opas",
@@ -388,6 +392,7 @@ function speakLumi(text) {
 }
 
 function renderTextBindings() {
+  lcSyncLangPill();
   document.documentElement.lang = state.lang;
   const dict = I18N[state.lang] || I18N.en;
   document.querySelectorAll("[data-i18n]").forEach((el) => {
@@ -449,6 +454,56 @@ function getCategories() {
   return Array.from(seen.entries()).map(([ce, c]) => ({ ce, c }));
 }
 
+/* Lumi + cup horizontal drink cards (approved layout, 26 Dec 2026).
+   Prices: verified planned Regular / Opening prices from data.js MENU (incl. 13.5% VAT). */
+const LC_PRICES = {"1": [2.49, 1.99], "2": [2.79, 2.29], "3": [3.19, 2.69], "4": [3.49, 2.99], "5": [3.29, 2.79], "6": [3.29, 2.79], "7": [3.29, 2.79], "8": [3.29, 2.79], "9": [3.49, 2.99], "10": [3.49, 2.99], "11": [3.69, 3.19], "12": [3.69, 3.19], "13": [3.69, 3.19], "14": [3.89, 3.39], "15": [3.79, 3.29], "16": [3.79, 3.29], "17": [3.79, 3.29], "18": [3.99, 3.49], "19": [3.99, 3.49], "20": [3.99, 3.49], "21": [3.99, 3.49], "22": [3.99, 3.49], "23": [3.99, 3.49], "24": [3.99, 3.49], "25": [3.99, 3.49], "26": [3.99, 3.49], "27": [2.79, 2.29], "28": [3.49, 2.99], "29": [3.49, 2.99], "30": [3.29, 2.79]};
+const LC_DESC = {"1": {"en": "Full-bodied espresso with a smooth crema — a classic from the Smart Café Coffee Collection.", "fi": "Täyteläinen espresso ja pehmeä crema – klassikko Smart Café Finland Oy:n omasta kahvivalikoimasta."}, "2": {"en": "Espresso character, a longer coffee moment. Black, hot or over ice.", "fi": "Espresson luonne, pidempi kahvihetki. Mustana kuumana tai jäillä."}, "3": {"en": "A gentle combination of coffee and milk for your everyday break.", "fi": "Kahvin ja maidon lempeä yhdistelmä arjen taukoon."}, "4": {"en": "A mellow white-coffee flavour profile inspired by Southeast Asian coffee traditions.", "fi": "Valkoisen kahvin pehmeä makumaailma. Kaakkois-Aasian kahviperinteestä inspiroitunut vaihtoehto."}, "5": {"en": "A mellow meeting of a longer coffee and milk.", "fi": "Pitkän kahvin ja maidon pehmeä kohtaaminen."}, "6": {"en": "Espresso, milk and airy milk foam in a classic combination.", "fi": "Espressoa, maitoa ja ilmavaa maitovaahtoa klassiseen tapaan."}, "7": {"en": "A foam-forward cappuccino with a light, airy texture.", "fi": "Vaahtopainotteinen cappuccino sinulle, joka pidät ilmavasta rakenteesta."}, "8": {"en": "A milk-forward cappuccino with a smooth, full texture.", "fi": "Maitopainotteinen cappuccino, jonka suutuntuma on pehmeä ja täyteläinen."}, "9": {"en": "Espresso flavour and finely textured milk foam in a balanced cup.", "fi": "Espresson maku ja hienojakoinen maitovaahto tasapainoisessa kupissa."}, "10": {"en": "A smooth classic of espresso and milk, also planned over ice.", "fi": "Espresson ja maidon pehmeä klassikko. Myös jäillä suunniteltuun valikoimaan."}, "11": {"en": "A mellow latte with sweet caramel flavour.", "fi": "Latten pehmeyttä ja karamellin makeaa makua."}, "12": {"en": "A gentle milk coffee with a rounded vanilla flavour.", "fi": "Maitokahvin lempeys kohtaa vaniljan pyöreän makumaailman."}, "13": {"en": "A soft latte base with a hazelnut flavour note.", "fi": "Latten pehmeä pohja, hasselpähkinäinen makuvivahde."}, "14": {"en": "Sweet caramel and a salty note in a smooth latte.", "fi": "Makean karamellin ja suolaisen vivahteen yhdistelmä lattejuomassa."}, "15": {"en": "A rich meeting of coffee and chocolate.", "fi": "Kahvin ja suklaan täyteläinen kohtaaminen."}, "16": {"en": "Layers of espresso, milk and caramel flavour.", "fi": "Espresson, maidon ja karamellin kerroksellinen makumaailma."}, "17": {"en": "A mocaccino inspired by Middle Eastern flavours. The recipe will be confirmed before launch.", "fi": "Mocaccino Lähi-idän makumaailmasta inspiroituneena. Resepti tarkentuu ennen avausta."}, "18": {"en": "Chocolate mocha, sweet caramel and a salty note.", "fi": "Suklaista mokkaa, karamellin makeutta ja suolaista vivahdetta."}, "19": {"en": "A planned combination of green tea and coffee. The recipe will be confirmed before launch.", "fi": "Vihreän teen ja kahvin suunniteltu yhdistelmä. Resepti vahvistetaan ennen avausta."}, "20": {"en": "Green matcha flavour and a hazelnut note with the softness of milk.", "fi": "Matchan vihreä makumaailma ja hasselpähkinäinen vivahde maidon pehmeydessä."}, "21": {"en": "The green character of matcha with the softness of milk. A classic matcha latte planned hot or iced.", "fi": "Matchan vihreä makumaailma ja maidon pehmeys. Klassinen matchalatte kuumana tai jäillä suunniteltuun valikoimaan."}, "22": {"en": "Strawberry notes, a soft milk base and green matcha. A new planned flavour.", "fi": "Mansikan marjaisuutta, pehmeää maitopohjaa ja vihreää matchaa. Uusi suunniteltu makuvaihtoehto."}, "23": {"en": "Fruity mango flavour meets the green character of matcha. A new planned flavour.", "fi": "Mangon hedelmäinen makumaailma kohtaa matchan vihreän luonteen. Uusi suunniteltu makuvaihtoehto."}, "24": {"en": "Rounded vanilla flavour and a mellow matcha latte. A new planned flavour.", "fi": "Vaniljan pyöreä maku ja pehmeä matchalatte. Uusi suunniteltu makuvaihtoehto."}, "25": {"en": "A matcha latte inspired by coconut flavour. The milk or plant-based composition will be confirmed with the recipe.", "fi": "Kookoksen makumaailmasta inspiroitunut matchalatte. Maidon tai kasvipohjan koostumus vahvistetaan reseptin mukana."}, "26": {"en": "A sweet caramel note with green matcha flavour. A new planned flavour.", "fi": "Karamellin makea vivahde ja matchan vihreä makumaailma. Uusi suunniteltu makuvaihtoehto."}, "27": {"en": "A milk-based hazelnut-flavoured option without coffee.", "fi": "Maitopohjainen, hasselpähkinän makuinen vaihtoehto ilman kahvia."}, "28": {"en": "Rich cocoa with the sweet-and-salty flavour of salted caramel.", "fi": "Kaakaon täyteläisyys ja suolakaramellin makean suolainen vivahde."}, "29": {"en": "Chocolate cocoa with a hazelnut flavour.", "fi": "Suklainen kaakao ja hasselpähkinäinen makumaailma."}, "30": {"en": "Smooth milk-based cocoa. Your own moment without coffee.", "fi": "Pehmeä, maitopohjainen kaakao. Oma hetki ilman kahvia."}};
+const LC_POSES = ["wave", "peek", "excited", "cheer", "proud", "stand"];
+const LC_ACCENTS = {
+  1: ["#8d6e63", "141, 110, 99"], 2: ["#a1887f", "161, 136, 127"], 3: ["#bcaaa4", "188, 170, 164"], 4: ["#c8a27a", "200, 162, 122"],
+  5: ["#90a4ae", "144, 164, 174"], 6: ["#b08968", "176, 137, 104"], 7: ["#a67c52", "166, 124, 82"], 8: ["#c49a6c", "196, 154, 108"],
+  9: ["#8d7b68", "141, 123, 104"], 10: ["#d4a373", "212, 163, 115"], 11: ["#e09f5a", "224, 159, 90"], 12: ["#d9b38c", "217, 179, 140"],
+  13: ["#b5835a", "181, 131, 90"], 14: ["#c98b4a", "201, 139, 74"], 15: ["#8b5e3c", "139, 94, 60"], 16: ["#c68b59", "198, 139, 89"],
+  17: ["#9c6644", "156, 102, 68"], 18: ["#a47148", "164, 113, 72"], 19: ["#7cb342", "124, 179, 66"], 20: ["#8bc34a", "139, 195, 74"],
+  21: ["#00c9d2", "0, 201, 210"], 22: ["#f472b6", "244, 114, 182"], 23: ["#f6a623", "246, 166, 35"], 24: ["#a3b86c", "163, 184, 108"],
+  25: ["#9ccc65", "156, 204, 101"], 26: ["#c0a060", "192, 160, 96"], 27: ["#c9a27e", "201, 162, 126"], 28: ["#a1663a", "161, 102, 58"],
+  29: ["#8d5a3b", "141, 90, 59"], 30: ["#b07d62", "176, 125, 98"]
+};
+
+function lcTheme() {
+  return document.documentElement.getAttribute("data-theme") === "pink" ? "pink" : "turquoise";
+}
+
+function lcLumiSrc(pose) {
+  const side = lcTheme();
+  if (pose === "stand") return side === "pink" ? "assets/lumi/lumi-pink.webp" : "assets/lumi/lumi-turquoise.webp";
+  return "assets/lumi/poses/lumi-pose-" + pose + "-" + side + ".webp";
+}
+
+function lcMoney(v, fi) {
+  const n = Number(v).toFixed(2);
+  return fi ? n.replace(".", ",") + "\u00a0\u20ac" : "\u20ac" + n;
+}
+
+function lcEsc(v) {
+  return String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function lcSyncLangPill() {
+  document.querySelectorAll("[data-app-lang]").forEach((b) => {
+    const on = b.getAttribute("data-app-lang") === state.lang;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+}
+
+function lcSyncBagCount() {
+  const el = document.getElementById("navBagCount");
+  if (!el) return;
+  const api = window.SCMenuCustomizer;
+  el.textContent = String(api && api.bagCount ? api.bagCount() : 0);
+}
+
 function renderMenu() {
   const catBar = document.getElementById("catScroll");
   catBar.innerHTML = "";
@@ -472,88 +527,71 @@ function renderMenu() {
   const filtered = state.category === "ALL" ? DRINKS : DRINKS.filter((d) => d.ce === state.category);
 
   const fi = state.lang === "fi";
-  filtered.forEach((d, idx) => {
+  filtered.forEach((d) => {
     const card = document.createElement("article");
-    card.className = "drink-card drink-flip";
+    card.className = "lc-card";
     card.dataset.drinkId = String(d.id);
-    card.style.setProperty("--card-delay", ((idx % 6) * -0.9).toFixed(1) + "s");
-    card.setAttribute("tabindex", "0");
-    card.setAttribute("role", "group");
-    card.setAttribute("aria-expanded", "false");
-    const padId = String(d.id).padStart(2, "0");
-    const name = fi ? d.fi : (SC_G && SC_G.drinkName ? SC_G.drinkName(padId, state.lang, d.en) : d.en);
-    card.setAttribute("aria-label", name + " — " + t("tapToFlip"));
-    const thumbImg = d.ice && (d.en.toLowerCase().includes("matcha") || d.en.toLowerCase().includes("strawberry") || d.en.toLowerCase().includes("mango"))
-      ? d.icedImg
-      : d.hotImg;
+    const pose = LC_POSES[(d.id - 1) % LC_POSES.length];
+    card.dataset.lumiPose = pose;
+    const name = fi ? d.fi : (SC_G && SC_G.drinkName ? SC_G.drinkName(String(d.id).padStart(2, "0"), state.lang, d.en) : d.en);
+    const pr = LC_PRICES[String(d.id)];
+    const priceLine = pr
+      ? (fi ? "Normaali " + lcMoney(pr[0], true) + " \u00b7 Avaus " + lcMoney(pr[1], true)
+            : "Regular " + lcMoney(pr[0], false) + " \u00b7 Opening " + lcMoney(pr[1], false))
+      : t("tbdPrice");
+    const meta = d.ice
+      ? (fi ? "Kuuma / V\u00e4h\u00e4n j\u00e4it\u00e4 / J\u00e4\u00e4juoma \u00b7 sis. 13,5 % ALV" : "Hot / Light ice / Iced \u00b7 incl. 13.5% VAT")
+      : (fi ? "Kuuma \u00b7 sis. 13,5 % ALV" : "Hot \u00b7 incl. 13.5% VAT");
+    const dd = LC_DESC[String(d.id)];
+    const desc = dd ? (fi ? dd.fi : dd.en) : (fi ? d.descFi : d.descEn);
+    const cupImg = d.ice ? d.icedImg : d.hotImg;
+    const cupAlt = d.ice
+      ? (fi ? "Smart Caf\u00e9n kirkas j\u00e4\u00e4juomamuki" : "Smart Caf\u00e9 clear plastic iced cup")
+      : (fi ? "Smart Caf\u00e9n kuumajuoman kartonkikuppi" : "Smart Caf\u00e9 paper hot cup");
+    const lumiAlt = lcTheme() === "pink" ? "Pink Lumi" : "Turquoise Lumi";
+    const customise = fi ? "Muokkaa" : "Customise";
     card.innerHTML = `
-      <div class="drink-flip-inner">
-        <div class="drink-face drink-face-front">
-          <div class="drink-thumb">
-            <div class="cup-3d-stage">
-              <img src="${thumbImg}" alt="${name}" decoding="async">
-            </div>
-            <span class="flip-hint" aria-hidden="true">↻ ${t("tapToFlip")}</span>
-          </div>
-          <div class="drink-front-info">
-            <div class="drink-name">${fi ? String(name).replace(/(Suola|Hassel|Karamelli|Mansikka|Kookos|Mango|Vanilja)(?=karamelli|pähkinä|macchiato|matcha)/g, "$1\u00ad").replace(/(karamelli|pähkinä)(?=latte|kaakao|mokka|maito|macchiato)/g, "$1\u00ad") : name}</div>
-            <div class="drink-meta">
-              <span class="temp-tag ${d.ice ? "" : "hot-only"}">${d.ice ? t("hotOrIced") : t("hotOnly")}</span>
-              <span>${t("tbdPrice")}</span>
-            </div>
-          </div>
-          <div class="wellness-row" aria-label="${t("lblWellness")}">${wellnessBadges(d, false)}</div>
-        </div>
-        <div class="drink-face drink-face-back">
-          <div class="drink-back-head">
-            <div class="drink-back-title">${name}</div>
-            <span class="temp-tag ${d.ice ? "" : "hot-only"}">${d.ice ? t("hotOrIced") : t("hotOnly")}</span>
-          </div>
-          <p class="drink-back-desc">${fi ? d.descFi : d.descEn}</p>
-          <div class="drink-back-meta">
-            <div><strong>${t("lblIngShort")}:</strong> ${t("ingConfirmedBeforeLaunch")}</div>
-            <div><strong>${t("lblAllergShort")}:</strong> ${fi ? d.allergFi : d.allergEn}</div>
-            <div><strong>${t("lblCupShort")}:</strong> ${fi ? d.cupFi : d.cupEn}</div>
-          </div>
-          <div class="drink-back-actions">
-            <button type="button" class="drink-back-btn drink-flip-back-btn" data-flip-back="1">↺ ${t("flipBack")}</button>
-            <button type="button" class="drink-back-btn drink-details-btn" data-open-detail="1">${t("fullInfo")}</button>
-          </div>
-        </div>
+      <button type="button" class="lc-media" data-lc-detail="1" aria-label="${lcEsc(name)} \u2014 ${lcEsc(t("fullInfo"))}">
+        <img class="lc-lumi" data-lumi-pose="${pose}" src="${lcLumiSrc(pose)}" alt="${lumiAlt}" decoding="async">
+        <img class="lc-cup" src="${cupImg}" alt="${cupAlt}" decoding="async">
+      </button>
+      <div class="lc-body">
+        <h3 class="lc-title">${lcEsc(name)}</h3>
+        <div class="lc-price">${lcEsc(priceLine)}</div>
+        <div class="lc-meta">${lcEsc(meta)}</div>
+        <p class="lc-desc">${lcEsc(desc)}</p>
+        <button type="button" class="lc-customise" data-lc-customise="${d.id}">${customise}</button>
       </div>
     `;
-    const toggleFlip = (force) => {
-      const next = typeof force === "boolean" ? force : !card.classList.contains("is-flipped");
-      card.classList.toggle("is-flipped", next);
-      card.setAttribute("aria-expanded", next ? "true" : "false");
-      if (next) {
-        card.style.setProperty("--tilt-rx", "0deg");
-        card.style.setProperty("--tilt-ry", "0deg");
-      }
-    };
-    card.addEventListener("click", (ev) => {
-      if (ev.target.closest("[data-open-detail]")) {
-        ev.stopPropagation();
-        openDrinkModal(d);
-        return;
-      }
-      if (ev.target.closest("[data-flip-back]")) {
-        ev.stopPropagation();
-        toggleFlip(false);
-        return;
-      }
-      toggleFlip();
+    card.querySelector("[data-lc-detail]").addEventListener("click", () => openDrinkModal(d));
+    card.querySelector("[data-lc-customise]").addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      const api = window.SCMenuCustomizer;
+      if (api && api.selectMenuDrink) api.selectMenuDrink(lcCustomizerDrink(d));
     });
-    card.addEventListener("keydown", (ev) => {
-      if (ev.target !== card) return;
-      if (ev.key === "Enter" || ev.key === " ") {
-        ev.preventDefault();
-        toggleFlip();
-      }
-    });
-    bindSpatialTilt(card);
     grid.appendChild(card);
   });
+  lcSyncLangPill();
+}
+
+function lcCustomizerDrink(d) {
+  const pr = LC_PRICES[String(d.id)];
+  const dd = LC_DESC[String(d.id)];
+  const acc = LC_ACCENTS[d.id] || ["#00c9d2", "0, 201, 210"];
+  const strip = (pth) => String(pth || "").replace(/^assets\//, "");
+  return {
+    id: "menu-" + String(d.id).padStart(2, "0"),
+    menuId: d.id,
+    accent: acc[0],
+    rgb: acc[1],
+    baseCents: pr ? Math.round(pr[1] * 100) : 0,
+    defaultTemp: d.ice ? "iced" : "hot",
+    icedImg: strip(d.icedImg),
+    hotImg: strip(d.hotImg),
+    tag: { en: d.ce, fi: d.c },
+    name: { en: d.en, fi: d.fi },
+    notes: { en: dd ? dd.en : d.descEn, fi: dd ? dd.fi : d.descFi }
+  };
 }
 
 function openDrinkModal(drink) {
@@ -764,8 +802,37 @@ function init() {
   });
 
   document.querySelectorAll(".nav-btn").forEach((b) => {
-    b.onclick = () => switchTab(b.dataset.tab);
+    b.onclick = () => {
+      if (b.dataset.tab === "bag") {
+        switchTab("menu");
+        const api = window.SCMenuCustomizer;
+        if (api && api.openBag) api.openBag();
+        return;
+      }
+      switchTab(b.dataset.tab);
+    };
   });
+
+  document.querySelectorAll("[data-app-lang]").forEach((b) => {
+    b.onclick = () => {
+      const next = b.getAttribute("data-app-lang");
+      if (SC_G && SC_G.setLang) SC_G.setLang(next);
+      else { state.lang = next; renderTextBindings(); renderMenu(); }
+    };
+  });
+  lcSyncLangPill();
+  lcSyncBagCount();
+  window.addEventListener("scmc:bagchange", lcSyncBagCount);
+
+  /* Swap Lumi pose colour when the Turquoise / Pink theme changes (instant, no motion) */
+  new MutationObserver(() => {
+    const side = lcTheme();
+    document.querySelectorAll("#drinkGrid .lc-lumi").forEach((img) => {
+      const want = lcLumiSrc(img.getAttribute("data-lumi-pose"));
+      if (!img.getAttribute("src").endsWith(want)) img.setAttribute("src", want);
+      img.alt = side === "pink" ? "Pink Lumi" : "Turquoise Lumi";
+    });
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
   document.getElementById("ctaMenuBtn").onclick = () => switchTab("menu");
   document.getElementById("ctaStoreBtn").onclick = () => switchTab("store");

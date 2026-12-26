@@ -251,11 +251,16 @@
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
+  /* /app/ horizontal Lumi + cup cards can hand any of the 30 planned menu drinks to the customizer */
+  var MENU_DRINKS = [];
+  function allDrinks() { return DRINKS.concat(MENU_DRINKS); }
+  function findDrink(id) {
+    var all = allDrinks();
+    for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i];
+    return null;
+  }
   function currentDrink() {
-    for (var i = 0; i < DRINKS.length; i++) {
-      if (DRINKS[i].id === state.drinkId) return DRINKS[i];
-    }
-    return DRINKS[0];
+    return findDrink(state.drinkId) || DRINKS[0];
   }
   function unitPriceCents(drink) {
     var c = drink.baseCents;
@@ -351,6 +356,7 @@
     var toastMsg = t("addedToast").replace("{drink}", dName);
     showToast(toastMsg);
     renderMenu();
+    try { window.dispatchEvent(new CustomEvent("scmc:bagchange", { detail: { count: bagCount() } })); } catch (e) {}
   }
 
   function buildSummaryText() {
@@ -569,16 +575,38 @@
   }
 
   function selectDrink(id) {
-    for (var i = 0; i < DRINKS.length; i++) {
-      if (DRINKS[i].id === id) {
-        state.drinkId = id;
-        state.thumb = DRINKS[i].defaultTemp;
-        state.ice = DRINKS[i].defaultTemp === "hot" ? "none" : "regular";
-        renderMenu();
-        return;
-      }
+    var d = findDrink(id);
+    if (d) {
+      state.drinkId = id;
+      state.thumb = d.defaultTemp;
+      state.ice = d.defaultTemp === "hot" ? "none" : "regular";
+      renderMenu();
     }
   }
+
+  function bagCount() {
+    return state.bag.reduce(function (sum, it) { return sum + it.qty; }, 0);
+  }
+
+  window.SCMenuCustomizer = {
+    selectMenuDrink: function (drink) {
+      if (!root || !drink || !drink.id) return false;
+      if (!findDrink(drink.id)) MENU_DRINKS.push(drink);
+      selectDrink(drink.id);
+      var target = document.getElementById("scmc-customizer") || root;
+      try { target.scrollIntoView({ behavior: "auto", block: "start" }); } catch (e) { target.scrollIntoView(); }
+      return root.getAttribute("data-scmc-drink") === drink.id;
+    },
+    openBag: function () {
+      if (!root) return;
+      state.bagOpen = true;
+      renderMenu();
+      var drawer = document.getElementById("scmc-bag-drawer") || root;
+      try { drawer.scrollIntoView({ behavior: "auto", block: "center" }); } catch (e) { drawer.scrollIntoView(); }
+    },
+    bagCount: bagCount,
+    currentDrinkId: function () { return state.drinkId; }
+  };
 
   function handleInteraction(e) {
     var btn = e.target && e.target.closest ? e.target.closest("button") : null;
@@ -650,6 +678,7 @@
     if (btn.hasAttribute("data-scmc-clear-bag")) {
       state.bag = [];
       renderMenu();
+      try { window.dispatchEvent(new CustomEvent("scmc:bagchange", { detail: { count: 0 } })); } catch (e) {}
       return;
     }
     if (btn.hasAttribute("data-scmc-sq")) {
@@ -681,4 +710,5 @@
 
   renderMenu();
   renderStory();
+  try { window.dispatchEvent(new CustomEvent("scmc:bagchange", { detail: { count: bagCount() } })); } catch (e) {}
 })();
