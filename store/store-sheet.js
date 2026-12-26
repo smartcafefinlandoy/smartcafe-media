@@ -1,6 +1,6 @@
-/* Smart Café Store — Mobile-First Luxury Product Sheet & Sticky Mobile Bottom Bar (€0 in-house)
-   Keeps all 6 live Stripe Payment Links untouched, adds instant thumbnail switcher (front/back/box S·M·L),
-   visual checkmark option cards, inline "VAT included" / "sis. ALV 13,5 %" pricing, and <=768px sticky thumb bar. */
+/* Smart Café Store — Homepage-Style Drag-to-Explore Carousel + Interactive S/M/L Box Selector (€0 in-house)
+   Keeps all 6 live Stripe Payment Links 1-to-1 with STRIPE_CATALOG_LIVE.json,
+   100% still grounded pouches & boxes, zero artificial motion, EN & FI parity, Turq & Pink themes. */
 (function () {
   "use strict";
 
@@ -11,10 +11,12 @@
   var SKUS = [
     {
       id: "metallic-duo-edition-250g",
+      num: "01",
       priceCents: 1390,
       stripeUrl: "https://buy.stripe.com/dRm00igwV5xJ7Pd6vZ5sA00",
       img: "assets/bag-metallic-duo-edition-250g.webp",
       weight: "250 g",
+      defaultBox: "S",
       edition: "METALLIC DUO EDITION",
       name: { en: "Metallic Duo Edition — 250 g", fi: "Metallic Duo Edition — 250 g" },
       short: { en: "Metallic Duo 250 g", fi: "Metallic Duo 250 g" },
@@ -25,10 +27,12 @@
     },
     {
       id: "nordic-turquoise-250g",
+      num: "02",
       priceCents: 1290,
       stripeUrl: "https://buy.stripe.com/5kQ7sK3K9aS3fhFdYr5sA01",
       img: "assets/bag-metallic-turquoise-250g.webp",
       weight: "250 g",
+      defaultBox: "S",
       edition: "NORDIC TURQUOISE",
       name: { en: "Nordic Turquoise — 250 g", fi: "Nordic Turquoise — 250 g" },
       short: { en: "Nordic Turquoise 250 g", fi: "Nordic Turquoise 250 g" },
@@ -39,10 +43,12 @@
     },
     {
       id: "sakura-pink-250g",
+      num: "03",
       priceCents: 1290,
       stripeUrl: "https://buy.stripe.com/eVq5kCgwVbW7d9x9Ib5sA02",
       img: "assets/bag-metallic-pink-250g.webp",
       weight: "250 g",
+      defaultBox: "S",
       edition: "SAKURA PINK EDITION",
       name: { en: "Sakura Pink — 250 g", fi: "Sakura Pink — 250 g" },
       short: { en: "Sakura Pink 250 g", fi: "Sakura Pink 250 g" },
@@ -53,10 +59,12 @@
     },
     {
       id: "lumi-duo-reserve-500g",
-      priceCents: 2490,
+      num: "04",
+      priceCents: 1490,
       stripeUrl: "https://buy.stripe.com/4gM8wObcB6BN0mL07B5sA03",
       img: "assets/bag-metallic-duo-500g.webp",
       weight: "500 g",
+      defaultBox: "M",
       edition: "LUMI DUO RESERVE",
       name: { en: "Lumi Duo Reserve — 500 g", fi: "Lumi Duo Reserve — 500 g" },
       short: { en: "Lumi Duo 500 g", fi: "Lumi Duo 500 g" },
@@ -67,10 +75,12 @@
     },
     {
       id: "office-blend-1kg",
-      priceCents: 3290,
+      num: "05",
+      priceCents: 3490,
       stripeUrl: "https://buy.stripe.com/7sY00i80paS3d9x8E75sA04",
       img: "assets/bag-office-blend-1kg.webp",
       weight: "1 kg",
+      defaultBox: "L",
       edition: "OFFICE BLEND",
       name: { en: "Office Blend — 1 kg", fi: "Office Blend — 1 kg" },
       short: { en: "Office Blend 1 kg", fi: "Office Blend 1 kg" },
@@ -81,10 +91,12 @@
     },
     {
       id: "nordic-trio-discovery-box",
+      num: "06",
       priceCents: 3490,
       stripeUrl: "https://buy.stripe.com/8x2dR81C14tFd9xbQj5sA05",
-      img: "assets/bag-metallic-duo-edition-250g.webp",
+      img: "assets/bag-nordic-trio-3x250g.webp",
       weight: "3 × 250 g",
+      defaultBox: "M",
       edition: "NORDIC TRIO DISCOVERY",
       name: { en: "Nordic Trio Discovery Box — 3 × 250 g", fi: "Nordic Trio Discovery Box — 3 × 250 g" },
       short: { en: "Nordic Trio 3×250 g", fi: "Nordic Trio 3×250 g" },
@@ -96,9 +108,45 @@
   ];
 
   var BOXES = [
-    { key: "S", dim: "220 × 160 × 90 mm", en: "Small box (S)", fi: "Pieni laatikko (S)" },
-    { key: "M", dim: "310 × 230 × 125 mm", en: "Medium box (M)", fi: "Keskikokoinen (M)" },
-    { key: "L", dim: "420 × 320 × 240 mm", en: "Large box (L)", fi: "Iso laatikko (L)" }
+    {
+      key: "S",
+      num: "01",
+      dim: "220 × 160 × 90 mm",
+      shipEn: "€5.90 (Free €39+)",
+      shipFi: "5,90 € (Ilmainen 39 €+)",
+      fitsEn: "Fits 1–2 × 250 g bags",
+      fitsFi: "Sopii 1–2 × 250 g pusseille",
+      en: "Small box (S)",
+      fi: "Pieni laatikko (S)",
+      imgTurq: "assets/box-s-turq.webp",
+      imgPink: "assets/box-s-pink.webp"
+    },
+    {
+      key: "M",
+      num: "02",
+      dim: "310 × 230 × 125 mm",
+      shipEn: "€6.90 (Free €39+)",
+      shipFi: "6,90 € (Ilmainen 39 €+)",
+      fitsEn: "Fits 3–6 × 250 g or 2 × 500 g",
+      fitsFi: "Sopii 3–6 × 250 g tai 2 × 500 g",
+      en: "Medium box (M)",
+      fi: "Keskikokoinen (M)",
+      imgTurq: "assets/box-m-turq.webp",
+      imgPink: "assets/box-m-pink.webp"
+    },
+    {
+      key: "L",
+      num: "03",
+      dim: "420 × 320 × 240 mm",
+      shipEn: "€8.90 (Free €39+)",
+      shipFi: "8,90 € (Ilmainen 39 €+)",
+      fitsEn: "Fits 6+ bags or 1 kg Office Blend",
+      fitsFi: "Sopii 6+ pussille tai 1 kg Office Blendille",
+      en: "Large / B2B box (L)",
+      fi: "Iso / B2B laatikko (L)",
+      imgTurq: "assets/box-l-turq.webp",
+      imgPink: "assets/box-l-pink.webp"
+    }
   ];
 
   var COPY = {
@@ -121,13 +169,15 @@
       incQty: "Increase quantity",
       backAlt: "Back of the matte-black Smart Café coffee pouch with the Smart Café Finland Oy label",
       backTitle: "Back of package · Finland",
-      backRoast: "100% Arabica · Roasted in Finland",
-      backIng: "100% roasted coffee beans (allergen-free)",
-      backVat: "13.5% Finnish VAT included",
-      backSeller: "Smart Café Finland Oy · Y-tunnus 3657319-3",
-      pillFront: "Front pouch",
-      pillBack: "Back label",
+      pillFront: "Front pouch · {num}/06",
+      pillBack: "Back label · {num}/06",
       pillBox: "Matte-black box · {size}",
+      dragCue: "DRAG TO EXPLORE",
+      boxSelectedSummary: "Selected box: {size} ({dim}) · Shipping {ship}",
+      prevItem: "Previous item",
+      nextItem: "Next item",
+      rulerAriaSku: "Choose coffee bag 01 to 06",
+      rulerAriaBox: "Choose shipping box size S, M or L",
       addedMsg: "{name} added to tray"
     },
     fi: {
@@ -149,13 +199,15 @@
       incQty: "Lisää määrää",
       backAlt: "Mattamustan Smart Café -kahvipussin taustapuoli, jossa Smart Café Finland Oy:n etiketti",
       backTitle: "Pakkauksen taustapuoli · Suomi",
-      backRoast: "100 % Arabica · Paahdettu Suomessa",
-      backIng: "100 % paahdetut kahvipavut (allergeeniton)",
-      backVat: "sis. ALV 13,5 %",
-      backSeller: "Smart Café Finland Oy · Y-tunnus 3657319-3",
-      pillFront: "Pussin etupuoli",
-      pillBack: "Taustaetiketti",
+      pillFront: "Pussin etupuoli · {num}/06",
+      pillBack: "Taustaetiketti · {num}/06",
       pillBox: "Mattamusta laatikko · {size}",
+      dragCue: "VEDÄ TUTKIAKSESI",
+      boxSelectedSummary: "Valittu laatikko: {size} ({dim}) · Toimitus {ship}",
+      prevItem: "Edellinen tuote",
+      nextItem: "Seuraava tuote",
+      rulerAriaSku: "Valitse kahvipussi 01–06",
+      rulerAriaBox: "Valitse lähetyslaatikon koko S, M tai L",
       addedMsg: "{name} lisätty koriin"
     }
   };
@@ -164,7 +216,8 @@
     skuId: SKUS[0].id,
     view: "front",
     grind: "beans",
-    box: "M",
+    box: SKUS[0].defaultBox,
+    boxManual: false,
     qty: 1
   };
 
@@ -188,14 +241,60 @@
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
+  function skuIndex() {
+    for (var i = 0; i < SKUS.length; i++) if (SKUS[i].id === st.skuId) return i;
+    return 0;
+  }
   function currentSku() {
-    for (var i = 0; i < SKUS.length; i++) if (SKUS[i].id === st.skuId) return SKUS[i];
-    return SKUS[0];
+    return SKUS[skuIndex()];
+  }
+  function boxIndex() {
+    for (var i = 0; i < BOXES.length; i++) if (BOXES[i].key === st.box) return i;
+    return 1;
+  }
+  function currentBox() {
+    return BOXES[boxIndex()];
+  }
+  function boxItemImg(b) {
+    return isPink() ? b.imgPink : b.imgTurq;
+  }
+  function boxGroupImg() {
+    return isPink() ? "assets/shipping-boxes-3-sizes-pink.webp" : "assets/shipping-boxes-3-sizes.webp";
   }
   var BACK_IMG = "assets/pouch-back-matte-black.webp";
 
-  function boxImgSrc() {
-    return isPink() ? "assets/shipping-boxes-3-sizes-pink.webp" : "assets/shipping-boxes-3-sizes.webp";
+  function syncBoxRadio() {
+    var boxRadio = document.querySelector('#storeBoxPicker .box-option[data-box-size="' + st.box + '"]');
+    if (boxRadio && boxRadio.getAttribute("aria-checked") !== "true") {
+      boxRadio.click();
+    }
+  }
+
+  function selectSkuByIndex(idx) {
+    var wrapped = ((idx % SKUS.length) + SKUS.length) % SKUS.length;
+    var next = SKUS[wrapped];
+    st.skuId = next.id;
+    if (!st.boxManual) {
+      st.box = next.defaultBox;
+      syncBoxRadio();
+    }
+    render();
+  }
+
+  function selectBoxByIndex(idx, manual) {
+    var wrapped = ((idx % BOXES.length) + BOXES.length) % BOXES.length;
+    st.box = BOXES[wrapped].key;
+    if (manual) st.boxManual = true;
+    syncBoxRadio();
+    render();
+  }
+
+  function stepCarousel(delta) {
+    if (st.view === "box") {
+      selectBoxByIndex(boxIndex() + delta, true);
+    } else {
+      selectSkuByIndex(skuIndex() + delta);
+    }
   }
 
   function syncWithMainStoreAdd() {
@@ -209,82 +308,185 @@
         for (var i = 0; i < st.qty; i++) addBtn.click();
       }
     }
-    var boxRadio = document.querySelector('#storeBoxPicker .box-option[data-box-size="' + st.box + '"]');
-    if (boxRadio) boxRadio.click();
+    syncBoxRadio();
   }
 
   function render() {
     var l = getLang();
-    var sku = currentSku();
+    var sIdx = skuIndex();
+    var sku = SKUS[sIdx];
+    var bIdx = boxIndex();
+    var box = BOXES[bIdx];
     var totalCents = sku.priceCents * st.qty;
     var skuName = sku.name[l] || sku.name.en;
     var skuDesc = sku.desc[l] || sku.desc.en;
-    var bImg = boxImgSrc();
+    var boxThumbImg = boxGroupImg();
 
     var stageHtml = "";
     var pillTxt = "";
-    if (st.view === "back") {
-      pillTxt = t("pillBack");
+    var rulerHtml = "";
+    var boxMetaHtml = "";
+
+    if (st.view === "box") {
+      var prevB = BOXES[(bIdx - 1 + BOXES.length) % BOXES.length];
+      var nextB = BOXES[(bIdx + 1) % BOXES.length];
+      pillTxt = t("pillBox").replace("{size}", box.key);
+
       stageHtml =
-        '<img class="ss-back-img" src="' + BACK_IMG + '" alt="' + esc(t("backAlt")) + '" width="1068" height="1830" decoding="async">' +
-        '<p class="ss-back-caption">' + esc(sku.edition) + ' · ' + esc(sku.weight) + ' · ' + esc(t("backTitle")) + '</p>';
-    } else if (st.view === "box") {
-      pillTxt = t("pillBox").replace("{size}", st.box);
-      stageHtml = '<img src="' + esc(bImg) + '" alt="Smart Café matte-black shipping boxes S M L" width="340" height="240" decoding="async">';
+        '<div class="ss-carousel ss-carousel--box" data-ss-carousel="box">' +
+          '<button type="button" class="ss-peek ss-peek--prev" data-carousel-step="-1" aria-label="' + esc(t("prevItem") + ": " + (prevB[l] || prevB.en)) + '">' +
+            '<img src="' + esc(boxItemImg(prevB)) + '" alt="" width="200" height="150" decoding="async">' +
+            '<span class="ss-peek-tag">' + esc(prevB.key) + '</span>' +
+          '</button>' +
+          '<div class="ss-carousel-active" data-box-active="' + esc(box.key) + '">' +
+            '<img class="ss-active-box-img" src="' + esc(boxItemImg(box)) + '" alt="' + esc((box[l] || box.en) + " · " + box.dim) + '" width="640" height="480" decoding="async">' +
+          '</div>' +
+          '<button type="button" class="ss-peek ss-peek--next" data-carousel-step="1" aria-label="' + esc(t("nextItem") + ": " + (nextB[l] || nextB.en)) + '">' +
+            '<img src="' + esc(boxItemImg(nextB)) + '" alt="" width="200" height="150" decoding="async">' +
+            '<span class="ss-peek-tag">' + esc(nextB.key) + '</span>' +
+          '</button>' +
+        '</div>';
+
+      var boxStops = BOXES.map(function (b, idx) {
+        var on = idx === bIdx;
+        return (
+          '<button type="button" class="ss-ruler-btn" data-ruler-box="' + idx + '" aria-current="' + (on ? "true" : "false") + '">' +
+            '<span class="ss-ruler-num">' + esc(b.num) + '</span><span class="ss-ruler-dot">·</span><span>' + esc(b.key) + '</span>' +
+          '</button>'
+        );
+      }).join("");
+
+      var pillPctBox = (bIdx * 100).toFixed(2);
+      rulerHtml =
+        '<div class="ss-scrubber-bar" data-scrubber-mode="box">' +
+          '<div class="ss-drag-cue" aria-hidden="true"><i></i><span>' + esc(t("dragCue")) + '</span></div>' +
+          '<div class="ss-ruler ss-ruler--box" data-ss-ruler="box" role="group" aria-label="' + esc(t("rulerAriaBox")) + '" style="--ss-stops:3;--ss-idx:' + bIdx + '">' +
+            '<span class="ss-ruler-pill" style="transform:translateX(' + pillPctBox + '%)"></span>' +
+            boxStops +
+          '</div>' +
+        '</div>';
+
+      var shipTxt = l === "fi" ? box.shipFi : box.shipEn;
+      var fitsTxt = l === "fi" ? box.fitsFi : box.fitsEn;
+      boxMetaHtml =
+        '<div class="ss-box-meta" id="ssBoxMeta" data-selected-box="' + esc(box.key) + '">' +
+          '<div class="ss-box-meta-row">' +
+            '<strong>' + esc(box[l] || box.en) + '</strong>' +
+            '<span class="ss-box-dim">' + esc(box.dim) + '</span>' +
+          '</div>' +
+          '<div class="ss-box-meta-sub">' +
+            '<span>' + esc(fitsTxt) + '</span>' +
+            '<span aria-hidden="true">·</span>' +
+            '<span>' + esc(shipTxt) + '</span>' +
+          '</div>' +
+        '</div>';
     } else {
-      pillTxt = t("pillFront");
-      stageHtml = '<img src="' + esc(sku.img) + '" alt="' + esc(skuName) + '" width="320" height="260" decoding="async">';
+      var prevS = SKUS[(sIdx - 1 + SKUS.length) % SKUS.length];
+      var nextS = SKUS[(sIdx + 1) % SKUS.length];
+      pillTxt = (st.view === "back" ? t("pillBack") : t("pillFront")).replace("{num}", sku.num);
+
+      var centerVisual = st.view === "back"
+        ? '<img class="ss-back-img" src="' + BACK_IMG + '" alt="' + esc(t("backAlt")) + '" width="1068" height="1830" decoding="async">' +
+          '<p class="ss-back-caption">' + esc(sku.edition) + ' · ' + esc(sku.weight) + ' · ' + esc(t("backTitle")) + '</p>'
+        : '<img class="ss-active-bag-img" src="' + esc(sku.img) + '" alt="' + esc(skuName) + '" width="960" height="720" decoding="async">';
+
+      stageHtml =
+        '<div class="ss-carousel ss-carousel--sku' + (st.view === "back" ? " is-back" : "") + '" data-ss-carousel="sku">' +
+          '<button type="button" class="ss-peek ss-peek--prev" data-carousel-step="-1" aria-label="' + esc(t("prevItem") + ": " + (prevS.short[l] || prevS.short.en)) + '">' +
+            '<img src="' + esc(prevS.img) + '" alt="" width="180" height="140" decoding="async">' +
+            '<span class="ss-peek-tag">' + esc(prevS.num) + '</span>' +
+          '</button>' +
+          '<div class="ss-carousel-active" data-sku-active="' + esc(sku.id) + '">' +
+            centerVisual +
+          '</div>' +
+          '<button type="button" class="ss-peek ss-peek--next" data-carousel-step="1" aria-label="' + esc(t("nextItem") + ": " + (nextS.short[l] || nextS.short.en)) + '">' +
+            '<img src="' + esc(nextS.img) + '" alt="" width="180" height="140" decoding="async">' +
+            '<span class="ss-peek-tag">' + esc(nextS.num) + '</span>' +
+          '</button>' +
+        '</div>';
+
+      var skuStops = SKUS.map(function (item, idx) {
+        var on = idx === sIdx;
+        return (
+          '<button type="button" class="ss-ruler-btn" data-ruler-sku="' + idx + '" aria-current="' + (on ? "true" : "false") + '" aria-label="' + esc(item.num + " " + (item.name[l] || item.name.en)) + '">' +
+            esc(item.num) +
+          '</button>'
+        );
+      }).join("");
+
+      var pillPctSku = (sIdx * 100).toFixed(2);
+      rulerHtml =
+        '<div class="ss-scrubber-bar" data-scrubber-mode="sku">' +
+          '<div class="ss-drag-cue" aria-hidden="true"><i></i><span>' + esc(t("dragCue")) + '</span></div>' +
+          '<div class="ss-ruler ss-ruler--sku" data-ss-ruler="sku" role="group" aria-label="' + esc(t("rulerAriaSku")) + '" style="--ss-stops:6;--ss-idx:' + sIdx + '">' +
+            '<span class="ss-ruler-pill" style="transform:translateX(' + pillPctSku + '%)"></span>' +
+            skuStops +
+          '</div>' +
+        '</div>';
     }
 
     var skuCards = SKUS.map(function (item) {
       var on = item.id === sku.id;
-      return '<button type="button" class="ss-opt" data-sheet-sku="' + esc(item.id) + '" aria-pressed="' + (on ? "true" : "false") + '">' +
-        '<span class="ss-check" aria-hidden="true">✓</span>' +
-        '<span>' + esc(item.short[l] || item.short.en) + '</span>' +
-        '<small>' + esc(money(item.priceCents)) + ' · ' + esc(t("vatInline")) + '</small>' +
-      '</button>';
+      return (
+        '<button type="button" class="ss-opt" data-sheet-sku="' + esc(item.id) + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+          '<span class="ss-check" aria-hidden="true">✓</span>' +
+          '<span>' + esc(item.short[l] || item.short.en) + '</span>' +
+          '<small>' + esc(money(item.priceCents)) + ' · ' + esc(t("vatInline")) + '</small>' +
+        '</button>'
+      );
     }).join("");
 
-    var boxCards = BOXES.map(function (bx) {
-      var on = st.box === bx.key;
-      return '<button type="button" class="ss-opt" data-sheet-box="' + bx.key + '" aria-pressed="' + (on ? "true" : "false") + '">' +
-        '<span class="ss-check" aria-hidden="true">✓</span>' +
-        '<span>' + esc(bx[l] || bx.en) + '</span>' +
-        '<small>' + esc(bx.dim) + '</small>' +
-      '</button>';
+    var boxCards = BOXES.map(function (b) {
+      var on = b.key === st.box;
+      var shipShort = l === "fi" ? b.shipFi : b.shipEn;
+      return (
+        '<button type="button" class="ss-opt" data-sheet-box="' + b.key + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+          '<span class="ss-check" aria-hidden="true">✓</span>' +
+          '<span>' + esc(b[l] || b.en) + '</span>' +
+          '<small>' + esc(b.dim) + ' · ' + esc(shipShort) + '</small>' +
+        '</button>'
+      );
     }).join("");
+
+    var selShip = l === "fi" ? box.shipFi : box.shipEn;
+    var boxSummaryLine = t("boxSelectedSummary")
+      .replace("{size}", box.key)
+      .replace("{dim}", box.dim)
+      .replace("{ship}", selShip);
 
     host.innerHTML =
       '<div class="ss-grid">' +
         '<div class="ss-stage-wrap">' +
-          '<div class="ss-stage" id="sheetHeroStage">' +
+          '<div class="ss-stage" id="ssCarouselStage" tabindex="0" aria-roledescription="carousel" aria-label="' + esc(st.view === "box" ? t("rulerAriaBox") : t("rulerAriaSku")) + '">' +
             '<span class="ss-stage-pill">' + esc(pillTxt) + '</span>' +
             stageHtml +
           '</div>' +
-          '<div class="ss-thumbs" role="group" aria-label="Product gallery">' +
+          rulerHtml +
+          boxMetaHtml +
+          '<div class="ss-thumbs" role="group" aria-label="Product views">' +
             '<button type="button" class="ss-thumb" data-sheet-thumb="front" aria-pressed="' + (st.view === "front" ? "true" : "false") + '">' +
               '<span class="ss-check" aria-hidden="true">✓</span>' +
-              '<img src="' + esc(sku.img) + '" alt="" width="46" height="38" loading="eager" decoding="async">' +
+              '<img src="' + esc(sku.img) + '" alt="" width="46" height="38">' +
               '<span>' + esc(t("thumbFront")) + '</span>' +
             '</button>' +
             '<button type="button" class="ss-thumb" data-sheet-thumb="back" aria-pressed="' + (st.view === "back" ? "true" : "false") + '">' +
               '<span class="ss-check" aria-hidden="true">✓</span>' +
-              '<img class="ss-thumb-back-img" src="' + BACK_IMG + '" alt="" width="46" height="38" loading="eager" decoding="async">' +
+              '<img class="ss-thumb-back-img" src="' + BACK_IMG + '" alt="" width="46" height="38">' +
               '<span>' + esc(t("thumbBack")) + '</span>' +
             '</button>' +
             '<button type="button" class="ss-thumb" data-sheet-thumb="box" aria-pressed="' + (st.view === "box" ? "true" : "false") + '">' +
               '<span class="ss-check" aria-hidden="true">✓</span>' +
-              '<img src="' + esc(bImg) + '" alt="" width="46" height="38" loading="eager" decoding="async">' +
+              '<img src="' + esc(boxThumbImg) + '" alt="" width="46" height="38">' +
               '<span>' + esc(t("thumbBox")) + '</span>' +
             '</button>' +
           '</div>' +
         '</div>' +
         '<div class="ss-info">' +
           '<p class="ss-kicker">' + esc(t("kicker")) + '</p>' +
-          '<h3 class="ss-title" id="sheetTitle">' + esc(skuName) + '</h3>' +
+          '<h2 class="ss-title">' + esc(skuName) + '</h2>' +
           '<div class="price-row">' +
-            '<p class="price" id="sheetPrice">' + esc(money(sku.priceCents)) + '</p>' +
-            '<span class="price-vat-inline" id="sheetVatInline">' + esc(t("vatInline")) + '</span>' +
+            '<span class="price">' + esc(money(sku.priceCents)) + '</span>' +
+            '<span class="price-vat-inline">' + esc(t("vatInline")) + '</span>' +
           '</div>' +
           '<p class="ss-desc">' + esc(skuDesc) + '</p>' +
           '<div>' +
@@ -294,36 +496,119 @@
           '<div>' +
             '<span class="ss-group-label">' + esc(t("pickGrind")) + '</span>' +
             '<div class="ss-opt-grid">' +
-              '<button type="button" class="ss-opt" data-sheet-grind="beans" aria-pressed="' + (st.grind === "beans" ? "true" : "false") + '"><span class="ss-check" aria-hidden="true">✓</span><span>' + esc(t("grindBeans")) + '</span></button>' +
-              '<button type="button" class="ss-opt" data-sheet-grind="filter" aria-pressed="' + (st.grind === "filter" ? "true" : "false") + '"><span class="ss-check" aria-hidden="true">✓</span><span>' + esc(t("grindFilter")) + '</span></button>' +
+              '<button type="button" class="ss-opt" data-sheet-grind="beans" aria-pressed="' + (st.grind === "beans" ? "true" : "false") + '">' +
+                '<span class="ss-check" aria-hidden="true">✓</span>' +
+                '<span>' + esc(t("grindBeans")) + '</span>' +
+              '</button>' +
+              '<button type="button" class="ss-opt" data-sheet-grind="filter" aria-pressed="' + (st.grind === "filter" ? "true" : "false") + '">' +
+                '<span class="ss-check" aria-hidden="true">✓</span>' +
+                '<span>' + esc(t("grindFilter")) + '</span>' +
+              '</button>' +
             '</div>' +
           '</div>' +
           '<div>' +
             '<span class="ss-group-label">' + esc(t("pickBox")) + '</span>' +
             '<div class="ss-opt-grid ss-opt-grid--3">' + boxCards + '</div>' +
+            '<p class="ss-box-summary-pill" id="ssBoxSummary">' + esc(boxSummaryLine) + '</p>' +
           '</div>' +
           '<div class="ss-actions">' +
-            '<a class="btn primary" id="sheetStripeBtn" href="' + esc(sku.stripeUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(t("checkoutNow").replace("{price}", money(totalCents))) + '</a>' +
             '<button type="button" class="btn ghost" data-sheet-add="1">' + esc(t("addTray")) + '</button>' +
+            '<a class="btn primary stripe-buy" href="' + esc(sku.stripeUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(t("checkoutNow").replace("{price}", money(totalCents))) + '</a>' +
           '</div>' +
         '</div>' +
       '</div>';
 
-    /* Sticky mobile bottom thumb bar (<=768px) */
     document.body.classList.add("store-has-sticky");
     sticky.innerHTML =
-      '<div class="ss-qty">' +
-        '<button type="button" id="storeStickyDec" data-sticky-q="-1" aria-label="' + esc(t("decQty")) + '">−</button>' +
-        '<output id="storeStickyQty" aria-live="polite">' + st.qty + '</output>' +
-        '<button type="button" id="storeStickyInc" data-sticky-q="1" aria-label="' + esc(t("incQty")) + '">+</button>' +
+      '<div class="ss-qty" role="group" aria-label="Quantity">' +
+        '<button type="button" data-sticky-q="-1" aria-label="' + esc(t("decQty")) + '">−</button>' +
+        '<output>' + st.qty + '</output>' +
+        '<button type="button" data-sticky-q="1" aria-label="' + esc(t("incQty")) + '">+</button>' +
       '</div>' +
       '<button type="button" class="ss-sticky-add" data-sheet-add="1">' + esc(t("stickyAdd").replace("{price}", money(totalCents))) + '</button>' +
       '<a class="ss-sticky-checkout" href="' + esc(sku.stripeUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(t("stickyCheckout").replace("{price}", money(totalCents))) + '</a>';
   }
 
+  /* Smooth horizontal touch & mouse drag on the stage + live scrubbing on the numbered ruler */
+  var drag = { active: false, mode: "", startX: 0, startY: 0, moved: false };
+
+  function handleRulerPointer(clientX, rulerEl) {
+    var rect = rulerEl.getBoundingClientRect();
+    if (!rect.width) return;
+    var ratio = Math.max(0, Math.min(0.9999, (clientX - rect.left) / rect.width));
+    var rMode = rulerEl.getAttribute("data-ss-ruler");
+    if (rMode === "box") {
+      var bi = Math.floor(ratio * BOXES.length);
+      if (bi !== boxIndex()) selectBoxByIndex(bi, true);
+    } else {
+      var si = Math.floor(ratio * SKUS.length);
+      if (si !== skuIndex()) selectSkuByIndex(si);
+    }
+  }
+
+  host.addEventListener("pointerdown", function (e) {
+    if (e.button && e.button !== 0) return;
+    var ruler = e.target && e.target.closest ? e.target.closest("[data-ss-ruler]") : null;
+    if (ruler) {
+      drag = { active: true, mode: "ruler", startX: e.clientX, startY: e.clientY, moved: false, ruler: ruler };
+      handleRulerPointer(e.clientX, ruler);
+      return;
+    }
+    var stage = e.target && e.target.closest ? e.target.closest("#ssCarouselStage") : null;
+    if (stage && !(e.target.closest && e.target.closest("button[data-carousel-step]"))) {
+      drag = { active: true, mode: "stage", startX: e.clientX, startY: e.clientY, moved: false };
+    }
+  });
+
+  window.addEventListener("pointermove", function (e) {
+    if (!drag.active) return;
+    if (drag.mode === "ruler" && drag.ruler) {
+      handleRulerPointer(e.clientX, drag.ruler);
+      return;
+    }
+    if (drag.mode === "stage") {
+      var dx = e.clientX - drag.startX;
+      var dy = e.clientY - drag.startY;
+      if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+        drag.active = false;
+        drag.moved = true;
+        stepCarousel(dx < 0 ? 1 : -1);
+      }
+    }
+  }, { passive: true });
+
+  window.addEventListener("pointerup", function () {
+    drag.active = false;
+  });
+  window.addEventListener("pointercancel", function () {
+    drag.active = false;
+  });
+
+  host.addEventListener("keydown", function (e) {
+    var stage = e.target && e.target.closest ? e.target.closest("#ssCarouselStage") : null;
+    if (!stage) return;
+    if (e.key === "ArrowRight") { e.preventDefault(); stepCarousel(1); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); stepCarousel(-1); }
+  });
+
   function onClick(e) {
     var btn = e.target && e.target.closest ? e.target.closest("button") : null;
     if (!btn) return;
+    if (btn.hasAttribute("data-carousel-step")) {
+      var step = parseInt(btn.getAttribute("data-carousel-step"), 10) || 0;
+      if (step) stepCarousel(step);
+      return;
+    }
+    if (btn.hasAttribute("data-ruler-sku")) {
+      var si = parseInt(btn.getAttribute("data-ruler-sku"), 10);
+      if (!isNaN(si)) selectSkuByIndex(si);
+      return;
+    }
+    if (btn.hasAttribute("data-ruler-box")) {
+      var bi = parseInt(btn.getAttribute("data-ruler-box"), 10);
+      if (!isNaN(bi)) selectBoxByIndex(bi, true);
+      return;
+    }
     if (btn.hasAttribute("data-sheet-thumb")) {
       st.view = btn.getAttribute("data-sheet-thumb");
       render();
@@ -331,6 +616,10 @@
     }
     if (btn.hasAttribute("data-sheet-sku")) {
       st.skuId = btn.getAttribute("data-sheet-sku");
+      if (!st.boxManual) {
+        st.box = currentSku().defaultBox;
+        syncBoxRadio();
+      }
       st.view = "front";
       render();
       return;
@@ -342,9 +631,9 @@
     }
     if (btn.hasAttribute("data-sheet-box")) {
       st.box = btn.getAttribute("data-sheet-box");
+      st.boxManual = true;
       st.view = "box";
-      var boxRadio = document.querySelector('#storeBoxPicker .box-option[data-box-size="' + st.box + '"]');
-      if (boxRadio) boxRadio.click();
+      syncBoxRadio();
       render();
       return;
     }
@@ -364,6 +653,18 @@
   host.addEventListener("click", onClick);
   sticky.addEventListener("click", onClick);
 
+  /* Keep store-sheet synced if visitor clicks lower #storeBoxPicker directly */
+  document.addEventListener("click", function (e) {
+    var bo = e.target && e.target.closest ? e.target.closest("#storeBoxPicker .box-option") : null;
+    if (!bo) return;
+    var sz = bo.getAttribute("data-box-size");
+    if (sz && sz !== st.box) {
+      st.box = sz;
+      st.boxManual = true;
+      render();
+    }
+  });
+
   var lastLang = getLang();
   var lastTheme = document.documentElement.getAttribute("data-theme");
   new MutationObserver(function () {
@@ -376,5 +677,6 @@
     }
   }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang", "data-theme"] });
 
+  syncBoxRadio();
   render();
 })();

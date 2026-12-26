@@ -1,4 +1,4 @@
-const CACHE = "smartcafe-v20261226-store-visual-fix";
+const CACHE = "smartcafe-v20261227-store-carousel";
 const SHELL = [
   "./",
   "./index.html",
