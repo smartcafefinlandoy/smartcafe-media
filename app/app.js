@@ -119,8 +119,8 @@ const I18N = {
     statusVal: "Planned menu — not yet on sale. Price to be confirmed before launch. 0 open locations yet (coming soon to Uusimaa).",
     btnHot: "Hot (Paper cup)",
     btnIced: "Iced (Clear cup)",
-    tapToFlip: "Tap to flip",
-    flipBack: "Flip back",
+    tapToFlip: "Tap for details",
+    flipBack: "Back",
     fullInfo: "Details",
     lblIngShort: "Ingredients",
     lblAllergShort: "Allergens",
@@ -252,7 +252,7 @@ const I18N = {
     statusVal: "Suunniteltu menu — ei vielä myynnissä. Hinta vahvistetaan ennen avausta. 0 avointa sijaintia vielä (tulossa Uudellemaalle).",
     btnHot: "Kuuma (Kartonkikuppi)",
     btnIced: "Jääjuoma (Kirkas kuppi)",
-    tapToFlip: "Käännä",
+    tapToFlip: "Näytä tiedot",
     flipBack: "Takaisin",
     fullInfo: "Lisätiedot",
     lblIngShort: "Ainesosat",
@@ -421,6 +421,7 @@ function switchTab(tab) {
 const prefersReducedMotion = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function bindSpatialTilt(el) {
+  return; /* SCTL-63: pointer tilt disabled so drink cups stay grounded */
   if (!el || el.dataset.tiltBound === "1") return;
   el.dataset.tiltBound = "1";
   el.addEventListener("pointermove", (ev) => {

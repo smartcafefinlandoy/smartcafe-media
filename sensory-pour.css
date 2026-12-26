@@ -46,3 +46,28 @@ html[lang="fi"] .sensory-pour .sp-en, html:not([lang="fi"]) .sensory-pour .sp-fi
 }
 @media (max-width: 520px) { .sensory-pour .sp-card { padding: 20px 84px 20px 16px; border-radius: 22px; } .sensory-pour .sp-mode { font-size: 13px; padding: 9px 13px; } .sensory-pour .sp-cup img { height: 118px; } }
 @media (prefers-reduced-motion: reduce) { .sensory-pour .sp-cup { transition: none; } .sensory-pour .sp-video { transition: none; } }
+
+/* SCTL-63 (2026-12-26): still grounded editorial stage — zero drink motion, warm natural studio light, real contact shadows */
+.sensory-pour .sp-cinema.sp-still { display: block; position: relative; background:
+  radial-gradient(120% 80% at 50% 0%, rgba(255, 214, 170, .16), transparent 62%),
+  linear-gradient(180deg, #1a1410 0%, #120e0b 62%, #0b0807 100%); }
+.sensory-pour .sp-still-light { position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(46% 60% at 50% 38%, rgba(255, 226, 190, .20), rgba(255, 214, 170, .06) 55%, transparent 78%); }
+.sensory-pour .sp-still-floor { position: absolute; left: 0; right: 0; bottom: 0; height: 26%; pointer-events: none;
+  background: linear-gradient(180deg, rgba(214, 170, 124, .16), rgba(120, 84, 56, .10) 55%, rgba(0, 0, 0, .28));
+  border-top: 1px solid rgba(255, 222, 186, .16); }
+.sensory-pour .sp-still-row { position: absolute; left: 0; right: 0; bottom: 17%; display: flex; justify-content: center; align-items: flex-end; gap: 9%; }
+.sensory-pour .sp-still-cup { position: relative; display: block; }
+.sensory-pour .sp-still-cup img { display: block; height: clamp(130px, 15vw, 230px); width: auto; animation: none !important; transform: none !important;
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .28)) sepia(.06) saturate(1.02); }
+.sensory-pour .sp-still-cup::after { content: ""; position: absolute; left: 8%; right: 8%; bottom: -1.5%; height: 9%; border-radius: 50%; z-index: -1;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, .72), rgba(40, 24, 14, .38) 48%, rgba(0, 0, 0, 0) 74%); }
+.sensory-pour .sp-stage { cursor: default; background:
+  radial-gradient(110% 80% at 50% 0%, rgba(255, 214, 170, .12), transparent 62%),
+  linear-gradient(180deg, #17120f 0%, #0f0c0a 70%, #0a0807 100%); }
+.sensory-pour .sp-floor { background: linear-gradient(180deg, rgba(214, 170, 124, .15), rgba(120, 84, 56, .08) 60%, rgba(0, 0, 0, .26)); border-top-color: rgba(255, 222, 186, .16); }
+.sensory-pour .sp-cup { transition: none; }
+.sensory-pour .sp-cup::after { background: radial-gradient(ellipse at center, rgba(0, 0, 0, .78), rgba(40, 24, 14, .40) 45%, rgba(0, 0, 0, 0) 72%); }
+.sensory-pour .sp-title { font-weight: 850; letter-spacing: -.025em; line-height: 1.04; }
+.sensory-pour .sp-kicker { letter-spacing: .2em; }
+@media (max-width: 520px) { .sensory-pour .sp-still-cup img { height: 124px; } }
