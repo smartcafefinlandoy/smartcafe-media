@@ -208,7 +208,7 @@
       boxItem: "Matte-Black Shipping Box", boxLine: "Shipping box", boxChange: "Change box size", boxRemove: "Remove",
       boxPrice: "Packing preference · shipping fee not added at Stripe Checkout yet",
       boxAlt: "Smart Café matte-black shipping boxes in three sizes: Small S, Medium M and Large L / B2B",
-      trayTitle: "Your bag", empty: "Nothing yet. Choose a coffee bag or the Discovery Box above.", remove: "Remove",
+      trayTitle: "Your bag", empty: "Nothing yet. Choose a coffee bag or the Discovery Box above.", remove: "Remove", clearBag: "Clear bag", closeBag: "Close bag", bagQty: "Quantity in bag",
       bItems: "Items", bBags: "Coffee bags", bPrice: "Price", bVatRate: "VAT rate", bVat: "VAT", bRegion: "Shipping region", bTotal: "Total",
       tbd: "Confirmed on pre-order", vatIncludedTbd: "13.5% included in the confirmed price", vatWorldTbd: "Confirmed on pre-order (destination rules apply)",
       giftTitle: "Gift from Finland", giftSub: "Mark this bag as a gift sent from Finland",
@@ -324,7 +324,7 @@
       boxItem: "Mattamusta lähetyslaatikko", boxLine: "Lähetyslaatikko", boxChange: "Vaihda laatikon koko", boxRemove: "Poista",
       boxPrice: "Pakkaustoive · toimitusmaksua ei vielä lisätä Stripe-kassalla",
       boxAlt: "Smart Cafén mattamustat lähetyslaatikot kolmessa koossa: pieni S, keskikoko M ja suuri L / B2B",
-      trayTitle: "Kassisi", empty: "Ei vielä mitään. Valitse kahvipussi tai Discovery Box yllä.", remove: "Poista",
+      trayTitle: "Kassisi", empty: "Ei vielä mitään. Valitse kahvipussi tai Discovery Box yllä.", remove: "Poista", clearBag: "Tyhjennä kassi", closeBag: "Sulje kassi", bagQty: "Määrä kassissa",
       bItems: "Tuotteita", bBags: "Kahvipusseja", bPrice: "Hinta", bVatRate: "ALV-kanta", bVat: "ALV", bRegion: "Toimitusalue", bTotal: "Yhteensä",
       tbd: "Vahvistetaan ennakkotilauksessa", vatIncludedTbd: "13,5 % sisältyy vahvistettavaan hintaan", vatWorldTbd: "Vahvistetaan ennakkotilauksessa (kohdemaan säännöt)",
       giftTitle: "Lahja Suomesta", giftSub: "Merkitse tämä kassi Suomesta lähetettäväksi lahjaksi",
@@ -681,19 +681,132 @@
     $("boxImg").alt = t("boxAlt");
   }
 
+  function bagLineHtml(l, i) {
+    var p = product(l.id);
+    return '<div class="line" data-i="' + i + '"><img src="' + p.img + '" alt="" width="56" height="56">' +
+      '<div class="line-main"><b>' + esc((p.name[lang] || p.name.en)) + '</b><small>' + esc((GRINDS[l.grind][lang] || GRINDS[l.grind].en)) + ' · ' + esc(t("qty")) + ': ' + l.qty + ' · ' + esc(t("lineTotal")) + ': ' + esc(money(p.priceCents * l.qty)) + '</small>' +
+      '<div class="line-controls">' +
+        '<div class="qty bag-qty" role="group" aria-label="' + esc(t("bagQty")) + '">' +
+          '<button type="button" data-tray-dec="' + i + '" aria-label="' + esc(t("dec")) + '">−</button>' +
+          '<output aria-live="polite">' + l.qty + '</output>' +
+          '<button type="button" data-tray-inc="' + i + '" aria-label="' + esc(t("inc")) + '">+</button>' +
+        '</div>' +
+        '<button type="button" class="rm" data-rm="' + i + '">' + esc(t("remove")) + '</button>' +
+      '</div></div></div>';
+  }
+  function syncTrayClear() {
+    var tray = document.querySelector(".tray");
+    if (!tray) return;
+    var btn = $("trayClearBag");
+    if (!btn) {
+      btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "trayClearBag";
+      btn.className = "bag-clear";
+      btn.setAttribute("data-bag-clear", "1");
+      var title = $("preorderTitle");
+      if (title && title.parentNode === tray) title.insertAdjacentElement("afterend", btn);
+      else tray.insertBefore(btn, tray.firstChild);
+    }
+    btn.textContent = t("clearBag");
+    btn.hidden = !hasAnything();
+  }
+  function ensureBagDrawer() {
+    if ($("bagDrawer")) return;
+    var d = document.createElement("div");
+    d.id = "bagDrawer";
+    d.className = "bag-drawer";
+    d.hidden = true;
+    d.innerHTML = '<div class="bag-drawer-backdrop" data-bag-close="1"></div>' +
+      '<div class="bag-drawer-panel" role="dialog" aria-modal="true" aria-labelledby="bagDrawerTitle">' +
+        '<div class="bag-drawer-head">' +
+          '<h2 id="bagDrawerTitle"></h2>' +
+          '<button type="button" class="bag-drawer-close" data-bag-close="1"></button>' +
+        '</div>' +
+        '<div class="bag-drawer-tools"><button type="button" class="bag-clear" id="bagDrawerClear" data-bag-clear="1"></button></div>' +
+        '<div id="bagDrawerLines" class="tray-lines"></div>' +
+        '<div id="bagDrawerBox" class="tray-box" hidden></div>' +
+        '<dl class="breakdown" id="bagDrawerSummary"></dl>' +
+        '<p class="bag-drawer-ship" id="bagDrawerShip"></p>' +
+        '<button type="button" class="btn primary bag-drawer-checkout" id="bagDrawerCheckout" data-bag-checkout="1"></button>' +
+      '</div>';
+    document.body.appendChild(d);
+  }
+  function renderBagDrawer() {
+    ensureBagDrawer();
+    var drawer = $("bagDrawer");
+    $("bagDrawerTitle").textContent = t("trayTitle");
+    var closeBtn = drawer.querySelector(".bag-drawer-close");
+    closeBtn.textContent = "×";
+    closeBtn.setAttribute("aria-label", t("closeBag"));
+    var clear = $("bagDrawerClear");
+    clear.textContent = t("clearBag");
+    clear.hidden = !hasAnything();
+    var lines = $("bagDrawerLines");
+    if (!cart.length) {
+      lines.innerHTML = shipBox ? "" : '<p class="empty" id="bagDrawerEmpty">' + esc(t("empty")) + "</p>";
+    } else {
+      lines.innerHTML = cart.map(function (l, i) { return bagLineHtml(l, i); }).join("");
+    }
+    var boxHost = $("bagDrawerBox");
+    if (!shipBox) { boxHost.hidden = true; boxHost.innerHTML = ""; }
+    else {
+      boxHost.hidden = false;
+      boxHost.innerHTML = '<div class="tray-box-head"><span class="tray-box-kicker">' + esc(t("boxLine")) + '</span>' +
+        '<button type="button" class="rm" data-box-rm="1">' + esc(t("boxRemove")) + '</button></div>' +
+        '<b class="tray-box-name">' + esc(boxItemName(shipBox.size)) + '</b>' +
+        '<small class="tray-box-meta">× ' + shipBox.qty + ' · ' + esc(t("boxPrice")) + '</small>';
+    }
+    var src = $("breakdown");
+    $("bagDrawerSummary").innerHTML = src ? src.innerHTML.replace(/\sid="[^"]*"/g, "") : "";
+    $("bagDrawerShip").textContent = t("checkoutShip");
+    var co = $("bagDrawerCheckout");
+    co.textContent = lang === "fi" ? "Maksa" : "Checkout";
+    co.hidden = !cart.length;
+  }
+  function openBagDrawer() {
+    ensureBagDrawer();
+    renderBagDrawer();
+    $("bagDrawer").hidden = false;
+    document.body.classList.add("bag-drawer-open");
+    var closeBtn = $("bagDrawer").querySelector(".bag-drawer-close");
+    if (closeBtn) closeBtn.focus();
+  }
+  function closeBagDrawer() {
+    var d = $("bagDrawer");
+    if (!d || d.hidden) return;
+    d.hidden = true;
+    document.body.classList.remove("bag-drawer-open");
+    var badge = $("cartBadge");
+    if (badge) badge.focus();
+  }
+  function clearBag() {
+    cart = [];
+    shipBox = null;
+    saveCart();
+    saveShipBox();
+    renderTray();
+    if ($("confirm") && !$("confirm").hidden) refreshSummary();
+  }
+  function changeTrayQty(index, delta) {
+    var line = cart[index];
+    if (!line) return;
+    if (delta < 0 && line.qty <= 1) cart.splice(index, 1);
+    else line.qty = Math.min(MAX_QTY, Math.max(1, line.qty + delta));
+    saveCart();
+    renderTray();
+    if ($("confirm") && !$("confirm").hidden) refreshSummary();
+  }
+
   function renderTray() {
     var box = $("trayLines");
     renderTrayBox();
     if (!cart.length) {
       box.innerHTML = shipBox ? '' : '<p class="empty">' + esc(t("empty")) + '</p>';
     } else {
-      box.innerHTML = cart.map(function (l, i) {
-        var p = product(l.id);
-        return '<div class="line" data-i="' + i + '"><img src="' + p.img + '" alt="" width="56" height="56">' +
-          '<div><b>' + esc((p.name[lang] || p.name.en)) + '</b><small>' + esc((GRINDS[l.grind][lang] || GRINDS[l.grind].en)) + ' · ' + esc(t("qty")) + ': ' + l.qty + ' · ' + esc(t("lineTotal")) + ': ' + esc(money(p.priceCents * l.qty)) + '</small></div>' +
-          '<button type="button" class="rm" data-rm="' + i + '">' + esc(t("remove")) + '</button></div>';
-      }).join("");
+      box.innerHTML = cart.map(function (l, i) { return bagLineHtml(l, i); }).join("");
     }
+    syncTrayClear();
     $("cartCount").textContent = String(totalItems() + (shipBox ? shipBox.qty : 0));
     var vatPct = isWorld() ? (lang === "fi" ? "0 %" : "0%") : (lang === "fi" ? "13,5 %" : "13.5%");
     $("breakdown").innerHTML =
@@ -708,6 +821,7 @@
       '<dt class="total">' + esc(t("bTotal")) + '</dt><dd class="total" id="bdTotal">' + esc(money(cartSubtotalCents())) + (isWorld() ? ' · ' + esc(t("vatExport")) : ' · ' + esc(t("vat"))) + '</dd>';
     renderStripeCheckout();
     updatePrimaryButton();
+    if ($("bagDrawer")) renderBagDrawer();
   }
 
   function renderSub() {
@@ -846,6 +960,22 @@
 
   document.addEventListener("click", function (ev) {
     if (ev.target && ev.target.closest) {
+      var badge = ev.target.closest("#cartBadge");
+      if (badge) { ev.preventDefault(); openBagDrawer(); return; }
+      if (ev.target.closest("[data-bag-close]")) { closeBagDrawer(); return; }
+      if (ev.target.closest("[data-bag-clear]")) { clearBag(); return; }
+      if (ev.target.closest("[data-bag-checkout]")) {
+        closeBagDrawer();
+        var pay = $("stripeCheckout") || $("preorder");
+        if (pay) pay.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+      var dec = ev.target.closest("[data-tray-dec]");
+      if (dec) { changeTrayQty(parseInt(dec.getAttribute("data-tray-dec"), 10), -1); return; }
+      var inc = ev.target.closest("[data-tray-inc]");
+      if (inc) { changeTrayQty(parseInt(inc.getAttribute("data-tray-inc"), 10), 1); return; }
+    }
+    if (ev.target && ev.target.closest) {
       var packBtn = ev.target.closest("[data-pack-toggle]");
       if (packBtn) {
         var pid = packBtn.getAttribute("data-pack-toggle");
@@ -902,11 +1032,12 @@
       }
     }
     var rm = ev.target.closest("[data-rm]");
-    if (rm) { cart.splice(parseInt(rm.getAttribute("data-rm"), 10), 1); saveCart(); renderTray(); }
+    if (rm) { cart.splice(parseInt(rm.getAttribute("data-rm"), 10), 1); saveCart(); renderTray(); if ($("confirm") && !$("confirm").hidden) refreshSummary(); }
   });
 
   $("giftToggle").addEventListener("change", function () { gift = $("giftToggle").checked; renderGift(); if (!$("confirm").hidden) refreshSummary(); });
   document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape") closeBagDrawer();
     var bo = ev.target && ev.target.closest && ev.target.closest("#storeBoxPicker .box-option");
     if (!bo) return;
     var i = BOX_ORDER.indexOf(bo.getAttribute("data-box-size"));
