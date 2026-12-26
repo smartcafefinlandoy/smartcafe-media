@@ -49,13 +49,13 @@
     return '<svg viewBox="0 0 32 32" fill="currentColor"><path d="M16 2.5 18.2 12 28 10.2 20.4 16 28 21.8 18.2 20 16 29.5 13.8 20 4 21.8 11.6 16 4 10.2 13.8 12z"/></svg>';
   }
 
+  var petalsBuilt = false;
   function renderPetals() {
     var host = $("petals");
     if (!host) return;
-    if (store.theme !== "pink") {
-      host.innerHTML = "";
-      return;
-    }
+    /* Pre-build sakura petals once; Turquoise hides them via CSS (html[data-theme="turquoise"] .petals), so a switch never rebuilds DOM. */
+    if (petalsBuilt && host.childNodes.length) return;
+    petalsBuilt = true;
     var shades = ["#FF88B7", "#FFA8CC", "#FFD0E3", "#FF6FA5"];
     var html = "";
     for (var i = 0; i < 18; i++) {
@@ -71,13 +71,27 @@
     host.innerHTML = html;
   }
 
+  function markThemeSwitch() {
+    var root = document.documentElement;
+    root.setAttribute("data-theme-switching", "");
+    clearTimeout(markThemeSwitch.t);
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        markThemeSwitch.t = setTimeout(function () { root.removeAttribute("data-theme-switching"); }, 0);
+      });
+    });
+  }
+
   function setTheme(theme) {
-    store.theme = theme === "pink" ? "pink" : "turquoise";
+    var next = theme === "pink" ? "pink" : "turquoise";
+    var changed = next !== document.documentElement.getAttribute("data-theme");
+    store.theme = next;
+    if (changed) markThemeSwitch();
+    document.documentElement.setAttribute("data-theme", store.theme);
     try {
       localStorage.setItem("sc-theme-v5", store.theme);
       localStorage.setItem("smartcafe_theme", store.theme);
     } catch (e) {}
-    document.documentElement.setAttribute("data-theme", store.theme);
     var mc = document.querySelector('meta[name="theme-color"]');
     if (mc) mc.setAttribute("content", store.theme === "pink" ? "#FF6FA5" : "#00C9D2");
     document.querySelectorAll("[data-theme-set]").forEach(function (btn) {
@@ -91,7 +105,14 @@
     if ($("prepPhoto")) $("prepPhoto").src = A.prep;
     if ($("handoffPhoto")) $("handoffPhoto").src = A.handoff;
     renderPetals();
-    renderMenu();
+    var latte = document.querySelector('#menuGrid [data-customise="10"]');
+    if (latte) {
+      var card = latte.closest("article");
+      var img = card && card.querySelector("img");
+      if (img) img.src = store.theme === "pink" ? A.lattePink : A.latteTurquoise;
+    } else {
+      renderMenu();
+    }
     try {
       window.dispatchEvent(new CustomEvent("sc-theme-change", { detail: { theme: store.theme } }));
     } catch (e) {}
@@ -490,6 +511,18 @@
   }
 
   setTheme(store.theme);
+  (function preloadLumiThemes() {
+    var run = function () {
+      ["app/assets/lumi/lumi-pink.webp", "app/assets/lumi/lumi-turquoise.webp", A.lattePink, A.latteTurquoise].forEach(function (src) {
+        if (!src) return;
+        var im = new Image();
+        im.src = src;
+        if (im.decode) im.decode().catch(function () {});
+      });
+    };
+    if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 1200 });
+    else setTimeout(run, 400);
+  })();
   setLang(store.lang);
   saveBag();
   window.addEventListener("sc:langchange", function (ev) {

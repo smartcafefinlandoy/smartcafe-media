@@ -327,7 +327,27 @@
       return { w: w, h: h };
     }
 
+    var globeOnScreen = true;
+    var globeQueued = false;
+    function globeVisible(){
+      var rc = canvas.getBoundingClientRect();
+      return rc.bottom > -40 && rc.top < (window.innerHeight || 800) + 40 && rc.width > 0;
+    }
+    function queueGlobe(){
+      if (globeQueued || document.hidden) return;
+      globeQueued = true;
+      requestAnimationFrame(function(t){ globeQueued = false; frame(t); });
+    }
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function(entries){
+        globeOnScreen = entries[0].isIntersecting;
+        if (globeOnScreen) queueGlobe();
+      }, { rootMargin: "80px" }).observe(canvas);
+    }
+    document.addEventListener("visibilitychange", function(){ if (!document.hidden && globeOnScreen) queueGlobe(); });
+
     function frame(t){
+      if (document.hidden || !globeOnScreen || !globeVisible()) { globeOnScreen = globeVisible() && !document.hidden; return; }
       var sz = resize();
       var w = sz.w, h = sz.h;
       var cx = w * 0.5, cy = h * 0.52;
@@ -519,7 +539,7 @@
         }
       }
 
-      requestAnimationFrame(frame);
+      queueGlobe();
     }
 
     new MutationObserver(renderCopy).observe(document.documentElement, {
@@ -533,7 +553,7 @@
     });
 
     renderCopy();
-    requestAnimationFrame(frame);
+    queueGlobe();
   }
 
   function init(){

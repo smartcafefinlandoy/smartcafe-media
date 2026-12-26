@@ -499,3 +499,23 @@ html[dir="rtl"] .skip:not(:focus) {
   margin: 0 auto 28px;
   padding: 0 20px;
 }
+
+
+/* Theme switch instant flip (26 Dec 2026): suppress slow color/background transitions only while the Turq/Pink toggle commits */
+html[data-theme-switching] *, html[data-theme-switching] *::before, html[data-theme-switching] *::after {
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+}
+[data-theme-set], [data-app-theme], [data-store-theme], .theme-btn, .theme-seg button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Mobile compositing relief (26 Dec 2026): smaller bokeh blur radius on phones; backdrop blur suspended only during the 2-frame theme flip */
+@media (max-width: 768px) {
+  .scv9-bokeh-orb { filter: blur(32px); }
+}
+html[data-theme-switching] *, html[data-theme-switching] *::before, html[data-theme-switching] *::after {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
