@@ -1,4 +1,4 @@
-const CACHE = "smartcafe-v20261226-sensory-day-night";
+const CACHE = "smartcafe-v20261226-lumi-concierge";
 const SHELL = [
   "./",
   "./index.html",
@@ -19,6 +19,8 @@ const SHELL = [
   "./v9-globe.js",
   "./v9-lumi.js",
   "./lumi-brain.js",
+  "./lumi-concierge.css",
+  "./lumi-concierge.js",
   "./ambient-music.js",
   "./legal-footer.js",
   "./i18n-global.css",

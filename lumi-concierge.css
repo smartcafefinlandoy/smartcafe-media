@@ -1,0 +1,420 @@
+/* ==========================================================================
+   Smart Café Finland Oy — 24/7 Digiklinikka-Style Lumi Digital Concierge
+   Mounted directly inside Lumi's unified panel (.ll-card on / & /store/, .lf-card on /app/)
+   Zero separate floating button, zero duplicate drawer, 100% Turquoise & Pink parity
+   ========================================================================== */
+
+#lumiPanel.ll-active .panel-card.ll-card {
+  width: min(470px, calc(100vw - 24px)) !important;
+  height: min(780px, calc(100dvh - 28px)) !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+}
+
+#lumiPanel.ll-active .ll-stage {
+  flex: 0 0 auto !important;
+  min-height: 0 !important;
+  padding-bottom: 10px !important;
+}
+
+#lumiPanel.ll-active .ll-portrait-wrap {
+  height: 118px !important;
+  min-height: 118px !important;
+  margin: 2px auto 6px !important;
+}
+
+#lumiPanel.ll-active .ll-avatar-frame {
+  width: 96px !important;
+  height: 96px !important;
+}
+
+#lumiPanel.ll-active .ll-welcome {
+  gap: 8px !important;
+  padding: 0 14px 6px !important;
+}
+
+#lumiPanel.ll-active .ll-start-btn {
+  padding: 10px 16px !important;
+  font-size: 0.88rem !important;
+}
+
+/* Compact portrait slightly on /app/ Lumi view so 24/7 Concierge sits right above the fold */
+#lumiStageRoot .lf-portrait-wrap {
+  height: 136px;
+  min-height: 136px;
+  margin: 4px auto 8px;
+}
+#lumiStageRoot .lf-avatar {
+  width: 104px;
+  height: 104px;
+}
+
+#lumiPanel.ll-active .ll-subtitle {
+  max-height: 86px !important;
+  overflow-y: auto !important;
+  font-size: 0.84rem !important;
+  line-height: 1.38 !important;
+  padding: 8px 12px !important;
+  margin: 4px 12px 6px !important;
+}
+#lumiPanel.ll-active .ll-subtitle-who {
+  display: block !important;
+  margin-bottom: 2px !important;
+}
+#lumiStageRoot .lf-subtitle {
+  display: block;
+  height: auto;
+  max-height: 120px;
+  overflow-y: auto;
+  font-size: 0.84rem;
+  line-height: 1.42;
+  padding: 9px 12px;
+}
+
+/* 24/7 Concierge pill inside Concierge header (zero top-bar overlap on 360px-390px) */
+.sc-lc-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #051318;
+  background: linear-gradient(135deg, #00C9D2, #6EF3F8);
+  white-space: nowrap;
+}
+[data-theme="pink"] .sc-lc-badge,
+#lumiPanel[data-ll-side="pink"] .sc-lc-badge,
+#lfCard[data-persona="pink"] .sc-lc-badge {
+  color: #1f0612;
+  background: linear-gradient(135deg, #FF6FA5, #FFB4D1);
+}
+.sc-lc-badge-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #0b6e4f;
+  box-shadow: 0 0 0 2px rgba(11, 110, 79, 0.25);
+}
+
+/* Main unified concierge container inside .ll-card and .lf-card */
+.sc-lc {
+  --lc-accent: #00C9D2;
+  --lc-accent-soft: rgba(0, 201, 210, 0.16);
+  --lc-accent-border: rgba(0, 201, 210, 0.42);
+  --lc-text: #f5f7fc;
+  --lc-muted: rgba(235, 241, 255, 0.74);
+  --lc-surface: rgba(255, 255, 255, 0.07);
+  --lc-surface-strong: rgba(255, 255, 255, 0.11);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  background: linear-gradient(180deg, rgba(10, 16, 30, 0.65), rgba(7, 11, 22, 0.92));
+  color: var(--lc-text);
+  font-family: var(--sc-font, "Outfit", system-ui, -apple-system, sans-serif);
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-x: hidden;
+}
+
+.sc-lc[data-lc-theme="pink"] {
+  --lc-accent: #FF6FA5;
+  --lc-accent-soft: rgba(255, 111, 165, 0.16);
+  --lc-accent-border: rgba(255, 111, 165, 0.45);
+}
+
+.sc-lc * {
+  box-sizing: border-box;
+}
+
+.sc-lc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sc-lc-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.sc-lc-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--lc-text);
+  line-height: 1.2;
+}
+
+.sc-lc-sub {
+  margin: 2px 0 0;
+  font-size: 0.76rem;
+  color: var(--lc-muted);
+  line-height: 1.3;
+}
+
+.sc-lc-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sc-lc-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: var(--lc-surface);
+  color: var(--lc-text);
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+.sc-lc-tool-btn[aria-pressed="true"],
+.sc-lc-tool-btn:hover {
+  background: var(--lc-accent-soft);
+  border-color: var(--lc-accent-border);
+}
+
+/* 5 Digiklinikka-style Guided Triage Chips */
+.sc-lc-triage {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sc-lc-chip {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: var(--lc-surface);
+  color: var(--lc-text);
+  border-radius: 999px;
+  padding: 7px 11px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+}
+.sc-lc-chip:hover,
+.sc-lc-chip:focus-visible {
+  background: var(--lc-accent-soft);
+  border-color: var(--lc-accent-border);
+  outline: none;
+}
+.sc-lc-chip[aria-pressed="true"] {
+  background: var(--lc-accent);
+  border-color: var(--lc-accent);
+  color: #07131a;
+}
+
+/* Chat log (textContent-only bubbles) */
+.sc-lc-log {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: 170px;
+  overflow-y: auto;
+  padding: 4px 2px;
+}
+
+.sc-lc-msg {
+  max-width: 92%;
+  padding: 9px 12px;
+  border-radius: 14px;
+  font-size: 0.82rem;
+  line-height: 1.42;
+  word-break: break-word;
+}
+.sc-lc-msg-lumi {
+  align-self: flex-start;
+  background: var(--lc-surface-strong);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-bottom-left-radius: 4px;
+}
+.sc-lc-msg-user {
+  align-self: flex-end;
+  background: var(--lc-accent-soft);
+  border: 1px solid var(--lc-accent-border);
+  border-bottom-right-radius: 4px;
+}
+
+/* Interactive Triage Stage (Drink Finder / Coffee Store / FAQ / Escalation) */
+.sc-lc-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.sc-lc-stage[hidden] {
+  display: none !important;
+}
+
+.sc-lc-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sc-lc-pill {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--lc-text);
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.sc-lc-pill[aria-pressed="true"] {
+  background: var(--lc-accent);
+  border-color: var(--lc-accent);
+  color: #07131a;
+}
+
+.sc-lc-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 7px;
+}
+
+.sc-lc-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  background: rgba(12, 18, 34, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.sc-lc-item-info {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.sc-lc-item-name {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--lc-text);
+  line-height: 1.25;
+}
+.sc-lc-item-meta {
+  font-size: 0.73rem;
+  color: var(--lc-muted);
+  margin-top: 2px;
+  line-height: 1.3;
+}
+
+.sc-lc-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: var(--lc-accent);
+  color: #07131a !important;
+  font-size: 0.73rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+.sc-lc-link-ghost {
+  background: transparent;
+  color: var(--lc-text) !important;
+  border: 1px solid var(--lc-accent-border);
+}
+
+.sc-lc-boxes {
+  font-size: 0.74rem;
+  color: var(--lc-muted);
+  padding: 7px 9px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  line-height: 1.4;
+}
+
+.sc-lc-faq-item {
+  padding: 8px 10px;
+  border-radius: 11px;
+  background: rgba(12, 18, 34, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.sc-lc-faq-q {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--lc-text);
+}
+.sc-lc-faq-a {
+  font-size: 0.76rem;
+  color: var(--lc-muted);
+  margin-top: 3px;
+  line-height: 1.38;
+}
+
+/* Inline 24/7 Live Team Escalation Form */
+/* ==========================================================================
+   Real-Time Synchronized Lip-Sync Mouth Overlay (Turquoise + Pink Lumi)
+   Natural closed smile untouched when idle (opacity: 0); soft-shaded visemes when speaking
+   ========================================================================== */
+.sc-lumi-lipsync-host {
+  position: relative;
+}
+.sc-lumi-mouth {
+  position: absolute;
+  pointer-events: none;
+  z-index: 6;
+  transform: translate(-50%, -45%) scale(1, 0.12);
+  transform-origin: 50% 42%;
+  opacity: 0;
+  transition: transform 70ms cubic-bezier(0.22, 1, 0.36, 1), opacity 80ms ease;
+  will-change: transform, opacity;
+}
+.sc-lumi-mouth svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.sc-lumi-lipsync-host[data-lumi-mouth="closed"] .sc-lumi-mouth {
+  opacity: 0;
+  transform: translate(-50%, -45%) scale(0.85, 0.1);
+}
+.sc-lumi-lipsync-host[data-lumi-mouth="small"] .sc-lumi-mouth {
+  opacity: 0.92;
+  transform: translate(-50%, -42%) scale(0.92, 0.56);
+}
+.sc-lumi-lipsync-host[data-lumi-mouth="mid"] .sc-lumi-mouth {
+  opacity: 0.96;
+  transform: translate(-50%, -38%) scale(1.02, 0.86);
+}
+.sc-lumi-lipsync-host[data-lumi-mouth="wide"] .sc-lumi-mouth {
+  opacity: 1;
+  transform: translate(-50%, -34%) scale(1.12, 1.18);
+}
+.sc-lumi-lipsync-host[data-lumi-mouth="round"] .sc-lumi-mouth {
+  opacity: 0.98;
+  transform: translate(-50%, -36%) scale(0.76, 1.08);
+}
+@media (prefers-reduced-motion: reduce) {
+  .sc-lumi-mouth {
+    transition: opacity 100ms ease;
+  }
+}

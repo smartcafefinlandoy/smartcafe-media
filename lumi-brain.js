@@ -81,6 +81,8 @@
       den: "Signature matte-black 100% Arabica pouch — balanced medium roast for everyday filter or espresso.",
       dfi: "Mattamusta 100 % Arabica -nimikkopussi — tasapainoinen keskipaahto arjen suodatin- tai espressohetkiin.",
       weight: "250 g",
+      price: 13.90,
+      stripeUrl: "https://buy.stripe.com/dRm00igwV5xJ7Pd6vZ5sA00",
       tag: "daily"
     },
     {
@@ -90,6 +92,8 @@
       den: "Crisp, clean Nordic-style 100% Arabica in a matte-black Turquoise Lumi pouch.",
       dfi: "Raikas, puhdas pohjoismainen 100 % Arabica mattamustassa Turquoise Lumi -pussissa.",
       weight: "250 g",
+      price: 12.90,
+      stripeUrl: "https://buy.stripe.com/5kQ7sK3K9aS3fhFdYr5sA01",
       tag: "bright"
     },
     {
@@ -99,6 +103,8 @@
       den: "Smooth, rounded 100% Arabica with gentle sweetness in a matte-black Sakura Pink Lumi pouch.",
       dfi: "Pehmeä, pyöreä 100 % Arabica hienovaraisella makeudella mattamustassa Sakura Pink Lumi -pussissa.",
       weight: "250 g",
+      price: 12.90,
+      stripeUrl: "https://buy.stripe.com/eVq5kCgwVbW7d9x9Ib5sA02",
       tag: "smooth"
     },
     {
@@ -108,6 +114,8 @@
       den: "Double-size 500 g matte-black pouch for households and daily coffee lovers.",
       dfi: "Isompi 500 g mattamusta pussi koteihin ja päivittäiseen kahvinautintoon.",
       weight: "500 g",
+      price: 14.90,
+      stripeUrl: "https://buy.stripe.com/4gM8wObcB6BN0mL07B5sA03",
       tag: "home500"
     },
     {
@@ -117,6 +125,8 @@
       den: "1 kg matte-black 100% Arabica pouch built for offices, studios and teams.",
       dfi: "1 kg mattamusta 100 % Arabica -pussi toimistoihin, studioihin ja tiimeille.",
       weight: "1 kg",
+      price: 34.90,
+      stripeUrl: "https://buy.stripe.com/7sY00i80paS3d9x8E75sA04",
       tag: "office"
     },
     {
@@ -126,6 +136,8 @@
       den: "Try all three 250 g matte-black editions together — ideal for tasting or gifting.",
       dfi: "Kokeile kaikkia kolmea 250 g mattamustaa versiota yhdessä — täydellinen maisteluun tai lahjaksi.",
       weight: "3 × 250 g",
+      price: 34.90,
+      stripeUrl: "https://buy.stripe.com/8x2dR81C14tFd9xbQj5sA05",
       tag: "trio"
     }
   ];
@@ -1600,7 +1612,187 @@
   }
   installNeuralUnlock();
 
+
+  /* ---------- Real-Time Synchronized Lip-Sync Engine (Neural Audio + SpeechSynthesis + iOS WebKit fallback) ---------- */
+  var lipSync = (function () {
+    var st = {
+      speaking: false,
+      viseme: "closed",
+      open: 0,
+      rafId: 0,
+      fallbackTimer: null,
+      lastBoundaryAt: 0,
+      audioCtx: null,
+      analyser: null,
+      sourceBoundEl: null,
+      dataBuf: null,
+      syllableSeq: [],
+      syllableIdx: 0
+    };
+
+    var OPEN_MAP = { closed: 0, small: 0.34, mid: 0.62, wide: 0.94, round: 0.78 };
+
+    function visemeForChar(ch) {
+      var c = String(ch || "").toLowerCase();
+      if (/[ouöy]/.test(c)) return "round";
+      if (/[aä]/.test(c)) return "wide";
+      if (/[ei]/.test(c)) return "mid";
+      if (/[a-zäöå]/.test(c)) return "small";
+      return "closed";
+    }
+
+    function buildSyllableSeq(text) {
+      var words = String(text || "").toLowerCase().replace(/[^a-z0-9äöås]/g, " ").split(/s+/).filter(Boolean);
+      var seq = [];
+      for (var i = 0; i < words.length; i++) {
+        var w = words[i];
+        var chunks = w.match(/[aeiouyäöå]+|[^aeiouyäöå]+/g) || [w];
+        for (var j = 0; j < chunks.length; j++) {
+          seq.push(visemeForChar(chunks[j].charAt(0)));
+        }
+        seq.push("small");
+      }
+      return seq.length ? seq : ["mid", "wide", "round", "small"];
+    }
+
+    function applyToDom(viseme, open, speaking) {
+      st.viseme = viseme;
+      st.open = open;
+      if (typeof document === "undefined") return;
+      try {
+        document.documentElement.setAttribute("data-lumi-mouth", viseme);
+        document.documentElement.style.setProperty("--lumi-mouth-open", String(open));
+        var hosts = document.querySelectorAll("#llAvatarFrame, #lfAvatar, .scv9-lumi-body, #lumiFab, [data-lumi-avatar], .sc-lumi-lipsync-host");
+        for (var i = 0; i < hosts.length; i++) {
+          hosts[i].setAttribute("data-lumi-mouth", viseme);
+          hosts[i].style.setProperty("--lumi-mouth-open", String(open));
+        }
+        if (typeof CustomEvent === "function") {
+          window.dispatchEvent(new CustomEvent("sc:lumilipsync", { detail: { viseme: viseme, open: open, speaking: speaking } }));
+        }
+      } catch (e) {}
+    }
+
+    function setViseme(viseme) {
+      var v = OPEN_MAP.hasOwnProperty(viseme) ? viseme : "closed";
+      applyToDom(v, OPEN_MAP[v], v !== "closed");
+    }
+
+    function clearTimers() {
+      if (st.rafId && typeof cancelAnimationFrame === "function") {
+        try { cancelAnimationFrame(st.rafId); } catch (e) {}
+      }
+      st.rafId = 0;
+      if (st.fallbackTimer) {
+        clearInterval(st.fallbackTimer);
+        st.fallbackTimer = null;
+      }
+    }
+
+    function stop() {
+      clearTimers();
+      st.speaking = false;
+      applyToDom("closed", 0, false);
+    }
+
+    function startSyllableCadence(text) {
+      clearTimers();
+      st.speaking = true;
+      st.syllableSeq = buildSyllableSeq(text);
+      st.syllableIdx = 0;
+      st.lastBoundaryAt = 0;
+      setViseme(st.syllableSeq[0] || "mid");
+      st.fallbackTimer = setInterval(function () {
+        if (!st.speaking) { stop(); return; }
+        /* If real SpeechSynthesis onboundary fired recently (<220ms), let onboundary lead */
+        if (st.lastBoundaryAt && (Date.now() - st.lastBoundaryAt) < 220) return;
+        st.syllableIdx = (st.syllableIdx + 1) % st.syllableSeq.length;
+        setViseme(st.syllableSeq[st.syllableIdx]);
+      }, 115);
+    }
+
+    function onBoundary(ev, text) {
+      if (!st.speaking) return;
+      st.lastBoundaryAt = Date.now();
+      var idx = ev && typeof ev.charIndex === "number" ? ev.charIndex : -1;
+      var slice = idx >= 0 ? String(text || "").slice(idx, idx + 4) : "";
+      var vowel = slice.match(/[aeiouyäöå]/i);
+      setViseme(vowel ? visemeForChar(vowel[0]) : visemeForChar(slice.charAt(0) || "e"));
+    }
+
+    function startAudio(audioEl, text) {
+      clearTimers();
+      st.speaking = true;
+      st.syllableSeq = buildSyllableSeq(text);
+      st.syllableIdx = 0;
+
+      var AC = root.AudioContext || root.webkitAudioContext;
+      var analyserReady = false;
+      if (AC && audioEl) {
+        try {
+          if (!st.audioCtx) st.audioCtx = new AC();
+          if (st.audioCtx.state === "suspended" && st.audioCtx.resume) st.audioCtx.resume().catch(function () {});
+          if (st.sourceBoundEl !== audioEl) {
+            var src = st.audioCtx.createMediaElementSource(audioEl);
+            st.analyser = st.audioCtx.createAnalyser();
+            st.analyser.fftSize = 256;
+            src.connect(st.analyser);
+            st.analyser.connect(st.audioCtx.destination);
+            st.sourceBoundEl = audioEl;
+            st.dataBuf = new Uint8Array(st.analyser.fftSize);
+          }
+          analyserReady = !!(st.analyser && st.dataBuf);
+        } catch (e) {
+          analyserReady = false;
+        }
+      }
+
+      if (analyserReady && typeof requestAnimationFrame === "function") {
+        var tick = function () {
+          if (!st.speaking || !audioEl || audioEl.paused || audioEl.ended) {
+            stop();
+            return;
+          }
+          try {
+            st.analyser.getByteTimeDomainData(st.dataBuf);
+            var sum = 0;
+            for (var i = 0; i < st.dataBuf.length; i++) {
+              var d = (st.dataBuf[i] - 128) / 128;
+              sum += d * d;
+            }
+            var rms = Math.sqrt(sum / st.dataBuf.length);
+            var v = "closed";
+            if (rms > 0.14) v = "wide";
+            else if (rms > 0.085) v = "round";
+            else if (rms > 0.045) v = "mid";
+            else if (rms > 0.018) v = "small";
+            else {
+              /* Gentle syllable cadence if audio buffer is silent/CORS-zeroed */
+              st.syllableIdx = (st.syllableIdx + 1) % st.syllableSeq.length;
+              v = st.syllableSeq[st.syllableIdx];
+            }
+            applyToDom(v, OPEN_MAP[v], true);
+          } catch (e) {}
+          st.rafId = requestAnimationFrame(tick);
+        };
+        st.rafId = requestAnimationFrame(tick);
+      } else {
+        startSyllableCadence(text);
+      }
+    }
+
+    return {
+      getState: function () { return { speaking: st.speaking, viseme: st.viseme, open: st.open }; },
+      setViseme: setViseme,
+      startSpeech: startSyllableCadence,
+      onBoundary: onBoundary,
+      startAudio: startAudio,
+      stop: stop
+    };
+  })();
+
   function stopSpeech() {
+    lipSync.stop();
     stopNeural();
     if (hasSpeechSynthesis()) {
       try { root.speechSynthesis.cancel(); } catch (e) {}
@@ -1634,10 +1826,10 @@
       /* Tuned adult fallback voice: slower, clearer, warm delivery */
       u.pitch = side === "pink" ? 1.15 : 0.90;
       u.rate = 0.92;
-      u.onstart = function () { if (opts.onStart) opts.onStart(); };
-      u.onboundary = function () { if (opts.onBoundary) opts.onBoundary(); };
-      u.onend = function () { if (opts.onEnd) opts.onEnd(); };
-      u.onerror = function () { if (opts.onEnd) opts.onEnd(); };
+      u.onstart = function () { lipSync.startSpeech(text); if (opts.onStart) opts.onStart(); };
+      u.onboundary = function (ev) { lipSync.onBoundary(ev, text); if (opts.onBoundary) opts.onBoundary(ev); };
+      u.onend = function () { lipSync.stop(); if (opts.onEnd) opts.onEnd(); };
+      u.onerror = function () { lipSync.stop(); if (opts.onEnd) opts.onEnd(); };
       root.speechSynthesis.speak(u);
       return true;
     } catch (e) {
@@ -1678,12 +1870,15 @@
       el.onplaying = function () {
         if (token !== neuralToken || started) return;
         started = true;
+        lipSync.startAudio(el, text);
         if (opts.onStart) opts.onStart();
       };
+      el.onpause = function () { if (token === neuralToken) lipSync.stop(); };
       el.onended = function () {
         if (token !== neuralToken || settled) return;
         settled = true;
         neuralActive = false;
+        lipSync.stop();
         if (opts.onEnd) opts.onEnd();
       };
       el.onerror = function () {
@@ -1691,6 +1886,7 @@
         if (started) {
           settled = true;
           neuralActive = false;
+          lipSync.stop();
           if (opts.onEnd) opts.onEnd();
         } else {
           fallback();
@@ -1712,8 +1908,165 @@
     }
   }
 
+
+  /* ---------- 24/7 Digiklinikka-style Lumi Digital Concierge (v2.3.0) ---------- */
+  var CONCIERGE_TRIAGE = [
+    { id: "drink-finder", en: "Drink Finder", fi: "Juomavalitsin" },
+    { id: "coffee-store", en: "Coffee Store & Boxes", fi: "Kahvikauppa & laatikot" },
+    { id: "b2b-venue", en: "B2B / Venue Partnership", fi: "Yritykset & sijainnit" },
+    { id: "order-support", en: "Order / Pre-Order Support", fi: "Tilaus- ja ennakkotilaustuki" },
+    { id: "faq", en: "FAQ", fi: "UKK" }
+  ];
+
+  var CONCIERGE_FAQ = {
+    en: [
+      { q: "Opening hours & Helsinki launch", a: "Smart Café is built for 24/7 self-automated specialty coffee in Helsinki and Finland — always open when you need it." },
+      { q: "Beans & freshness", a: "100% Arabica coffee freshly ground per cup, with 30 planned hot and iced drinks." },
+      { q: "Milk & oat options", a: "Both regular dairy milk and plant-based oat milk are available across our milk drinks." },
+      { q: "Coffee Store pricing & VAT", a: "All 6 matte-black coffee editions (€12.90–€34.90) include 13.5% Finnish VAT (ALV 13,5 %) with secure Stripe checkout." },
+      { q: "Turquoise & Pink Lumi", a: "Switch anytime between Nordic Turquoise (adult male voice) and Sakura Pink (adult female voice) with live captions in English and Finnish." }
+    ],
+    fi: [
+      { q: "Aukioloajat ja Helsingin avaus", a: "Smart Café on 24/7-itsepalvelukahvila Helsingissä ja Suomessa — aina auki kun tarvitset kahvia." },
+      { q: "Pavut ja tuoreus", a: "100 % Arabica -kahvi jauhetaan tuoreena jokaiseen kuppiin, ja suunnitellussa menussa on 30 kuumaa ja jääjuomaa." },
+      { q: "Maito- ja kauravaihtoehdot", a: "Maitojuomiin on saatavilla sekä tavallinen maito että kasvipohjainen kauramaito." },
+      { q: "Kahvikaupan hinnat ja ALV", a: "Kaikki 6 mattamustaa kahvierää (12,90–34,90 €) sisältävät 13,5 % arvonlisäveron ja turvallisen Stripe-maksun." },
+      { q: "Turquoise & Pink Lumi", a: "Vaihda milloin tahansa Nordic Turquoise (aikuinen miesääni) ja Sakura Pink (aikuinen naisääni) -tilojen välillä suomeksi tai englanniksi." }
+    ]
+  };
+
+  function conciergeFilterDrinks(opts) {
+    opts = opts || {};
+    var temp = opts.temp || "all";
+    var style = opts.style || "all";
+    var out = [];
+    for (var i = 0; i < MENU.length; i++) {
+      var d = MENU[i];
+      var w = WELLNESS[d.id] || {};
+      if (temp === "iced" && !(d.multi || d.id === "pk" || /iced|jää|cold|kylmä/i.test(d.en + " " + d.fi))) continue;
+      if (temp === "hot" && d.id === "pk") continue;
+      if (style === "espresso" && !/espresso|americano|cappuccino|latte|macchiato|mocha|flat white|cortado|ristretto/i.test(d.en)) continue;
+      if (style === "oat" && !w.oat) continue;
+      if (style === "matcha" && !/matcha|green tea|tea|tee/i.test(d.en + " " + d.fi)) continue;
+      out.push(d);
+    }
+    return out.slice(0, 6);
+  }
+
+  function conciergeTriage(chipId, lang) {
+    var l = lang === "fi" ? "fi" : "en";
+    if (chipId === "drink-finder") {
+      return {
+        id: chipId,
+        mode: "drink-finder",
+        lang: l,
+        text: l === "fi"
+          ? "Juomavalitsin: valitse kuuma tai jääjuoma sekä espresso, kaura tai matcha alta. Löydät kaikki 30 juomaa ja räätälöinnin /app/-näkymästä."
+          : "Drink Finder: pick Hot or Iced and Espresso, Oat, or Matcha below. Open any drink straight in the /app/ customizer.",
+        drinks: conciergeFilterDrinks({ temp: "all", style: "all" })
+      };
+    }
+    if (chipId === "coffee-store") {
+      return {
+        id: chipId,
+        mode: "coffee-store",
+        lang: l,
+        text: l === "fi"
+          ? "Kahvikaupassa on 6 mattamustaa 100 % Arabica -tuotetta (12,90–34,90 €, sis. ALV 13,5 %) sekä mattamustat S-, M- ja L-lähetyslaatikot. Osta suoraan Stripellä tai avaa /store/."
+          : "Our Coffee Store offers 6 matte-black 100% Arabica editions (€12.90–€34.90, incl. 13.5% VAT) packed in matte-black S, M, or L boxes. Checkout directly via Stripe or open /store/.",
+        bags: BAGS.slice(),
+        boxes: BOXES.slice()
+      };
+    }
+    if (chipId === "b2b-venue") {
+      return {
+        id: chipId,
+        mode: "escalate",
+        escalateTopic: "b2b",
+        lang: l,
+        text: l === "fi"
+          ? "Yritykset & sijainnit: rakennamme 24/7-itsepalvelukahviloita ja toimistokahviratkaisuja Helsinkiin ja Suomeen. Jätä lyhyt viesti alla, niin 24/7-tiimimme palaa sinulle nopeasti."
+          : "B2B & Venue Partnership: we bring 24/7 self-automated specialty coffee and office coffee to venues across Helsinki and Finland. Send your details below and our 24/7 team will follow up quickly."
+      };
+    }
+    if (chipId === "order-support") {
+      return {
+        id: chipId,
+        mode: "escalate",
+        escalateTopic: "order",
+        lang: l,
+        text: l === "fi"
+          ? "Tilaus- ja ennakkotilaustuki: hinnat Suomessa ja EU:ssa sisältävät 13,5 % ALV:n, maksu hoituu turvallisesti Stripellä ja kuluttajakaupassa pätee KKV:n 14 päivän peruuttamisoikeus. Tarvitsetko apua tilaukseen? Lähetä viesti alta."
+          : "Order & Pre-Order Support: Finland and EU prices include 13.5% Finnish VAT, checkout runs securely via Stripe, and consumer orders include 14-day KKV withdrawal rights. Need help with an order? Reach our 24/7 team below."
+      };
+    }
+    return {
+      id: "faq",
+      mode: "faq",
+      lang: l,
+      text: l === "fi"
+        ? "Usein kysytyt kysymykset: 24/7-aukiolo, 100 % Arabica vastajauhettuna kuppiin, tavallinen maito ja kauramaito, Helsingin avaus sekä Turquoise & Pink Lumi."
+        : "Quick FAQ: 24/7 availability, 100% Arabica freshly ground per cup, regular dairy and oat milk, Helsinki launch, and Turquoise & Pink Lumi.",
+      faqItems: CONCIERGE_FAQ[l]
+    };
+  }
+
+  function buildEscalationLinks(opts) {
+    opts = opts || {};
+    var l = opts.lang === "fi" ? "fi" : "en";
+    var name = String(opts.name || "").trim();
+    var email = String(opts.email || "").trim();
+    var topicMap = {
+      drink: l === "fi" ? "Juoma & räätälöinti" : "Drink & Menu",
+      order: l === "fi" ? "Tilaus- ja ennakkotilaustuki" : "Order / Pre-Order Support",
+      b2b: l === "fi" ? "Yritykset & sijainnit (B2B)" : "B2B / Venue Partnership",
+      general: l === "fi" ? "Yleinen kysymys" : "General Inquiry"
+    };
+    var topicLabel = topicMap[opts.topic] || topicMap.general;
+    var msg = String(opts.message || "").trim();
+    var subject = "[Smart Café 24/7 Concierge] " + topicLabel + (name ? " — " + name : "");
+    var lines = [
+      (l === "fi" ? "Aihe: " : "Topic: ") + topicLabel,
+      (l === "fi" ? "Nimi: " : "Name: ") + (name || "-"),
+      (l === "fi" ? "Sähköposti: " : "Email: ") + (email || "-"),
+      "",
+      (l === "fi" ? "Viesti:" : "Message:"),
+      msg || "-"
+    ];
+    var summary = lines.join("\n");
+    return {
+      emailTo: "info@smartcafe.fi",
+      subject: subject,
+      summary: summary,
+      mailto: "mailto:info@smartcafe.fi?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(summary),
+      whatsapp: "https://wa.me/358413127330?text=" + encodeURIComponent(subject + "\n\n" + summary)
+    };
+  }
+
+  function enrichConciergeReply(query, res) {
+    if (!res || !res.text) return res;
+    var q = String(query || "").toLowerCase();
+    var l = res.lang === "fi" ? "fi" : "en";
+    var matchedBag = null;
+    if (/nordics*trio|discoverys*box|trios*box/i.test(q)) matchedBag = BAGS[5];
+    else if (/offices*blend|1s*kg/i.test(q)) matchedBag = BAGS[4];
+    else if (/duos*reserve|500s*g/i.test(q)) matchedBag = BAGS[3];
+    else if (/sakuras*pink/i.test(q)) matchedBag = BAGS[2];
+    else if (/nordics*turquoise/i.test(q)) matchedBag = BAGS[1];
+    else if (/metallics*duo/i.test(q)) matchedBag = BAGS[0];
+    if (matchedBag && res.text.indexOf(formatEuro(matchedBag.price, l === "fi")) === -1) {
+      var priceStr = formatEuro(matchedBag.price, l === "fi");
+      var extra = l === "fi"
+        ? " " + matchedBag.fi + " maksaa " + priceStr + " (sis. ALV 13,5 %) ja on saatavilla suoraan /store/-kaupasta."
+        : " " + matchedBag.en + " is " + priceStr + " (incl. 13.5% VAT) and available directly in /store/.";
+      res.text = res.text + extra;
+      res.bags = [matchedBag];
+    }
+    return res;
+  }
+
   root.SCLumiBrain = {
-    version: "2.2.0",
+    version: "2.3.0",
     MENU: MENU,
     WELLNESS: WELLNESS,
     BAGS: BAGS,
@@ -1732,11 +2085,11 @@
       if (!opts.chipId) {
         try { kbRes = kb1Route(query, opts); } catch (e) { kbRes = null; }
       }
-      if (kbRes) return guardAnswer(kbRes);
+      if (kbRes) return guardAnswer(enrichConciergeReply(query, kbRes));
       var legacy = answer(query, opts);
       try { legacy = kb1GuardLegacy(legacy); } catch (e) {}
       kb1RememberLegacy(legacy);
-      return guardAnswer(legacy);
+      return guardAnswer(enrichConciergeReply(query, legacy));
     },
     resetContext: function () { kb1Ctx = { topic: null, lang: null, drinkId: null, skuId: null }; },
     getRecommenderSteps: getRecommenderSteps,
@@ -1748,7 +2101,15 @@
     pickAdultVoice: pickAdultVoice,
     speak: speak,
     stopSpeech: stopSpeech,
+    lipSync: lipSync,
     unlockNeuralAudio: unlockNeuralAudio,
-    neuralKeyFor: function (text, lang) { return neuralKeyFor(cleanSpeechText(text), lang === "fi" ? "fi" : "en"); }
+    neuralKeyFor: function (text, lang) { return neuralKeyFor(cleanSpeechText(text), lang === "fi" ? "fi" : "en"); },
+    CONCIERGE: {
+      TRIAGE_CHIPS: CONCIERGE_TRIAGE,
+      FAQ: CONCIERGE_FAQ,
+      triage: conciergeTriage,
+      filterDrinks: conciergeFilterDrinks,
+      buildEscalation: buildEscalationLinks
+    }
   };
 })(typeof window !== "undefined" ? window : globalThis);
