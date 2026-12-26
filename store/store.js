@@ -41,7 +41,7 @@
   };
 
   var BUNDLE = {
-    id: "nordic-trio-discovery-box",
+    id: "nordic-trio-discovery-box", priceCents: 3490, stripeUrl: "https://buy.stripe.com/8x2dR81C14tFd9xbQj5sA05",
     bundle: true,
     accent: "duo",
     imgs: [IMG.turq, IMG.duo, IMG.pink],
@@ -61,7 +61,7 @@
 
   var PRODUCTS = [
     {
-      id: "metallic-duo-edition-250g", accent: "duo", img: IMG.duo,
+      id: "metallic-duo-edition-250g", priceCents: 1390, stripeUrl: "https://buy.stripe.com/dRm00igwV5xJ7Pd6vZ5sA00", accent: "duo", img: IMG.duo,
       name: { en: "Metallic Duo Edition — 250 g", fi: "Metallic Duo Edition — 250 g" },
       badge: { en: "Flagship · 250 g", fi: "Lippulaiva · 250 g" },
       alt: { en: "Matte charcoal-black metallic coffee pouch, Metallic Duo Edition 250 g", fi: "Mattamusta metallinhohtoinen kahvipussi, Metallic Duo Edition 250 g" },
@@ -72,7 +72,7 @@
       }
     },
     {
-      id: "nordic-turquoise-250g", accent: "turq", img: IMG.turq,
+      id: "nordic-turquoise-250g", priceCents: 1290, stripeUrl: "https://buy.stripe.com/5kQ7sK3K9aS3fhFdYr5sA01", accent: "turq", img: IMG.turq,
       name: { en: "Nordic Turquoise — 250 g", fi: "Nordic Turquoise — 250 g" },
       badge: { en: "Signature · 250 g", fi: "Tunnusomainen · 250 g" },
       alt: { en: "Matte charcoal-black metallic coffee pouch with Nordic Turquoise foil accents", fi: "Mattamusta metallinhohtoinen kahvipussi, jossa Nordic Turquoise -folioyksityiskohdat" },
@@ -83,7 +83,7 @@
       }
     },
     {
-      id: "sakura-pink-250g", accent: "pink", img: IMG.pink,
+      id: "sakura-pink-250g", priceCents: 1290, stripeUrl: "https://buy.stripe.com/eVq5kCgwVbW7d9x9Ib5sA02", accent: "pink", img: IMG.pink,
       name: { en: "Sakura Pink — 250 g", fi: "Sakura Pink — 250 g" },
       badge: { en: "Gift edition · 250 g", fi: "Lahjaerä · 250 g" },
       alt: { en: "Matte charcoal-black metallic coffee pouch with Sakura Pink foil accents", fi: "Mattamusta metallinhohtoinen kahvipussi, jossa Sakura Pink -folioyksityiskohdat" },
@@ -94,7 +94,7 @@
       }
     },
     {
-      id: "lumi-duo-reserve-500g", accent: "duo", img: IMG.duo500, portrait: true,
+      id: "lumi-duo-reserve-500g", priceCents: 1490, stripeUrl: "https://buy.stripe.com/4gM8wObcB6BN0mL07B5sA03", accent: "duo", img: IMG.duo500, portrait: true,
       name: { en: "Lumi Duo Reserve — 500 g", fi: "Lumi Duo Reserve — 500 g" },
       badge: { en: "Home & Gifts · 500 g", fi: "Koti & Lahjat · 500 g" },
       alt: { en: "Matte charcoal-black Metallic Duo Edition coffee pouch, 500 g", fi: "Mattamusta Metallic Duo Edition -kahvipussi, 500 g" },
@@ -105,7 +105,7 @@
       }
     },
     {
-      id: "office-blend-1kg", accent: "duo", img: IMG.office, portrait: true,
+      id: "office-blend-1kg", priceCents: 3490, stripeUrl: "https://buy.stripe.com/7sY00i80paS3d9x8E75sA04", accent: "duo", img: IMG.office, portrait: true,
       name: { en: "Office Blend — 1 kg", fi: "Office Blend — 1 kg" },
       badge: { en: "Offices & B2B · 1 kg", fi: "Toimistot & B2B · 1 kg" },
       alt: { en: "Matte charcoal-black Metallic Duo Edition coffee pouch, Office Blend 1 kg", fi: "Mattamusta Metallic Duo Edition -kahvipussi, Office Blend 1 kg" },
@@ -168,17 +168,17 @@
   var T = {
     en: {
       title: "Smart Café Store · Coffee bags · Smart Café Finland Oy",
-      skip: "Skip to content", backHome: "smartcafe.fi", askLumi: "Kysy Lumilta", askLumi: "Ask Lumi", cartLabel: "Pre-Order",
+      skip: "Skip to content", backHome: "smartcafe.fi", askLumi: "Kysy Lumilta", askLumi: "Ask Lumi", cartLabel: "Bag",
       eyebrow: "Smart Café Coffee Bags · From Finland to the world",
       heroTitle: "Five coffee bags. Three sizes. One 100% Arabica coffee.",
-      heroLead: "100% matte charcoal-black pouches in 250 g, 500 g and 1 kg. Choose whole bean or filter ground and reserve your bags with a pre-order reservation — for Finland, the Nordics & EU, and worldwide.",
-      heroNote: "Price confirmed on pre-order. Prices for Finland and the EU include 13.5% Finnish VAT (ALV 13,5 %).",
+      heroLead: "100% matte charcoal-black pouches in 250 g, 500 g and 1 kg. Choose whole bean or filter ground and buy your bags securely with Stripe — for Finland, the Nordics & EU, and worldwide.",
+      heroNote: "Prices are shown in euros. Prices for Finland and the EU include 13.5% Finnish VAT (ALV 13,5 %).",
       productsTitle: "Coffee bags",
       price: "Price confirmed on pre-order",
       vat: "incl. 13.5% Finnish VAT (ALV 13,5 %)",
       vatWorld: "Finnish VAT 13.5% applies to Finland & EU orders",
       grind: "Grind", qty: "Quantity", dec: "Decrease quantity", inc: "Increase quantity",
-      add: "Add to pre-order", added: "Added ✓", addBundle: "Add Discovery Box",
+      add: "Add to bag", added: "Added ✓", addBundle: "Add Discovery Box",
       specs: "Product details, ingredients & allergens",
       sDesc: "Description", sIng: "Ingredients", sAll: "Allergens", sWeight: "Net weight", sStore: "Storage", sRoast: "Roast & origin", sContents: "Contents",
       vIng: "100% roasted Arabica coffee",
@@ -190,62 +190,62 @@
       brewText: "Scan the code on your Smart Café box with your phone camera and Lumi greets you face to face on smartcafe.fi, guiding you step by step to brew your coffee — a hot paper cup or an iced clear cup.",
       brewHot: "Hot · paper cup", brewIced: "Iced · clear cup", brewLang: "English & Finnish",
       shipTitle: "Shipping region", regionFi: "Finland", regionEu: "Nordics & EU", regionWorld: "Worldwide Express",
-      noteFi: "Delivery within Finland. Shipping cost and delivery time are confirmed on pre-order.",
-      noteEu: "Delivery to the Nordics and EU countries. Shipping cost and delivery time are confirmed on pre-order.",
-      noteWorld: "Worldwide Express from Helsinki. Shipping cost and delivery time are confirmed on pre-order.",
+      noteFi: "Delivery within Finland. Your delivery address is collected at Stripe Checkout. A shipping fee is not added inside Stripe Checkout yet.",
+      noteEu: "Delivery to the Nordics and EU countries. Your delivery address is collected at Stripe Checkout. A shipping fee is not added inside Stripe Checkout yet.",
+      noteWorld: "Worldwide Express from Helsinki. Your delivery address is collected at Stripe Checkout. A shipping fee is not added inside Stripe Checkout yet.",
       vatFi: "Prices include 13.5% Finnish VAT (ALV 13,5 %).",
       vatEu: "Orders within the EU include 13.5% Finnish VAT (ALV 13,5 %).",
-      vatWorldNote: "International customs duties, import VAT and fees may apply in the destination country and are confirmed on pre-order.",
+      vatWorldNote: "International customs duties, import VAT and fees may apply in the destination country.",
       transitFi: "Finland: est. 1–2 days", transitEu: "Nordics & EU: est. 2–4 days", transitWorld: "Worldwide Express: est. 3–5 days from Helsinki",
       boxTitle: "Our 3 shipping box sizes",
       boxS: "Small S: 220×160×90 mm", boxSCap: "for 1–2 × 250 g",
       boxM: "Medium M: 310×230×125 mm", boxMCap: "for 4–6 × 250 g or 2 × 500 g",
       boxL: "Large L / B2B: 420×320×240 mm", boxLCap: "for 10–12 × 250 g or 6 × 1 kg",
-      boxPick: "Choose the box size for your pre-order. Shipping cost and delivery time are confirmed on pre-order.",
+      boxPick: "Choose the box size for your bags. Your delivery address is collected at Stripe Checkout. A shipping fee is not added inside Stripe Checkout yet.",
       boxSizeS: "Small (S)", boxSizeM: "Medium (M)", boxSizeL: "Large (L / B2B)",
       boxGroup: "Choose shipping box size", boxSelected: "Selected", boxTap: "Tap to choose",
-      boxAdd: "Add selected box to pre-order", boxAdded: "Added to pre-order",
+      boxAdd: "Add selected box to bag", boxAdded: "Added to bag",
       boxItem: "Matte-Black Shipping Box", boxLine: "Shipping box", boxChange: "Change box size", boxRemove: "Remove",
-      boxPrice: "Price confirmed on pre-order",
+      boxPrice: "Packing preference · shipping fee not added at Stripe Checkout yet",
       boxAlt: "Smart Café matte-black shipping boxes in three sizes: Small S, Medium M and Large L / B2B",
-      trayTitle: "Your pre-order", empty: "Nothing yet. Choose a coffee bag or the Discovery Box above.", remove: "Remove",
+      trayTitle: "Your bag", empty: "Nothing yet. Choose a coffee bag or the Discovery Box above.", remove: "Remove",
       bItems: "Items", bBags: "Coffee bags", bPrice: "Price", bVatRate: "VAT rate", bVat: "VAT", bRegion: "Shipping region", bTotal: "Total",
       tbd: "Confirmed on pre-order", vatIncludedTbd: "13.5% included in the confirmed price", vatWorldTbd: "Confirmed on pre-order (destination rules apply)",
-      giftTitle: "Gift from Finland", giftSub: "Mark this pre-order as a gift sent from Finland",
+      giftTitle: "Gift from Finland", giftSub: "Mark this bag as a gift sent from Finland",
       giftMsgLabel: "Gift message (optional)",
       lumiGreet: "Lumi’s greeting: “Terveisiä Suomesta! A warm coffee gift from Finland, with love from Lumi.”",
-      formTitle: "Pre-order reservation",
-      formLead: "Reserve your bags with no obligation and no payment. We confirm price, delivery and payment with you by email before anything is ordered.",
+      formTitle: "Questions about your order",
+      formLead: "You can pay securely with Stripe from your bag. If you prefer to ask us first, send your details by email to info@smartcafe.fi or WhatsApp +358 41 312 7330.",
       fName: "Name", fEmail: "Email", fCountry: "Country", fCity: "Delivery city", fPost: "Postal code",
-      privacyNote: "Your details are used only to confirm your pre-order. Nothing is charged.",
-      reserveBtn: "Reserve pre-order", paypalBtn: "Pay with PayPal",
+      privacyNote: "Your details are used only to answer your order question. Payment is completed on Stripe Checkout.",
+      reserveBtn: "Send order question", paypalBtn: "Pay with PayPal",
       eName: "Please enter your name.", eEmail: "Please enter a valid email address.", eCountry: "Please choose the delivery country.", eCity: "Please enter your delivery city.",
-      ePost: "Please enter your postal code.", ePostFi: "Please enter a 5-digit Finnish postal code.", eTray: "Please add at least one coffee bag or the Discovery Box to your pre-order.",
-      confirmTitle: "Your pre-order reservation summary",
-      confirmLead: "Nothing has been charged and no order has been placed yet. Send the summary to us by email, or copy it and send it later.",
-      sendEmail: "Send by email", copyBtn: "Copy Pre-Order Summary", copied: "Summary copied.", copyFail: "Copying failed — please select the summary text and copy it manually.",
-      subject: "Pre-order reservation · Smart Café coffee bags",
-      mHead: "Pre-order reservation — Smart Café Finland Oy", mName: "Name", mEmail: "Email", mCountry: "Country", mCity: "Delivery city", mPost: "Postal code",
+      ePost: "Please enter your postal code.", ePostFi: "Please enter a 5-digit Finnish postal code.", eTray: "Please add at least one coffee bag or the Discovery Box to your bag.",
+      confirmTitle: "Your order question summary",
+      confirmLead: "This email question does not place an order and does not charge you. To buy, use Pay with Stripe in your bag. Send the summary by email, or copy it and send it later.",
+      sendEmail: "Send by email", copyBtn: "Copy order question", copied: "Summary copied.", copyFail: "Copying failed — please select the summary text and copy it manually.",
+      subject: "Order question · Smart Café coffee bags",
+      mHead: "Order question — Smart Café Finland Oy", mName: "Name", mEmail: "Email", mCountry: "Country", mCity: "Delivery city", mPost: "Postal code",
       mRegion: "Shipping region", mTransit: "Estimated transit",
-      mItems: "Items", mBags: "Coffee bags total", mPrice: "Price: confirmed on pre-order",
-      mVatIncl: "VAT: incl. 13.5% Finnish VAT (ALV 13,5 %)", mVatWorld: "VAT & customs: confirmed on pre-order; destination customs duties and import VAT may apply",
+      mItems: "Items", mBags: "Coffee bags total", mPrice: "Price",
+      mVatIncl: "VAT: incl. 13.5% Finnish VAT (ALV 13,5 %)", mVatWorld: "VAT: 0% Finnish VAT · Tax-free export outside the EU. Destination customs duties and import VAT may apply.",
       mGift: "Gift from Finland: yes", mGiftMsg: "Gift message",
-      mNote: "This is a no-obligation pre-order reservation. Nothing has been charged.",
+      mNote: "This is an order question, not a payment. Nothing has been charged by this email.",
       payTitle: "Payment methods", payLead: "One payment setup for the website, the app and the store.", payFiTitle: "Finland & Nordics", payWorldTitle: "Worldwide", payPaytrailDesc: "Finnish online banks, MobilePay, Apple Pay, Visa and Mastercard", payWalkupName: "Walk-up contactless", payWalkupDesc: "Apple Pay, MobilePay and contactless cards at our kiosks", payStripeDesc: "Global Visa and Mastercard, Apple Pay and Google Pay", payPaypalDesc: "International checkout", payPending: "Checkout activation pending", payCards: "Visa & Mastercard", payPaypal: "Opens as soon as PayPal Business checkout verification is complete", payNext: "Checkout activation pending",
-      payNote: "Until online payment opens, pre-order reservations are free of charge and without obligation. Nothing is charged.",
+      payNote: "Stripe checkout is live. Paytrail and PayPal Business are not available yet.",
       legalTitle: "Seller information & consumer rights", sellerTitle: "Seller", bid: "Business ID", finland: "Finland",
       wdTitle: "14-day right of withdrawal",
-      wdText: "A pre-order reservation is not a purchase and does not bind you. When online sales open, consumers have a 14-day right of withdrawal under EU and Finnish consumer law for distance contracts. You can send a withdrawal request to us at any time.",
+      wdText: "Consumers have a 14-day right of withdrawal from receiving the goods. For hygiene reasons, the right of withdrawal does not apply to sealed coffee bags that have been unsealed after delivery. This does not affect your rights if goods are faulty or damaged.",
       wdLink: "Withdrawal request", wdSubject: "Withdrawal request",
       privTitle: "Privacy",
-      privText: "The details you enter (name, email, country, delivery city and postal code) are used only to confirm your pre-order. This page does not send your details to any server; the summary is created in your browser and sent only if you choose to email it.",
+      privText: "The details you enter (name, email, country, delivery city and postal code) are used only to answer your order question. This page does not send your details to any server; the summary is created in your browser and sent only if you choose to email it. Payment details are entered on Stripe Checkout.",
       privLink: "Privacy Policy on smartcafe.fi",
       countryFi: "Finland",
       courierLabel: "Tracked door-to-door from Helsinki:",
       vatChipStd: "13.5% Finnish VAT (ALV 13,5 %)",
       vatExport: "0% Finnish VAT · Tax-Free Export",
       vatExportNote: "0% Finnish VAT (tax-free export outside the EU). Any local import duties or taxes are handled at destination.",
-      heroNoteWorld: "Price confirmed on pre-order. 0% Finnish VAT (tax-free export outside the EU). Any local import duties or taxes are handled at destination.",
+      heroNoteWorld: "Prices are shown in euros. 0% Finnish VAT (tax-free export outside the EU). Any local import duties or taxes are handled at destination.",
       bestWorld: "Best Value Worldwide",
       mVatExport: "VAT: 0% Finnish VAT · Tax-Free Export. Any local import duties or taxes are handled at destination.",
       exportSave: "Save ~11.9% with 0% Finnish VAT (tax-free export outside the EU)",
@@ -260,21 +260,41 @@
       mSub: "Monthly coffee subscription & gift-subscription waitlist: yes",
       mSubKind: "Waitlist preference",
       chooseCountry: "Choose delivery country",
+
+      buyNow: "Buy Now",
+      payStripe: "Pay with Stripe",
+      stripeLive: "Stripe — Live now",
+      packBack: "View back of package",
+      packFront: "View front of package",
+      packBackAria: "back of package",
+      lineTotal: "Line total",
+      subtotal: "Subtotal",
+      checkoutShip: "Your delivery address is collected at Stripe Checkout. The selected S / M / L box is a packing preference. A shipping fee is not added inside Stripe Checkout yet.",
+      checkoutQty: "Stripe Checkout lets you set the quantity from 1 to 20 for each coffee.",
+      checkoutEmpty: "Add a coffee bag or the Discovery Box to pay with Stripe.",
+      checkoutMulti: "Each coffee has its own Stripe Checkout. Open one checkout per coffee.",
+      checkoutVatFi: "Prices include 13.5% Finnish VAT (ALV 13,5 %).",
+      checkoutVatExport: "Orders delivered outside the EU are sold with 0% Finnish VAT (tax-free export). Any import VAT, duties or carrier fees in the destination country are paid by the recipient.",
+      checkoutWithdraw: "Consumers have a 14-day right of withdrawal from receiving the goods. Sealed coffee bags that have been unsealed after delivery are excluded for hygiene reasons.",
+      orderSuccess: "Thank you. If your Stripe payment was completed, your order confirmation is sent by Stripe.",
+      backRoast: "Confirmed on final label",
+      backNotes: "Confirmed on final label",
+      backOrigin: "100% roasted Arabica coffee",
       bExportSave: "Export saving", bImport: "Import duties & taxes"
     },
     fi: {
       title: "Smart Café Kauppa · Kahvipussit · Smart Café Finland Oy",
-      skip: "Siirry sisältöön", backHome: "smartcafe.fi", cartLabel: "Ennakkotilaus",
+      skip: "Siirry sisältöön", backHome: "smartcafe.fi", cartLabel: "Kassi",
       eyebrow: "Smart Café -kahvipussit · Suomesta maailmalle",
       heroTitle: "Viisi kahvipussia. Kolme kokoa. Yksi 100 % Arabica -kahvi.",
-      heroLead: "100 % mattamustat pussit koossa 250 g, 500 g ja 1 kg. Valitse kokopapu tai suodatinjauhatus ja varaa pussisi ennakkotilausvarauksella — Suomeen, Pohjoismaihin ja EU:hun sekä maailmanlaajuisesti.",
-      heroNote: "Hinta vahvistetaan ennakkotilauksessa. Suomen ja EU:n hinnat sisältävät 13,5 %:n arvonlisäveron (ALV 13,5 %).",
+      heroLead: "100 % mattamustat pussit koossa 250 g, 500 g ja 1 kg. Valitse kokopapu tai suodatinjauhatus ja osta pussisi turvallisesti Stripellä — Suomeen, Pohjoismaihin ja EU:hun sekä maailmanlaajuisesti.",
+      heroNote: "Hinnat näytetään euroina. Suomen ja EU:n hinnat sisältävät 13,5 %:n arvonlisäveron (ALV 13,5 %).",
       productsTitle: "Kahvipussit",
       price: "Hinta vahvistetaan ennakkotilauksessa",
       vat: "sis. ALV 13,5 %",
       vatWorld: "Suomen ALV 13,5 % koskee Suomen ja EU:n tilauksia",
       grind: "Jauhatus", qty: "Määrä", dec: "Vähennä määrää", inc: "Lisää määrää",
-      add: "Lisää ennakkotilaukseen", added: "Lisätty ✓", addBundle: "Lisää Discovery Box",
+      add: "Lisää kassiin", added: "Lisätty ✓", addBundle: "Lisää Discovery Box",
       specs: "Tuotetiedot, ainesosat ja allergeenit",
       sDesc: "Kuvaus", sIng: "Ainesosat", sAll: "Allergeenit", sWeight: "Nettopaino", sStore: "Säilytys", sRoast: "Paahto ja alkuperä", sContents: "Sisältö",
       vIng: "100 % paahdettu Arabica-kahvi",
@@ -286,62 +306,62 @@
       brewText: "Skannaa Smart Café -laatikon koodi puhelimesi kameralla, niin Lumi tervehtii sinua kasvokkain smartcafe.fi-sivustolla ja opastaa kahvin valmistuksessa vaihe vaiheelta — kuumana paperikupissa tai jääkylmänä kirkkaassa kupissa.",
       brewHot: "Kuuma · paperikuppi", brewIced: "Jääkahvi · kirkas kuppi", brewLang: "Suomi & englanti",
       shipTitle: "Toimitusalue", regionFi: "Suomi", regionEu: "Pohjoismaat & EU", regionWorld: "Maailmanlaajuinen pikatoimitus",
-      noteFi: "Toimitus Suomessa. Toimituskulut ja toimitusaika vahvistetaan ennakkotilauksessa.",
-      noteEu: "Toimitus Pohjoismaihin ja EU-maihin. Toimituskulut ja toimitusaika vahvistetaan ennakkotilauksessa.",
-      noteWorld: "Maailmanlaajuinen pikatoimitus Helsingistä. Toimituskulut ja toimitusaika vahvistetaan ennakkotilauksessa.",
+      noteFi: "Toimitus Suomessa. Toimitusosoite kerätään Stripe-kassalla. Toimitusmaksua ei vielä lisätä Stripe-kassalla.",
+      noteEu: "Toimitus Pohjoismaihin ja EU-maihin. Toimitusosoite kerätään Stripe-kassalla. Toimitusmaksua ei vielä lisätä Stripe-kassalla.",
+      noteWorld: "Maailmanlaajuinen pikatoimitus Helsingistä. Toimitusosoite kerätään Stripe-kassalla. Toimitusmaksua ei vielä lisätä Stripe-kassalla.",
       vatFi: "Hinnat sisältävät 13,5 %:n arvonlisäveron (ALV 13,5 %).",
       vatEu: "EU:n sisäiset tilaukset sisältävät 13,5 %:n arvonlisäveron (ALV 13,5 %).",
-      vatWorldNote: "Kohdemaassa voi tulla maksettavaksi tulleja, tuonnin arvonlisäveroa ja maksuja, jotka vahvistetaan ennakkotilauksessa.",
+      vatWorldNote: "Kohdemaassa voi tulla maksettavaksi tulleja, tuonnin arvonlisäveroa ja maksuja.",
       transitFi: "Suomi: arvio 1–2 päivää", transitEu: "Pohjoismaat & EU: arvio 2–4 päivää", transitWorld: "Maailmanlaajuinen pikatoimitus: arvio 3–5 päivää Helsingistä",
       boxTitle: "Kolme lähetyslaatikkokokoa",
       boxS: "Pieni S: 220×160×90 mm", boxSCap: "1–2 × 250 g",
       boxM: "Keskikoko M: 310×230×125 mm", boxMCap: "4–6 × 250 g tai 2 × 500 g",
       boxL: "Suuri L / B2B: 420×320×240 mm", boxLCap: "10–12 × 250 g tai 6 × 1 kg",
-      boxPick: "Valitse lähetyslaatikon koko ennakkotilaustasi varten. Toimituskulut ja toimitusaika vahvistetaan ennakkotilauksessa.",
+      boxPick: "Valitse pusseille sopiva laatikkokoko. Toimitusosoite kerätään Stripe-kassalla. Toimitusmaksua ei vielä lisätä Stripe-kassalla.",
       boxSizeS: "Pieni (S)", boxSizeM: "Keskikoko (M)", boxSizeL: "Suuri (L / B2B)",
       boxGroup: "Valitse lähetyslaatikon koko", boxSelected: "Valittu", boxTap: "Napauta valitaksesi",
-      boxAdd: "Lisää valittu laatikko ennakkotilaukseen", boxAdded: "Lisätty ennakkotilaukseen",
+      boxAdd: "Lisää valittu laatikko kassiin", boxAdded: "Lisätty kassiin",
       boxItem: "Mattamusta lähetyslaatikko", boxLine: "Lähetyslaatikko", boxChange: "Vaihda laatikon koko", boxRemove: "Poista",
-      boxPrice: "Hinta vahvistetaan ennakkotilauksessa",
+      boxPrice: "Pakkaustoive · toimitusmaksua ei vielä lisätä Stripe-kassalla",
       boxAlt: "Smart Cafén mattamustat lähetyslaatikot kolmessa koossa: pieni S, keskikoko M ja suuri L / B2B",
-      trayTitle: "Ennakkotilauksesi", empty: "Ei vielä mitään. Valitse kahvipussi tai Discovery Box yllä.", remove: "Poista",
+      trayTitle: "Kassisi", empty: "Ei vielä mitään. Valitse kahvipussi tai Discovery Box yllä.", remove: "Poista",
       bItems: "Tuotteita", bBags: "Kahvipusseja", bPrice: "Hinta", bVatRate: "ALV-kanta", bVat: "ALV", bRegion: "Toimitusalue", bTotal: "Yhteensä",
       tbd: "Vahvistetaan ennakkotilauksessa", vatIncludedTbd: "13,5 % sisältyy vahvistettavaan hintaan", vatWorldTbd: "Vahvistetaan ennakkotilauksessa (kohdemaan säännöt)",
-      giftTitle: "Lahja Suomesta", giftSub: "Merkitse tämä ennakkotilaus Suomesta lähetettäväksi lahjaksi",
+      giftTitle: "Lahja Suomesta", giftSub: "Merkitse tämä kassi Suomesta lähetettäväksi lahjaksi",
       giftMsgLabel: "Lahjaviesti (valinnainen)",
       lumiGreet: "Lumin tervehdys: ”Terveisiä Suomesta! Lämmin kahvilahja Suomesta, rakkaudella Lumilta.”",
-      formTitle: "Ennakkotilausvaraus",
-      formLead: "Varaa pussisi ilman sitoumusta ja ilman maksua. Vahvistamme hinnan, toimituksen ja maksutavan kanssasi sähköpostitse ennen kuin mitään tilataan.",
+      formTitle: "Kysyttävää tilauksesta",
+      formLead: "Voit maksaa turvallisesti Stripellä kassistasi. Jos haluat ensin kysyä meiltä, lähetä tietosi sähköpostitse osoitteeseen info@smartcafe.fi tai WhatsAppilla numeroon +358 41 312 7330.",
       fName: "Nimi", fEmail: "Sähköposti", fCountry: "Maa", fCity: "Toimituskaupunki", fPost: "Postinumero",
-      privacyNote: "Tietojasi käytetään vain ennakkotilauksesi vahvistamiseen. Mitään ei veloiteta.",
-      reserveBtn: "Varaa ennakkotilaus", paypalBtn: "Maksa PayPalilla",
+      privacyNote: "Tietojasi käytetään vain tilauskysymykseesi vastaamiseen. Maksu tehdään Stripe-kassalla.",
+      reserveBtn: "Lähetä tilauskysymys", paypalBtn: "Maksa PayPalilla",
       eName: "Anna nimesi.", eEmail: "Anna kelvollinen sähköpostiosoite.", eCountry: "Valitse toimitusmaa.", eCity: "Anna toimituskaupunki.",
-      ePost: "Anna postinumero.", ePostFi: "Anna 5-numeroinen suomalainen postinumero.", eTray: "Lisää vähintään yksi kahvipussi tai Discovery Box ennakkotilaukseen.",
-      confirmTitle: "Ennakkotilausvarauksesi yhteenveto",
-      confirmLead: "Mitään ei ole veloitettu eikä tilausta ole vielä tehty. Lähetä yhteenveto meille sähköpostitse tai kopioi se ja lähetä myöhemmin.",
-      sendEmail: "Lähetä sähköpostitse", copyBtn: "Kopioi ennakkotilauksen yhteenveto", copied: "Yhteenveto kopioitu.", copyFail: "Kopiointi epäonnistui — valitse yhteenvetoteksti ja kopioi se itse.",
-      subject: "Ennakkotilausvaraus · Smart Café -kahvipussit",
-      mHead: "Ennakkotilausvaraus — Smart Café Finland Oy", mName: "Nimi", mEmail: "Sähköposti", mCountry: "Maa", mCity: "Toimituskaupunki", mPost: "Postinumero",
+      ePost: "Anna postinumero.", ePostFi: "Anna 5-numeroinen suomalainen postinumero.", eTray: "Lisää vähintään yksi kahvipussi tai Discovery Box kassiin.",
+      confirmTitle: "Tilauskysymyksesi yhteenveto",
+      confirmLead: "Tämä sähköpostikysymys ei tee tilausta eikä veloita sinua. Ostaaksesi käytä kassissa olevaa Maksa Stripella -painiketta. Lähetä yhteenveto sähköpostitse tai kopioi se ja lähetä myöhemmin.",
+      sendEmail: "Lähetä sähköpostitse", copyBtn: "Kopioi tilauskysymys", copied: "Yhteenveto kopioitu.", copyFail: "Kopiointi epäonnistui — valitse yhteenvetoteksti ja kopioi se itse.",
+      subject: "Tilauskysymys · Smart Café -kahvipussit",
+      mHead: "Tilauskysymys — Smart Café Finland Oy", mName: "Nimi", mEmail: "Sähköposti", mCountry: "Maa", mCity: "Toimituskaupunki", mPost: "Postinumero",
       mRegion: "Toimitusalue", mTransit: "Arvioitu kuljetusaika",
-      mItems: "Tuotteet", mBags: "Kahvipusseja yhteensä", mPrice: "Hinta: vahvistetaan ennakkotilauksessa",
-      mVatIncl: "ALV: sis. ALV 13,5 %", mVatWorld: "ALV ja tulli: vahvistetaan ennakkotilauksessa; kohdemaan tullit ja tuonnin arvonlisävero voivat tulla maksettaviksi",
+      mItems: "Tuotteet", mBags: "Kahvipusseja yhteensä", mPrice: "Hinta",
+      mVatIncl: "ALV: sis. ALV 13,5 %", mVatWorld: "ALV: ALV 0 % · Veroton vienti EU:n ulkopuolelle. Kohdemaan tullit ja tuonnin arvonlisävero voivat tulla maksettaviksi.",
       mGift: "Lahja Suomesta: kyllä", mGiftMsg: "Lahjaviesti",
-      mNote: "Tämä on sitoumukseton ennakkotilausvaraus. Mitään ei ole veloitettu.",
+      mNote: "Tämä on tilauskysymys, ei maksu. Tämä sähköposti ei ole veloittanut mitään.",
       payTitle: "Maksutavat", payLead: "Yhtenäiset maksutavat verkkosivulla, sovelluksessa ja kaupassa.", payFiTitle: "Suomi ja Pohjoismaat", payWorldTitle: "Maailmanlaajuisesti", payPaytrailDesc: "Suomalaiset verkkomaksut, MobilePay, Apple Pay, Visa ja Mastercard", payWalkupName: "Lähimaksu kioskilla", payWalkupDesc: "Apple Pay, MobilePay ja lähimaksukortit kioskeillamme", payStripeDesc: "Kansainväliset Visa- ja Mastercard-kortit, Apple Pay ja Google Pay", payPaypalDesc: "Kansainvälinen verkkomaksu", payPending: "Kassan käyttöönotto kesken", payCards: "Visa ja Mastercard", payPaypal: "Avautuu heti, kun PayPal Business -kassan vahvistus on valmis", payNext: "Kassan käyttöönotto kesken",
-      payNote: "Kunnes verkkomaksu avautuu, ennakkotilausvaraukset ovat maksuttomia ja sitoumuksettomia. Mitään ei veloiteta.",
+      payNote: "Stripe-kassa on käytössä. Paytrail ja PayPal Business eivät ole vielä käytettävissä.",
       legalTitle: "Myyjän tiedot ja kuluttajan oikeudet", sellerTitle: "Myyjä", bid: "Y-tunnus", finland: "Suomi",
       wdTitle: "14 päivän peruuttamisoikeus",
-      wdText: "Ennakkotilausvaraus ei ole ostos eikä sido sinua. Kun verkkomyynti avautuu, kuluttajalla on EU:n ja Suomen kuluttajansuojalain mukainen 14 päivän peruuttamisoikeus etäsopimuksissa. Voit lähettää meille peruuttamispyynnön milloin tahansa.",
+      wdText: "Kuluttajalla on 14 päivän peruuttamisoikeus tavaran vastaanottamisesta. Hygieniasyistä peruuttamisoikeus ei koske sinetöityjä kahvipusseja, joiden sinetti on avattu toimituksen jälkeen. Tämä ei rajoita oikeuksiasi, jos tuote on virheellinen tai vaurioitunut.",
       wdLink: "Peruuttamispyyntö", wdSubject: "Peruuttamispyyntö",
       privTitle: "Tietosuoja",
-      privText: "Antamiasi tietoja (nimi, sähköposti, maa, toimituskaupunki ja postinumero) käytetään vain ennakkotilauksesi vahvistamiseen. Tämä sivu ei lähetä tietojasi millekään palvelimelle; yhteenveto luodaan selaimessasi ja lähetetään vain, jos päätät lähettää sen sähköpostitse.",
+      privText: "Antamiasi tietoja (nimi, sähköposti, maa, toimituskaupunki ja postinumero) käytetään vain tilauskysymykseesi vastaamiseen. Tämä sivu ei lähetä tietojasi millekään palvelimelle; yhteenveto luodaan selaimessasi ja lähetetään vain, jos päätät lähettää sen sähköpostitse. Maksutiedot annetaan Stripe-kassalla.",
       privLink: "Tietosuojaseloste smartcafe.fi-sivustolla",
       countryFi: "Suomi",
       courierLabel: "Seurattu toimitus ovelta ovelle Helsingistä:",
       vatChipStd: "ALV 13,5 %",
       vatExport: "ALV 0 % · Veroton vienti EU:n ulkopuolelle",
       vatExportNote: "Suomen ALV 0 % (veroton vienti EU:n ulkopuolelle). Mahdolliset paikalliset tullit tai verot hoidetaan kohdemaassa.",
-      heroNoteWorld: "Hinta vahvistetaan ennakkotilauksessa. Suomen ALV 0 % (veroton vienti EU:n ulkopuolelle). Mahdolliset paikalliset tullit tai verot hoidetaan kohdemaassa.",
+      heroNoteWorld: "Hinnat näytetään euroina. Suomen ALV 0 % (veroton vienti EU:n ulkopuolelle). Mahdolliset paikalliset tullit tai verot hoidetaan kohdemaassa.",
       bestWorld: "Paras kansainvälinen valinta",
       mVatExport: "ALV: ALV 0 % · Veroton vienti EU:n ulkopuolelle. Mahdolliset paikalliset tullit tai verot hoidetaan kohdemaassa.",
       exportSave: "Säästä ~11,9 % verottomalla viennillä (Suomen ALV 0 % EU:n ulkopuolelle)",
@@ -356,6 +376,25 @@
       mSub: "Kuukausittaisen kahvitilauksen ja lahjatilauksen jonotuslista: kyllä",
       mSubKind: "Jonotuslistan toive",
       chooseCountry: "Valitse toimitusmaa",
+      buyNow: "Osta nyt",
+      payStripe: "Maksa Stripella",
+      stripeLive: "Stripe — Käytössä nyt",
+      packBack: "Näytä pakkauksen takapuoli",
+      packFront: "Näytä pakkauksen etupuoli",
+      packBackAria: "pakkauksen takapuoli",
+      lineTotal: "Rivin summa",
+      subtotal: "Välisumma",
+      checkoutShip: "Toimitusosoite kerätään Stripe-kassalla. Valittu S-, M- tai L-laatikko on pakkaustoive. Toimitusmaksua ei vielä lisätä Stripe-kassalla.",
+      checkoutQty: "Stripe-kassalla voit valita kunkin kahvin määräksi 1–20.",
+      checkoutEmpty: "Lisää kahvipussi tai Discovery Box, jotta voit maksaa Stripellä.",
+      checkoutMulti: "Jokaisella kahvilla on oma Stripe-kassa. Avaa yksi kassa kutakin kahvia kohden.",
+      checkoutVatFi: "Hinnat sisältävät 13,5 %:n arvonlisäveron (ALV 13,5 %).",
+      checkoutVatExport: "EU:n ulkopuolelle toimitettavat tilaukset myydään Suomen ALV:llä 0 % (veroton vienti). Kohdemaan mahdolliset tuontiverot, tullit ja kuljetusyhtiön maksut maksaa vastaanottaja.",
+      checkoutWithdraw: "Kuluttajalla on 14 päivän peruuttamisoikeus tavaran vastaanottamisesta. Hygieniasyistä peruuttamisoikeus ei koske sinetöityjä kahvipusseja, joiden sinetti on avattu toimituksen jälkeen.",
+      orderSuccess: "Kiitos. Jos Stripe-maksusi valmistui, Stripe lähettää tilausvahvistuksen.",
+      backRoast: "Vahvistetaan lopullisessa etiketissä",
+      backNotes: "Vahvistetaan lopullisessa etiketissä",
+      backOrigin: "100 % paahdettu Arabica-kahvi",
       bExportSave: "Vientisäästö", bImport: "Tullit ja verot"
     }
   };
@@ -470,9 +509,101 @@
   function regionName() { return t(region === "fi" ? "regionFi" : region === "eu" ? "regionEu" : "regionWorld"); }
   function transitText() { return t(region === "fi" ? "transitFi" : region === "eu" ? "transitEu" : "transitWorld"); }
 
+
+  var flippedPacks = {};
+  var POUCH_BACKS = {
+    "metallic-duo-edition-250g": { edition: "METALLIC DUO EDITION", net: "250 g" },
+    "nordic-turquoise-250g": { edition: "NORDIC TURQUOISE", net: "250 g" },
+    "sakura-pink-250g": { edition: "SAKURA PINK EDITION", net: "250 g" },
+    "lumi-duo-reserve-500g": { edition: "LUMI DUO RESERVE", net: "500 g" },
+    "office-blend-1kg": { edition: "OFFICE BLEND", net: "1 kg" },
+    "nordic-trio-discovery-box": { edition: "NORDIC TRIO DISCOVERY", net: "3 × 250 g" }
+  };
+
+  function money(cents) {
+    var euros = (Math.round(cents) / 100).toFixed(2);
+    if (lang === "fi") return euros.replace(".", ",") + " €";
+    return "€" + euros;
+  }
+  function buyLabel(p) { return t("buyNow") + " — " + money(p.priceCents); }
+  function buyLink(p, extraClass) {
+    return '<a class="btn primary stripe-buy' + (extraClass ? " " + extraClass : "") + '" data-stripe-sku="' + esc(p.id) + '" href="' + esc(p.stripeUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(buyLabel(p)) + '</a>';
+  }
+  function pouchBackHtml(p) {
+    var b = POUCH_BACKS[p.id] || POUCH_BACKS["metallic-duo-edition-250g"];
+    var storeNote = lang === "fi" ? "Säilytä viileässä ja kuivassa. Parasta ennen pussissa." : "Store cool & dry. Best before printed on bag.";
+    var roastL = lang === "fi" ? "Paahto" : "Roast";
+    var notesL = lang === "fi" ? "Maku" : "Notes";
+    var originL = lang === "fi" ? "Alkuperä" : "Spec";
+    var brewL = lang === "fi" ? "Valmistus" : "Brew";
+    var brewV = lang === "fi" ? "Kokopapu tai suodatinjauhatus" : "Whole bean or filter ground";
+    return '<div class="pouch-face pouch-face-back accent-' + (p.accent || "duo") + '" aria-hidden="' + (flippedPacks[p.id] ? "false" : "true") + '">' +
+      '<div class="pouch-back-bag">' +
+        '<span class="pouch-back-foil-top" aria-hidden="true"></span>' +
+        '<span class="pouch-back-seal" aria-hidden="true"></span>' +
+        '<span class="pouch-back-valve" aria-hidden="true"></span>' +
+        '<div class="pouch-back-label">' +
+          '<div class="pouch-back-brand">SMART CAFÉ FINLAND OY</div>' +
+          '<div class="pouch-back-ed">' + esc(b.edition) + '</div>' +
+          '<div class="pouch-back-divider" aria-hidden="true"></div>' +
+          '<div class="pouch-back-row"><span>' + roastL + '</span><strong>' + esc(t("backRoast")) + '</strong></div>' +
+          '<div class="pouch-back-row"><span>' + notesL + '</span><strong>' + esc(t("backNotes")) + '</strong></div>' +
+          '<div class="pouch-back-row"><span>' + originL + '</span><strong>' + esc(t("backOrigin")) + '</strong></div>' +
+          '<div class="pouch-back-row"><span>' + brewL + '</span><strong>' + esc(brewV) + '</strong></div>' +
+          '<div class="pouch-back-storage">' + esc(storeNote) + '</div>' +
+          '<div class="pouch-back-foot"><span class="pouch-back-net">' + esc(b.net) + '</span><span class="pouch-back-url">smartcafe.fi</span></div>' +
+        '</div>' +
+        '<span class="pouch-back-foil-bot" aria-hidden="true"></span>' +
+      '</div></div>';
+  }
+  function mediaFlip(p, frontHtml, extraClass) {
+    var on = !!flippedPacks[p.id];
+    var label = on ? t("packFront") : t("packBack");
+    return '<div class="card-media pouch-flip' + (extraClass ? " " + extraClass : "") + (on ? " is-flipped" : "") + '" data-pack="' + esc(p.id) + '">' +
+      '<div class="pouch-flip-inner">' +
+        '<div class="pouch-face pouch-face-front">' + frontHtml + '</div>' +
+        pouchBackHtml(p) +
+      '</div>' +
+      '<button type="button" class="pack-toggle" data-pack-toggle="' + esc(p.id) + '" aria-pressed="' + (on ? "true" : "false") + '">' + esc(label) + '</button>' +
+    '</div>';
+  }
+  function cartSkuGroups() {
+    var order = [];
+    var map = {};
+    cart.forEach(function (l) {
+      if (!map[l.id]) { map[l.id] = 0; order.push(l.id); }
+      map[l.id] += l.qty;
+    });
+    return order.map(function (id) { return { id: id, qty: map[id], product: product(id) }; });
+  }
+  function cartSubtotalCents() {
+    return cart.reduce(function (sum, l) { return sum + product(l.id).priceCents * l.qty; }, 0);
+  }
+  function renderStripeCheckout() {
+    var host = $("stripeCheckout");
+    if (!host) return;
+    var groups = cartSkuGroups();
+    var html = '<h3 class="stripe-checkout-title">' + esc(t("payStripe")) + '</h3>';
+    html += '<p class="stripe-note">' + esc(isWorld() ? t("checkoutVatExport") : t("checkoutVatFi")) + '</p>';
+    html += '<p class="stripe-note">' + esc(t("checkoutShip")) + '</p>';
+    html += '<p class="stripe-note">' + esc(t("checkoutWithdraw")) + '</p>';
+    if (!groups.length) {
+      html += '<p class="stripe-note" id="stripeEmpty">' + esc(t("checkoutEmpty")) + '</p>';
+    } else {
+      html += '<p class="stripe-note">' + esc(t("checkoutQty")) + '</p>';
+      if (groups.length > 1) html += '<p class="stripe-note">' + esc(t("checkoutMulti")) + '</p>';
+      html += '<div class="stripe-pay-list">' + groups.map(function (g) {
+        var p = g.product;
+        var label = t("payStripe") + " — " + (p.name[lang] || p.name.en) + " · " + g.qty + " × " + money(p.priceCents) + " = " + money(p.priceCents * g.qty);
+        return '<a class="btn primary stripe-pay" data-stripe-sku="' + esc(p.id) + '" data-stripe-qty="' + g.qty + '" href="' + esc(p.stripeUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(label) + '</a>';
+      }).join("") + '</div>';
+    }
+    host.innerHTML = html;
+  }
+
   function controls(p) {
     var pick = picks[p.id] || (picks[p.id] = { grind: "beans", qty: 1 });
-    return '<p class="price">' + esc(t("price")) + '</p>' +
+    return '<p class="price" data-price-sku="' + esc(p.id) + '">' + esc(money(p.priceCents)) + '</p>' +
       '<p class="vat">' + esc(cardVat()) + '</p>' +
       '<div><span class="opt-label" id="gl-' + p.id + '">' + esc(t("grind")) + '</span>' +
       '<div class="opts" role="group" aria-labelledby="gl-' + p.id + '">' +
@@ -482,7 +613,7 @@
       '</div></div>' +
       '<div class="buy-row"><div><span class="opt-label">' + esc(t("qty")) + '</span>' +
         '<div class="qty"><button type="button" data-q="-1" aria-label="' + esc(t("dec")) + '">−</button><output aria-live="polite">' + pick.qty + '</output><button type="button" data-q="1" aria-label="' + esc(t("inc")) + '">+</button></div></div>' +
-        '<button type="button" class="btn primary add" data-add style="margin-top:22px">' + esc(p.bundle ? t("addBundle") : t("add")) + '</button></div>';
+        '<div class="buy-actions">' + buyLink(p) + '<button type="button" class="btn ghost add" data-add>' + esc(p.bundle ? t("addBundle") : t("add")) + '</button></div></div>';
   }
 
   function specs(p) {
@@ -501,7 +632,7 @@
   function renderBundle() {
     var b = BUNDLE;
     $("bundleCard").innerHTML =
-      '<div class="bundle-media">' + b.imgs.map(function (src) { return '<img src="' + src + '" alt="" width="960" height="720" loading="eager" decoding="async">'; }).join("") + '</div>' +
+      mediaFlip(b, '<div class="bundle-media-front">' + b.imgs.map(function (src) { return '<img src="' + src + '" alt="" width="960" height="720" loading="eager" decoding="async">'; }).join("") + '</div>', "bundle-media") +
       '<div class="card-body">' +
         '<span class="badge">' + esc((b.badge[lang] || b.badge.en)) + '</span>' + bestPill(b) +
         '<h3 id="bundleName">' + esc((b.name[lang] || b.name.en)) + '</h3>' +
@@ -518,7 +649,7 @@
     renderBundle();
     $("productGrid").innerHTML = PRODUCTS.map(function (p) {
       return '<article class="glass card ' + p.accent + '" data-id="' + p.id + '">' +
-        '<div class="card-media' + (p.portrait ? " portrait" : "") + '"><img src="' + p.img + '" alt="' + esc((p.alt[lang] || p.alt.en)) + '" loading="eager" decoding="async"></div>' +
+        mediaFlip(p, '<img src="' + p.img + '" alt="' + esc((p.alt[lang] || p.alt.en)) + '" loading="eager" decoding="async">', p.portrait ? "portrait" : "") +
         '<div class="card-body">' +
           '<span class="badge">' + esc((p.badge[lang] || p.badge.en)) + '</span>' + bestPill(p) +
           '<h3>' + esc((p.name[lang] || p.name.en)) + '</h3>' +
@@ -558,7 +689,7 @@
       box.innerHTML = cart.map(function (l, i) {
         var p = product(l.id);
         return '<div class="line" data-i="' + i + '"><img src="' + p.img + '" alt="" width="56" height="56">' +
-          '<div><b>' + esc((p.name[lang] || p.name.en)) + '</b><small>' + esc((GRINDS[l.grind][lang] || GRINDS[l.grind].en)) + ' · ' + esc(t("qty")) + ': ' + l.qty + '</small></div>' +
+          '<div><b>' + esc((p.name[lang] || p.name.en)) + '</b><small>' + esc((GRINDS[l.grind][lang] || GRINDS[l.grind].en)) + ' · ' + esc(t("qty")) + ': ' + l.qty + ' · ' + esc(t("lineTotal")) + ': ' + esc(money(p.priceCents * l.qty)) + '</small></div>' +
           '<button type="button" class="rm" data-rm="' + i + '">' + esc(t("remove")) + '</button></div>';
       }).join("");
     }
@@ -568,12 +699,13 @@
       '<dt>' + esc(t("bItems")) + '</dt><dd id="bdItems">' + (totalItems() + (shipBox ? shipBox.qty : 0)) + '</dd>' +
       '<dt>' + esc(t("bBags")) + '</dt><dd id="bdBags">' + totalBags() + '</dd>' +
       '<dt>' + esc(t("bRegion")) + '</dt><dd id="bdRegion">' + esc(regionName()) + '</dd>' +
-      '<dt>' + esc(t("bPrice")) + '</dt><dd>' + esc(t("tbd")) + '</dd>' +
+      '<dt>' + esc(t("subtotal")) + '</dt><dd id="bdSubtotal">' + esc(money(cartSubtotalCents())) + '</dd>' +
       '<dt>' + esc(t("bVatRate")) + '</dt><dd id="bdVatRate">' + vatPct + '</dd>' +
-      '<dt>' + esc(t("bVat")) + '</dt><dd id="bdVat">' + esc(isWorld() ? t("vatExport") : t("vatIncludedTbd")) + '</dd>' +
+      '<dt>' + esc(t("bVat")) + '</dt><dd id="bdVat">' + esc(isWorld() ? t("vatExport") : t("vat")) + '</dd>' +
       (isWorld() ? '<dt class="export-dt">' + esc(t("bExportSave")) + '</dt><dd class="export-dd" id="bdExportSave">' + esc(t("exportSave")) + '</dd>' +
         '<dt class="export-dt">' + esc(t("bImport")) + '</dt><dd class="export-dd" id="bdRecipient">' + esc(t("recipientPays")) + '</dd>' : '') +
-      '<dt class="total">' + esc(t("bTotal")) + '</dt><dd class="total">' + esc(t("tbd")) + (isWorld() ? ' · ' + esc(t("vatExport")) : ' · ' + esc(t("vat"))) + '</dd>';
+      '<dt class="total">' + esc(t("bTotal")) + '</dt><dd class="total" id="bdTotal">' + esc(money(cartSubtotalCents())) + (isWorld() ? ' · ' + esc(t("vatExport")) : ' · ' + esc(t("vat"))) + '</dd>';
+    renderStripeCheckout();
     updatePrimaryButton();
   }
 
@@ -621,6 +753,8 @@
     renderGift();
     renderSub();
     if (!$("confirm").hidden && lastSummary) refreshSummary();
+    var okBanner = $("orderSuccess");
+    if (okBanner && !okBanner.hidden) okBanner.textContent = t("orderSuccess");
     clearErrors();
   }
 
@@ -641,7 +775,7 @@
       t("mRegion") + ": " + regionName(), t("mTransit") + ": " + transitText(), "", t("mItems") + ":"];
     cart.forEach(function (l) { lines.push("- " + (product(l.id).name[lang] || product(l.id).name.en) + " · " + (GRINDS[l.grind][lang] || GRINDS[l.grind].en) + " × " + l.qty); });
     if (shipBox) lines.push("- " + boxItemName(shipBox.size) + " × " + shipBox.qty);
-    lines.push(t("mBags") + ": " + totalBags(), t("mPrice"), isWorld() ? t("mVatExport") : t("mVatIncl"));
+    lines.push(t("mBags") + ": " + totalBags(), t("mPrice") + ": " + money(cartSubtotalCents()), isWorld() ? t("mVatExport") : t("mVatIncl"));
     if (isWorld()) lines.push(t("mExportSave"), t("mRecipient"));
     if (gift) {
       lines.push("", t("mGift"), t("lumiGreet"));
@@ -711,6 +845,21 @@
 
   document.addEventListener("click", function (ev) {
     if (ev.target && ev.target.closest) {
+      var packBtn = ev.target.closest("[data-pack-toggle]");
+      if (packBtn) {
+        var pid = packBtn.getAttribute("data-pack-toggle");
+        flippedPacks[pid] = !flippedPacks[pid];
+        var wrap = packBtn.closest(".pouch-flip");
+        if (wrap) {
+          var on = !!flippedPacks[pid];
+          wrap.classList.toggle("is-flipped", on);
+          packBtn.setAttribute("aria-pressed", on ? "true" : "false");
+          packBtn.textContent = on ? t("packFront") : t("packBack");
+          var back = wrap.querySelector(".pouch-face-back");
+          if (back) back.setAttribute("aria-hidden", on ? "false" : "true");
+        }
+        return;
+      }
       var bo = ev.target.closest("#storeBoxPicker .box-option");
       if (bo) { chooseBox(bo.getAttribute("data-box-size")); return; }
       if (ev.target.closest("[data-box-add]")) { addChosenBox(); return; }
@@ -852,6 +1001,13 @@
   loadCart();
   loadShipBox();
   applyLang();
+  (function showOrderSuccess() {
+    var el = $("orderSuccess");
+    if (!el) return;
+    var q = "";
+    try { q = new URLSearchParams(window.location.search).get("order") || ""; } catch (e) {}
+    if (q === "success") { el.hidden = false; el.textContent = t("orderSuccess"); }
+  })();
 })();
 
 

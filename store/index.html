@@ -5,18 +5,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Smart Café Store · Coffee bags · Smart Café Finland Oy</title>
-  <meta name="description" content="Smart Café Finland Oy coffee bags in 250 g, 500 g and 1 kg: Metallic Duo Edition, Nordic Turquoise, Sakura Pink, Lumi Duo Reserve and Office Blend. 100% roasted Arabica coffee. Pre-order reservations for Finland, EU and worldwide.">
+  <meta name="description" content="Smart Café Finland Oy coffee bags in 250 g, 500 g and 1 kg: Metallic Duo Edition, Nordic Turquoise, Sakura Pink, Lumi Duo Reserve and Office Blend. 100% roasted Arabica coffee. Buy securely with Stripe for Finland, the EU and worldwide.">
   <meta name="theme-color" content="#070c1b">
   <meta name="robots" content="index,follow">
   <link rel="canonical" href="https://smartcafe.fi/store/">
   <link rel="icon" href="../icons/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="../design-system/tokens.css?v=35">
-  <link rel="stylesheet" href="store.css?v=35">
-  <link rel="stylesheet" href="../i18n-global.css?v=35">
-  <link rel="stylesheet" href="../v9-lumi.css?v=35">
+  <link rel="stylesheet" href="../design-system/tokens.css?v=37">
+  <link rel="stylesheet" href="store.css?v=37">
+  <link rel="stylesheet" href="../i18n-global.css?v=37">
+  <link rel="stylesheet" href="../v9-lumi.css?v=37">
   <link rel="stylesheet" href="../live-lumi.css?v=36">
-  <link rel="stylesheet" href="../sc-analytics.css?v=35">
+  <link rel="stylesheet" href="../sc-analytics.css?v=37">
 </head>
 <body>
   <div class="petals" id="storePetals" aria-hidden="true"></div>
@@ -36,18 +36,19 @@
       </div>
       <div class="sc-lang-picker" data-sc-lang-picker></div>
       <a class="cart-badge" href="#preorder" id="cartBadge">
-        <span data-t="cartLabel">Pre-Order</span> · <span id="cartCount">0</span>
+        <span data-t="cartLabel">Bag</span> · <span id="cartCount">0</span>
       </a>
     </div>
   </header>
 
   <main id="main">
+    <p class="order-success wrap" id="orderSuccess" hidden role="status"></p>
     <section class="hero wrap">
       <p class="eyebrow" data-t="eyebrow">Smart Café Coffee Bags · From Finland to the world</p>
       <h1 data-t="heroTitle">Five coffee bags. Three sizes. One 100% Arabica coffee.</h1>
-      <p class="lead" data-t="heroLead">100% matte charcoal-black pouches in 250 g, 500 g and 1 kg. Choose whole bean or filter ground and reserve your bags with a pre-order reservation — for Finland, the Nordics &amp; EU, and worldwide.</p>
+      <p class="lead" data-t="heroLead">100% matte charcoal-black pouches in 250 g, 500 g and 1 kg. Choose whole bean or filter ground and buy your bags securely with Stripe — for Finland, the Nordics &amp; EU, and worldwide.</p>
       <p class="vat-chip-row"><span class="vat-chip" id="heroVatChip">13.5% Finnish VAT (ALV 13,5 %)</span></p>
-      <p class="hero-note" id="heroNote" data-t="heroNote">Price confirmed on pre-order. Prices for Finland and the EU include 13.5% Finnish VAT (ALV 13,5 %).</p>
+      <p class="hero-note" id="heroNote" data-t="heroNote">Prices are shown in euros. Prices for Finland and the EU include 13.5% Finnish VAT (ALV 13,5 %).</p>
     </section>
 
     <div id="sc-multilang-advantage" data-variant="store"></div>
@@ -113,9 +114,9 @@
               <div class="box-option is-selected" role="radio" aria-checked="true" tabindex="0" data-box-size="M"><span class="box-opt-size" data-t="boxSizeM">Medium (M)</span><span class="box-opt-dim">310 × 230 × 125 mm</span><span class="box-opt-cap" data-t="boxMCap">for 4–6 × 250 g or 2 × 500 g</span><span class="box-state"><span class="box-sel-pill">✓ <span data-t="boxSelected">Selected</span></span><span class="box-tap-hint" hidden data-t="boxTap">Tap to choose</span></span></div>
               <div class="box-option" role="radio" aria-checked="false" tabindex="0" data-box-size="L"><span class="box-opt-size" data-t="boxSizeL">Large (L / B2B)</span><span class="box-opt-dim">420 × 320 × 240 mm</span><span class="box-opt-cap" data-t="boxLCap">for 10–12 × 250 g or 6 × 1 kg</span><span class="box-state"><span class="box-sel-pill" hidden>✓ <span data-t="boxSelected">Selected</span></span><span class="box-tap-hint" data-t="boxTap">Tap to choose</span></span></div>
             </div>
-            <button type="button" class="btn primary box-add-btn" id="storeBoxAdd" data-box-add="1" data-t="boxAdd">Add selected box to pre-order</button>
+            <button type="button" class="btn primary box-add-btn" id="storeBoxAdd" data-box-add="1" data-t="boxAdd">Add selected box to bag</button>
             <p class="box-add-status" id="storeBoxStatus" role="status" aria-live="polite"></p>
-            <p class="muted small box-pick-note" data-t="boxPick">Choose the box size for your pre-order. Shipping cost and delivery time are confirmed on pre-order.</p>
+            <p class="muted small box-pick-note" data-t="boxPick">Choose the box size for your bags. Your delivery address is collected at Stripe Checkout. A shipping fee is not added inside Stripe Checkout yet.</p>
           </div>
         </div>
       </div>
@@ -123,17 +124,18 @@
 
     <section class="wrap preorder" id="preorder" aria-labelledby="preorderTitle">
       <div class="glass panel tray">
-        <h2 id="preorderTitle" data-t="trayTitle">Your pre-order</h2>
+        <h2 id="preorderTitle" data-t="trayTitle">Your bag</h2>
         <div id="trayLines" class="tray-lines"></div>
         <div id="trayShipBox" class="tray-box" hidden></div>
         <dl class="breakdown" id="breakdown"></dl>
+        <div id="stripeCheckout" class="stripe-checkout" aria-live="polite"></div>
         <p class="tray-transit"><span class="transit" id="trayTransit"></span></p>
 
         <div class="gift">
           <label class="switch">
             <input type="checkbox" id="giftToggle">
             <span class="switch-ui" aria-hidden="true"></span>
-            <span class="switch-label"><strong data-t="giftTitle">Gift from Finland</strong><small data-t="giftSub">Mark this pre-order as a gift sent from Finland</small></span>
+            <span class="switch-label"><strong data-t="giftTitle">Gift from Finland</strong><small data-t="giftSub">Mark this bag as a gift sent from Finland</small></span>
           </label>
           <div class="gift-fields" id="giftFields" hidden>
             <div class="field">
@@ -159,8 +161,8 @@
       </div>
 
       <div class="glass panel form-panel">
-        <h2 data-t="formTitle">Pre-order reservation</h2>
-        <p class="muted" data-t="formLead">Reserve your bags with no obligation and no payment. We confirm price, delivery and payment with you by email before anything is ordered.</p>
+        <h2 data-t="formTitle">Questions about your order</h2>
+        <p class="muted" data-t="formLead">You can pay securely with Stripe from your bag. If you prefer to ask us first, send your details by email to info@smartcafe.fi or WhatsApp +358 41 312 7330.</p>
 
         <form id="reserveForm" novalidate>
           <div class="field">
@@ -191,17 +193,17 @@
             </div>
           </div>
           <p class="err" id="eTray" hidden></p>
-          <p class="privacy-note" data-t="privacyNote">Your details are used only to confirm your pre-order. Nothing is charged.</p>
-          <button class="btn primary" type="submit" id="reserveBtn" data-t="reserveBtn">Reserve pre-order</button>
+          <p class="privacy-note" data-t="privacyNote">Your details are used only to answer your order question. Payment is completed on Stripe Checkout.</p>
+          <button class="btn primary" type="submit" id="reserveBtn" data-t="reserveBtn">Send order question</button>
         </form>
 
         <div class="confirm glass" id="confirm" hidden tabindex="-1" aria-live="polite">
-          <h3 data-t="confirmTitle">Your pre-order reservation summary</h3>
-          <p class="muted" data-t="confirmLead">Nothing has been charged and no order has been placed yet. Send the summary to us by email, or copy it and send it later.</p>
+          <h3 data-t="confirmTitle">Your order question summary</h3>
+          <p class="muted" data-t="confirmLead">This email question does not place an order and does not charge you. To buy, use Pay with Stripe in your bag. Send the summary by email, or copy it and send it later.</p>
           <pre id="summaryText" class="summary"></pre>
           <div class="confirm-actions">
             <a class="btn primary" id="mailtoBtn" href="mailto:info@smartcafe.fi" data-t="sendEmail">Send by email</a>
-            <button class="btn ghost" type="button" id="copyBtn" data-t="copyBtn">Copy Pre-Order Summary</button>
+            <button class="btn ghost" type="button" id="copyBtn" data-t="copyBtn">Copy order question</button>
           </div>
           <p class="copy-status" id="copyStatus" role="status"></p>
         </div>
@@ -223,7 +225,7 @@
           <div class="pay-group">
             <h3 class="pay-group-title" data-t="payWorldTitle">Worldwide</h3>
             <ul class="pay-list">
-              <li><strong>Stripe</strong> <span class="pay-desc" data-t="payStripeDesc">Global Visa and Mastercard, Apple Pay and Google Pay</span> <span class="pill" data-t="payPending">Checkout activation pending</span></li>
+              <li><strong>Stripe</strong> <span class="pay-desc" data-t="payStripeDesc">Global Visa and Mastercard, Apple Pay and Google Pay</span> <span class="pill" data-t="stripeLive">Stripe — Live now</span></li>
               <li><strong>PayPal Business</strong> <span class="pay-desc" data-t="payPaypalDesc">International checkout</span> <span class="pill" data-t="payPaypal">Opens as soon as PayPal Business checkout verification is complete</span></li>
             </ul>
           </div>
@@ -231,7 +233,7 @@
         <ul class="pay-chips" aria-label="Payment methods / Maksutavat">
           <li>Paytrail</li><li>Stripe</li><li>PayPal Business</li><li>Apple Pay</li><li>Google Pay</li><li>MobilePay</li><li data-t="payCards">Visa &amp; Mastercard</li>
         </ul>
-        <p class="muted" data-t="payNote">Until online payment opens, pre-order reservations are free of charge and without obligation. Nothing is charged.</p>
+        <p class="muted" data-t="payNote">Stripe checkout is live. Paytrail and PayPal Business are not available yet.</p>
       </div>
     </section>
 
@@ -245,12 +247,12 @@
           </div>
           <div>
             <h3 data-t="wdTitle">14-day right of withdrawal</h3>
-            <p data-t="wdText">A pre-order reservation is not a purchase and does not bind you. When online sales open, consumers have a 14-day right of withdrawal under EU and Finnish consumer law for distance contracts. You can send a withdrawal request to us at any time.</p>
+            <p data-t="wdText">Consumers have a 14-day right of withdrawal from receiving the goods. For hygiene reasons, the right of withdrawal does not apply to sealed coffee bags that have been unsealed after delivery. This does not affect your rights if goods are faulty or damaged.</p>
             <a class="btn ghost small" id="withdrawLink" href="mailto:info@smartcafe.fi" data-t="wdLink">Withdrawal request</a>
           </div>
           <div>
             <h3 data-t="privTitle">Privacy</h3>
-            <p data-t="privText">The details you enter (name, email, country, delivery city and postal code) are used only to confirm your pre-order. This page does not send your details to any server; the summary is created in your browser and sent only if you choose to email it.</p>
+            <p data-t="privText">The details you enter (name, email, country, delivery city and postal code) are used only to answer your order question. This page does not send your details to any server; the summary is created in your browser and sent only if you choose to email it. Payment details are entered on Stripe Checkout.</p>
             <a href="../#legal" data-t="privLink">Privacy Policy on smartcafe.fi</a>
           </div>
         </div>
@@ -274,10 +276,10 @@
   </button>
   <div id="lumiPanel" class="panel" hidden></div>
 
-  <script src="../i18n-global.js?v=35"></script>
+  <script src="../i18n-global.js?v=37"></script>
   <script src="../lumi-brain.js?v=38" defer></script>
   <script src="../live-lumi.js?v=37" defer></script>
-  <script src="store.js?v=35" defer></script>
-  <script src="../sc-analytics.js?v=35" defer></script>
+  <script src="store.js?v=37" defer></script>
+  <script src="../sc-analytics.js?v=37" defer></script>
 </body>
 </html>
