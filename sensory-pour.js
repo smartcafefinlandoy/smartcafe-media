@@ -64,20 +64,50 @@
 
   /* Video slot */
   var userPaused = false;
+  function primeVideo() {
+    if (!video) return;
+    video.muted = true; video.defaultMuted = true;
+    video.setAttribute("muted", "");
+    video.playsInline = true;
+    video.setAttribute("playsinline", "");
+    video.setAttribute("webkit-playsinline", "");
+  }
+  function frameReady() {
+    return !!(video && video.readyState >= 2 && video.videoWidth > 0 && video.currentTime > 0 && !video.error);
+  }
+  function syncPoster() {
+    if (!video) return;
+    if (frameReady()) video.classList.add("is-ready");
+    else video.classList.remove("is-ready");
+  }
+  function tryPlay() {
+    if (!video || reduced || userPaused) return;
+    primeVideo();
+    var q = video.play();
+    if (q && q.catch) q.catch(function () { syncPoster(); });
+  }
   if (video) {
-    video.muted = true; video.defaultMuted = true; video.setAttribute("muted", "");
-    if (reduced) { video.removeAttribute("autoplay"); video.pause(); }
-    else { var p = video.play(); if (p && p.catch) p.catch(function () {}); }
+    primeVideo();
+    if (reduced) { video.removeAttribute("autoplay"); video.pause(); syncPoster(); }
+    else tryPlay();
+    ["loadeddata", "canplay", "playing", "timeupdate", "seeked"].forEach(function (ev) {
+      video.addEventListener(ev, function () { syncPoster(); if (ev === "loadeddata" || ev === "canplay") tryPlay(); });
+    });
+    video.addEventListener("error", syncPoster);
+    var unlock = function () { tryPlay(); };
+    ["touchstart", "pointerdown", "scroll"].forEach(function (ev) {
+      window.addEventListener(ev, unlock, { passive: true });
+    });
     video.addEventListener("play", renderText); video.addEventListener("pause", renderText);
     if (toggle) toggle.addEventListener("click", function () {
-      if (video.paused) { userPaused = false; var q = video.play(); if (q && q.catch) q.catch(function () {}); }
+      if (video.paused) { userPaused = false; primeVideo(); var q = video.play(); if (q && q.catch) q.catch(function () { syncPoster(); }); }
       else { userPaused = true; video.pause(); }
     });
     if ("IntersectionObserver" in window) {
       new IntersectionObserver(function (entries) {
         entries.forEach(function (en) {
           if (!en.isIntersecting) { if (!video.paused) video.pause(); }
-          else if (!reduced && !userPaused && video.paused) { var q = video.play(); if (q && q.catch) q.catch(function () {}); }
+          else if (!reduced && !userPaused && video.paused) { tryPlay(); }
         });
       }, { threshold: 0.15 }).observe(video);
     }

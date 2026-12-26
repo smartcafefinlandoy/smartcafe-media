@@ -1,4 +1,4 @@
-const CACHE = "smart-cafe-v38-pr42-lumi-brain-v1";
+const CACHE = "smartcafe-v20261226-sensory-fix";
 const SHELL = [
   "./",
   "./index.html",
@@ -43,7 +43,16 @@ function isFreshAsset(req) {
   if (dest === "document" || dest === "script" || dest === "style") return true;
   var path = new URL(req.url).pathname;
   if (/lumi-brain\.js$|live-lumi\.js$|sc-analytics\.js$/.test(path)) return true;
-  return /\.(?:html|js|css|webmanifest)$/.test(path);
+  return /\.(?:html|js|css|json|webmanifest)$/.test(path);
+}
+
+function isMediaBypass(req) {
+  if (req.headers && req.headers.has("range")) return true;
+  var dest = req.destination;
+  if (dest === "video" || dest === "audio") return true;
+  var path = new URL(req.url).pathname;
+  if (path.indexOf("/assets/video/") !== -1) return true;
+  return /\.(?:mp4|webm|m4v|mov|mp3|m4a)$/i.test(path);
 }
 
 self.addEventListener("install", function (event) {
@@ -62,13 +71,14 @@ self.addEventListener("activate", function (event) {
 self.addEventListener("fetch", function (event) {
   var req = event.request;
   if (req.method !== "GET") return;
+  if (isMediaBypass(req)) return;
   var url = req.url;
   if (url.indexOf(self.location.origin) !== 0 && url.indexOf("cdn.jsdelivr.net") === -1) return;
 
   if (isFreshAsset(req)) {
     event.respondWith(
-      fetch(req).then(function (res) {
-        if (res && res.ok) {
+      fetch(req, { cache: "no-store" }).then(function (res) {
+        if (res && res.ok && res.status === 200) {
           var copy = res.clone();
           caches.open(CACHE).then(function (cache) { cache.put(req, copy); });
         }
@@ -81,7 +91,7 @@ self.addEventListener("fetch", function (event) {
   event.respondWith(
     caches.match(req).then(function (hit) {
       var fetchPromise = fetch(req).then(function (res) {
-        if (res && res.ok) {
+        if (res && res.ok && res.status === 200) {
           var copy = res.clone();
           caches.open(CACHE).then(function (cache) { cache.put(req, copy); });
         }

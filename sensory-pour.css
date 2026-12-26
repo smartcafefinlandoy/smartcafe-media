@@ -18,16 +18,14 @@ html[lang="fi"] .sensory-pour .sp-en, html:not([lang="fi"]) .sensory-pour .sp-fi
 .sensory-pour .sp-mode:focus-visible, .sensory-pour .sp-toggle:focus-visible { outline: 2px solid var(--sp-accent); outline-offset: 2px; }
 .sensory-pour .sp-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 20px; align-items: stretch; }
 .sensory-pour .sp-cinema { position: relative; margin: 0; border-radius: 22px; overflow: hidden; border: 1px solid rgba(255,255,255,.12); background: #05070b; aspect-ratio: 16 / 9; }
-.sensory-pour .sp-video { display: block; width: 100%; height: 100%; object-fit: cover; background: #05070b; }
-/* Pink mode: shift the clip's turquoise studio light to Sakura Pink (printed cup logo stays brand artwork) */
-.sensory-pour .sp-cinema::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 7%; z-index: 1; pointer-events: none; opacity: 0; background: linear-gradient(90deg, rgba(255,111,165,.92), rgba(255,111,165,.55) 45%, rgba(255,111,165,0)); }
-html[data-theme="pink"] .sensory-pour .sp-cinema::before { opacity: 1; }
-html[data-theme="pink"] .sensory-pour .sp-cinema::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5.5%; z-index: 1; pointer-events: none; backdrop-filter: grayscale(1) sepia(1) hue-rotate(285deg) saturate(4) brightness(1.05); -webkit-backdrop-filter: grayscale(1) sepia(1) hue-rotate(285deg) saturate(4) brightness(1.05); mask-image: linear-gradient(90deg, #000 60%, transparent); -webkit-mask-image: linear-gradient(90deg, #000 60%, transparent); }
+.sensory-pour .sp-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; z-index: 0; background: #05070b; }
+.sensory-pour .sp-video { position: relative; z-index: 1; display: block; width: 100%; height: 100%; object-fit: cover; background: transparent; opacity: 0; transition: opacity .25s ease; }
+.sensory-pour .sp-video.is-ready { opacity: 1; }
 .sensory-pour .sp-toggle { position: absolute; left: 12px; bottom: 12px; z-index: 2; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--sp-accent-line); background: rgba(6,9,14,.62); color: #fff; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 .sensory-pour .sp-toggle .sp-ico { width: 12px; height: 12px; display: inline-block; }
 .sensory-pour .sp-toggle[data-playing="true"] .sp-ico { border-left: 4px solid #fff; border-right: 4px solid #fff; }
 .sensory-pour .sp-toggle[data-playing="false"] .sp-ico { border-left: 11px solid #fff; border-top: 6px solid transparent; border-bottom: 6px solid transparent; height: 0; }
-.sensory-pour .sp-stage { position: relative; border-radius: 22px; overflow: hidden; border: 1px solid rgba(255,255,255,.12); background: radial-gradient(120% 90% at 50% 0%, rgba(255,255,255,.05), transparent 60%), #06090e; min-height: 260px; touch-action: pan-y; cursor: crosshair; }
+.sensory-pour .sp-stage { position: relative; width: 100%; justify-self: stretch; border-radius: 22px; overflow: hidden; border: 1px solid rgba(255,255,255,.12); background: radial-gradient(120% 90% at 50% 0%, rgba(255,255,255,.05), transparent 60%), #06090e; min-height: 260px; touch-action: pan-y; cursor: crosshair; }
 .sensory-pour .sp-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .sensory-pour .sp-floor { position: absolute; left: 0; right: 0; bottom: 0; height: 22%; background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.015) 60%, rgba(0,0,0,.25)); border-top: 1px solid rgba(255,255,255,.14); box-shadow: inset 0 10px 24px rgba(255,255,255,.025); pointer-events: none; }
 .sensory-pour .sp-cups { position: absolute; left: 0; right: 0; bottom: 13.5%; z-index: 1; display: flex; justify-content: center; align-items: flex-end; gap: 6%; pointer-events: none; }
@@ -47,4 +45,4 @@ html[data-theme="pink"] .sensory-pour .sp-cinema::after { content: ""; position:
   .sensory-pour .sp-modes { padding-right: 0; }
 }
 @media (max-width: 520px) { .sensory-pour .sp-card { padding: 20px 84px 20px 16px; border-radius: 22px; } .sensory-pour .sp-mode { font-size: 13px; padding: 9px 13px; } .sensory-pour .sp-cup img { height: 118px; } }
-@media (prefers-reduced-motion: reduce) { .sensory-pour .sp-cup { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .sensory-pour .sp-cup { transition: none; } .sensory-pour .sp-video { transition: none; } }
