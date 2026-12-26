@@ -886,8 +886,8 @@
         bags: [],
         chips: fallbackChips(lang),
         text: fi
-          ? "Hei, olen Lumi Smart Cafesta, maailman onnellisimmasta maasta, Suomesta. Kysy minulta 30 juomastamme, kahvipusseista, toimituslaatikoista, maksutavoista tai pyydä minua suosittelemaan juomaa!"
-          : "Hi, I am Lumi from Smart Café, from the happiest country in the world, Finland. Ask me about our 30 planned drinks, matte-black coffee pouches, shipping boxes, payments, or let me recommend a drink for you!"
+          ? "Hei, olen Lumi Smart Cafésta, maailman onnellisimmasta maasta, Suomesta. Kysy minulta 30 juomastamme, kahvipusseista, toimituslaatikoista, maksutavoista tai pyydä minua suosittelemaan juomaa!"
+          : "Hi, I'm Lumi from Smart Café, from the happiest country in the world, Finland. Ask me about our 30 planned drinks, matte-black coffee pouches, shipping boxes, payments, or let me recommend a drink for you!"
       };
     }
     if (hasWord(q, "thank|thanks|kiitos|kiitti")) {
@@ -917,7 +917,7 @@
 
   /* ---------- Unified Voice & Speech Recognition Helpers ---------- */
   var BLOCK_VOICE = /(child|kid|kids|baby|toddler|cartoon|chipmunk|novelty|whisper|bells|boing|bubbles|cellos|deranged|good news|bad news|hysterical|organ|trinoids|zarvox|albert|bahh|fred|junior|kathy|princess|ralph|superstar|wobble|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|jester)/i;
-  var FEMALE_HINT = /(samantha|victoria|karen|moira|tessa|serena|kate|allison|ava|zoe|susan|aria|jenny|sara|emma|olivia|nora|satu|sanna|helena|sofia|female|woman|google uk english female|google us english)/i;
+  var FEMALE_HINT = /(samantha|victoria|karen|moira|tessa|serena|kate|allison|ava|zoe|susan|aria|jenny|sara|emma|olivia|nora|satu|heidi|sanna|helena|sofia|female|woman|google uk english female|google us english)/i;
   var MALE_HINT = /(daniel|alex|arthur|oliver|aaron|tom|gordon|lee|rishi|guy|davis|ryan|matthew|andrew|christopher|mikko|harri|onni|male|man|google uk english male)/i;
 
   var _srSupport = null;
@@ -1019,8 +1019,8 @@
       var v = pickAdultVoice(lang, side);
       if (v) u.voice = v;
       /* PR #34 Muse voice: slower, clearer, warm adult delivery */
-      u.pitch = side === "pink" ? 1.04 : 0.95;
-      u.rate = lang === "fi" ? 0.91 : 0.90;
+      u.pitch = side === "pink" ? 1.15 : 0.90;
+      u.rate = 0.92;
       u.onstart = function () { if (opts.onStart) opts.onStart(); };
       u.onboundary = function () { if (opts.onBoundary) opts.onBoundary(); };
       u.onend = function () { if (opts.onEnd) opts.onEnd(); };

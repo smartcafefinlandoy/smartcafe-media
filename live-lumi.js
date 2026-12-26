@@ -31,6 +31,7 @@
       ready: "Ready",
       listening: "Listening...",
       speaking: "Speaking...",
+      thinking: "Thinking…",
       pinkBtn: "Sakura Pink · Female",
       turqBtn: "Nordic Turquoise · Male",
       replay: "Intro",
@@ -52,7 +53,7 @@
       recSkip: "Skip",
       recAgain: "Start over",
       recOpenStore: "View in Store",
-      intro: "Hi, I am Lumi from Smart Café, from the happiest country in the world, Finland.",
+      intro: "Hi, I'm Lumi from Smart Café, from the happiest country in the world, Finland.",
       canvasFeatured: "Featured drinks",
       canvasMatches: "Matching drinks",
       canvasCount: function (n) { return n + (n === 1 ? " drink" : " drinks"); },
@@ -99,6 +100,7 @@
       ready: "Valmis",
       listening: "Kuuntelen...",
       speaking: "Puhun...",
+      thinking: "Mietin…",
       pinkBtn: "Sakura Pink · Nainen",
       turqBtn: "Nordic Turquoise · Mies",
       replay: "Esittely",
@@ -120,7 +122,7 @@
       recSkip: "Ohita",
       recAgain: "Aloita alusta",
       recOpenStore: "Katso kaupassa",
-      intro: "Hei, olen Lumi Smart Cafesta, maailman onnellisimmasta maasta, Suomesta.",
+      intro: "Hei, olen Lumi Smart Cafésta, maailman onnellisimmasta maasta, Suomesta.",
       canvasFeatured: "Suosikkijuomat",
       canvasMatches: "Sopivat juomat",
       canvasCount: function (n) { return n + (n === 1 ? " juoma" : " juomaa"); },
@@ -165,7 +167,7 @@
 
   /* Strictly natural adult voices: filter out novelty/baby/kids/cartoon/robot voices */
   var BLOCK_VOICE = /(child|kid|baby|junior|toddler|cartoon|chipmunk|novelty|whisper|bells|boing|bubbles|cellos|good news|bad news|hysterical|organ|trinoids|zarvox|albert|bahh|fred|ralph|superstar|wobble|jester|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley)/i;
-  var FEMALE_HINT = /(female|nainen|woman|samantha|karen|moira|tessa|fiona|victoria|zira|susan|serena|alice|anna|elsa|satu|noora|emma|ava|allison|kate|martha|stephanie|aria|jenny|sonia|libby)/i;
+  var FEMALE_HINT = /(female|nainen|woman|samantha|karen|moira|tessa|fiona|victoria|zira|susan|serena|alice|anna|heidi|elsa|satu|noora|emma|ava|allison|kate|martha|stephanie|aria|jenny|sonia|libby)/i;
   var MALE_HINT = /(male|mies|man\b|daniel|alex|oliver|thomas|arthur|gordon|david|mark|george|james|matti|onni|harri|ryan|guy|christopher|eric|roger|liam|brian)/i;
 
   var state = {
@@ -173,7 +175,9 @@
     lang: "en",
     side: "pink", /* pink = adult female, turquoise = adult male */
     muted: false,
-    mode: "idle", /* idle | listening | speaking */
+    mode: "idle", /* idle | listening | thinking | speaking */
+    thinkTimer: null,
+    thinkSeq: 0,
     activeChip: "",
     activeDrinks: ["pk", "21", "10", "30"],
     canvasIsMatches: false,
@@ -693,20 +697,31 @@
     state.subtitleIsIntro = state.subtitleWho === "lumi" && isIntroText(state.subtitle);
     subtitleTextEl.textContent = state.subtitle;
     subtitleEl.setAttribute("data-who", state.subtitleWho);
+    subtitleEl.classList.remove("is-interim");
     subtitleEl.hidden = !state.subtitle || state.phase !== "active";
   }
 
   function setInterim(text) {
     if (!subtitleEl) return;
     if (text) {
+      /* PR #39: live word-by-word caption — textContent only, never innerHTML */
       subtitleTextEl.textContent = text;
       subtitleEl.setAttribute("data-who", "interim");
+      subtitleEl.classList.add("is-interim");
       subtitleEl.hidden = state.phase !== "active";
     } else {
       subtitleTextEl.textContent = state.subtitle || "";
       subtitleEl.setAttribute("data-who", state.subtitleWho || "lumi");
+      subtitleEl.classList.remove("is-interim");
       subtitleEl.hidden = !state.subtitle || state.phase !== "active";
     }
+  }
+
+  /* PR #39: cancel a pending "Thinking" reply (Stop, End, close, mute, tab hide, new mic tap) */
+  function cancelThinking() {
+    state.thinkSeq = (state.thinkSeq || 0) + 1;
+    if (state.thinkTimer) { clearTimeout(state.thinkTimer); state.thinkTimer = null; }
+    if (subtitleEl) subtitleEl.classList.remove("is-thinking");
   }
 
   /* ---------- Voice, Instant Interrupt & Recognition ---------- */
@@ -715,11 +730,11 @@
     if (panel) panel.setAttribute("data-ll-state", m);
     var L = (COPY[state.lang] || COPY.en);
     if (statusText) {
-      statusText.textContent = m === "listening" ? L.listening : m === "speaking" ? L.speaking : L.ready;
+      statusText.textContent = m === "listening" ? L.listening : m === "thinking" ? (L.thinking || (state.lang === "fi" ? "Mietin…" : "Thinking…")) : m === "speaking" ? L.speaking : L.ready;
     }
     if (micBtn) micBtn.setAttribute("aria-pressed", m === "listening" ? "true" : "false");
     if (stopBtn) {
-      var showStop = (m === "listening" || m === "speaking" || state.talkingMode);
+      var showStop = (m === "listening" || m === "thinking" || m === "speaking" || state.talkingMode);
       stopBtn.hidden = !showStop;
       stopBtn.style.display = showStop ? "" : "none";
     }
@@ -762,6 +777,7 @@
   }
 
   function interruptAll(keepRecog) {
+    cancelThinking();
     if (state.speakTimer) {
       clearTimeout(state.speakTimer);
       state.speakTimer = null;
@@ -863,8 +879,8 @@
         var v = pickAdultVoice(lang, state.side);
         if (v) ut.voice = v;
         /* PR #34 Muse voice: slower, clearer, warm adult delivery */
-        ut.pitch = state.side === "pink" ? 1.04 : 0.95;
-        ut.rate = lang === "fi" ? 0.91 : 0.90;
+        ut.pitch = state.side === "pink" ? 1.15 : 0.90;
+        ut.rate = 0.92;
         ut.onstart = function () { setMode("speaking"); state.speakPulse = 0.9; };
         ut.onboundary = function () { state.speakPulse = 0.65 + Math.random() * 0.35; if (!speakDone) armSpeakTimer(); };
         ut.onend = ut.onerror = finishSpeak;
@@ -1010,22 +1026,33 @@
     };
     r.onresult = function (ev) {
       if (state.recog !== r) return;
+      /* PR #39: accumulate every final + interim piece from the start of this utterance */
       var interim = "";
       var finalTxt = "";
-      for (var i = ev.resultIndex; i < ev.results.length; i++) {
-        var tr = ev.results[i][0].transcript;
-        if (ev.results[i].isFinal) finalTxt += tr;
-        else interim += tr;
+      var join = function (a, b) {
+        a = String(a || ""); b = String(b || "");
+        if (!a) return b;
+        if (!b) return a;
+        return /\s$/.test(a) || /^\s/.test(b) ? a + b : a + " " + b;
+      };
+      for (var i = 0; i < ev.results.length; i++) {
+        var res = ev.results[i];
+        var tr = res && res[0] ? String(res[0].transcript || "") : "";
+        if (res && res.isFinal) finalTxt = join(finalTxt, tr);
+        else interim = join(interim, tr);
       }
-      setInterim(interim);
+      var liveCaption = join(finalTxt, interim).replace(/\s+/g, " ").trim();
       if (finalTxt.trim()) {
+        if (r.__llFinalHandled) return; /* one reply per utterance */
+        r.__llFinalHandled = true;
         state.silentTurns = 0;
-        setInterim("");
         state.recog = null;
         state.listening = false;
         state.micStarting = false;
         detachRecognition(r);
-        handlePrompt(finalTxt.trim(), "");
+        handlePrompt(finalTxt.replace(/\s+/g, " ").trim(), "");
+      } else if (liveCaption) {
+        setInterim(liveCaption);
       }
     };
     r.onerror = function (ev) {
@@ -1308,6 +1335,21 @@
     closeDrinkDetail();
     state.activeChip = chipId || "";
     renderChips();
+    /* PR #39: crisp Thinking state right after the final transcript / typed submit, before Lumi answers */
+    setInterim("");
+    setSubtitle(text, "user");
+    setMode("thinking");
+    if (subtitleEl) subtitleEl.classList.add("is-thinking");
+    var seq = state.thinkSeq;
+    state.thinkTimer = setTimeout(function () {
+      state.thinkTimer = null;
+      if (seq !== state.thinkSeq || !state.open) return;
+      if (subtitleEl) subtitleEl.classList.remove("is-thinking");
+      answerPrompt(text, chipId);
+    }, 450);
+  }
+
+  function answerPrompt(text, chipId) {
     var localRes = buildReply(text, chipId);
     if (LUMI_LIVE_ENDPOINT && !chipId) {
       setSubtitle(text, "user");
@@ -1778,7 +1820,7 @@
       });
     }
 
-    micBtn.addEventListener("click", startMic);
+    micBtn.addEventListener("click", function () { startMic(false); }); /* click event must not count as an auto-restart */
 
     formEl.addEventListener("submit", function (e) {
       e.preventDefault();
