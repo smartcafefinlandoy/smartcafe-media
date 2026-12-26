@@ -1,8 +1,10 @@
-const CACHE = "smartcafe-v20261226-still-editorial";
+const CACHE = "smartcafe-v20261226-menu-customizer";
 const SHELL = [
   "./",
   "./index.html",
   "./styles.css",
+  "./menu-customizer.css",
+  "./menu-customizer.js",
   "./verse.css",
   "./showcase.css",
   "./site-dark.css",

@@ -217,15 +217,18 @@ function start(){
   function layout(){
    W=hero.clientWidth;H=hero.clientHeight;mob=W<=760;var nav=navH(),ct=$("#scv-copy").offsetTop;
    var ch,base;
+   var wu=document.querySelector(".v10-walkup");
+   var topPad=nav;
+   if(wu){var wr=wu.getBoundingClientRect(),hr=hero.getBoundingClientRect();if(wr.height>0){topPad=Math.max(nav,(wr.bottom-hr.top)+14);}}
    if(mob){
-    var avail=Math.max(150,ct-nav-18);
-    ch=Math.min(avail*.86,W*.54,280);
-    base=nav+avail*.5+ch*.5;
+    var avail=Math.max(135,ct-topPad-12);
+    ch=Math.min(avail*.84,W*.50,245);
+    base=topPad+avail*.52+ch*.5;
    }else{
-    ch=Math.min(H*.56,W*.29,510);
-    base=H*.52+ch*.5;
+    ch=Math.min(H*.54,W*.28,480);
+    base=H*.50+ch*.5;
    }
-   geo={ch:ch,base:base,nav:nav};
+   geo={ch:ch,base:base,nav:nav,ct:ct};
    layers.forEach(function(l){l.im.style.height=ch+"px";l.w=ch*.62;l.cup.style.width=l.w+"px";});
    var h=$("#scv-halo");h.style.width=h.style.height=ch*1.28+"px";h.style.top=(base-ch*.5)+"px";
    var bw=layers[0].b.offsetWidth;$("#scv-pill").style.width=bw+"px";
@@ -240,7 +243,8 @@ function start(){
     l.bg.style.opacity=Math.max(0,1-ad*1.25);
     var wo=Math.max(0,1-ad*1.65);l.word.style.opacity=wo;
     l.word.style.transform="translate3d("+(-50+d*28)+"%,"+(-50)+"%,0) scale("+(1-ad*.1)+")";
-    var s=lerpA(SC,ad),op=lerpA(OP,ad),x=d*sp+(ad>1?sg*(ad-1)*sp*.2:0),y=geo.base-Math.pow(ad,1.35)*(mob?24:42);
+    var s=lerpA(SC,ad),op=lerpA(OP,ad),x=d*sp+(ad>1?sg*(ad-1)*sp*.2:0),y=geo.base-Math.pow(ad,1.35)*(mob?24:56);
+    if(!mob&&d<-0.35&&geo.ct){var maxY=geo.ct-28;if(y>maxY)y=maxY;}
     var bob=0;/* SCTL-63: grounded cups, zero bob */
     l.cup.style.opacity=op;l.cup.style.visibility=op<.02?"hidden":"visible";l.cup.style.zIndex=Math.round(100-ad*20);
     l.cup.style.transform="translate3d("+Math.round(W/2+x-l.w/2)+"px,"+Math.round(y-geo.ch)+"px,0) scale("+s+")";/* SCTL-63: no bob, no pointer tilt */
