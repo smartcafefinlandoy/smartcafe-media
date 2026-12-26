@@ -8,7 +8,7 @@
       title: "Lumi · Smart Café",
       pink: "Sakura Pink · Female", turq: "Nordic Turquoise · Male",
       start: "Start conversation",
-      intro: "Hi, I am Lumi from Smart Café, from the happiest country in the world, Finland.",
+      intro: "Hi, I'm Lumi from Smart Café, from the happiest country in the world, Finland.",
       voice: "Voice", menu: "Menu", type: "Type", end: "End", talk: "Talk to Lumi", stop: "Stop", listen: "Listen", recSkip: "Skip", recOpenStore: "Open Store", recOpenMenu: "View details",
       mute: "Mute Lumi's voice", unmute: "Unmute Lumi's voice",
       placeholder: "Ask Lumi about coffee, bags or brewing…", send: "Send",
@@ -41,7 +41,7 @@
       title: "Lumi · Smart Café",
       pink: "Sakura Pink · Nainen", turq: "Nordic Turquoise · Mies",
       start: "Aloita keskustelu",
-      intro: "Hei, olen Lumi Smart Cafesta, maailman onnellisimmasta maasta, Suomesta.",
+      intro: "Hei, olen Lumi Smart Cafésta, maailman onnellisimmasta maasta, Suomesta.",
       voice: "Ääni", menu: "Valikko", type: "Kirjoita", end: "Lopeta", talk: "Puhu Lumille", stop: "Lopeta", listen: "Kuuntele", recSkip: "Ohita", recOpenStore: "Avaa kauppa", recOpenMenu: "Katso tiedot",
       mute: "Mykistä Lumin ääni", unmute: "Poista Lumin äänen mykistys",
       placeholder: "Kysy Lumilta kahvista, pusseista tai valmistuksesta…", send: "Lähetä",
@@ -211,7 +211,8 @@
     st.lastSpokenLang = lg;
     var B = window.SCLumiBrain;
     var hasTTS = B ? B.hasSpeechSynthesis() : !!(window.speechSynthesis && typeof window.SpeechSynthesisUtterance === "function");
-    if (st.muted || !text || !hasTTS) {
+    var neuralOk = !!(B && typeof B.neuralKeyFor === "function" && B.neuralKeyFor(text, lg));
+    if (st.muted || !text || (!hasTTS && !neuralOk)) {
       setMode("idle");
       return;
     }
@@ -391,7 +392,7 @@
 
   function endCall() {
     stopMic();
-    if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+    if (window.SCLumiBrain && typeof window.SCLumiBrain.stopSpeech === "function") { try { window.SCLumiBrain.stopSpeech(); } catch (e) {} } if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
     if (st.speakTimer) { clearTimeout(st.speakTimer); st.speakTimer = null; }
     st.started = false; st.menuOpen = false; st.typeOpen = false;
     $("lfWelcome").hidden = false;
@@ -506,7 +507,7 @@
     } else if (st.listening || st.recog) { return; }
     /* Cancel any active speech synchronously before rec.start() to avoid an audio-session conflict */
     if (st.speakTimer) { clearTimeout(st.speakTimer); st.speakTimer = null; }
-    if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+    if (window.SCLumiBrain && typeof window.SCLumiBrain.stopSpeech === "function") { try { window.SCLumiBrain.stopSpeech(); } catch (e) {} } if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
     try {
       var amb = window.SCAmbientMusic && window.SCAmbientMusic.audio;
       if (amb && !amb.paused) amb.pause();
@@ -607,7 +608,7 @@
     $("lfTypeBtn").addEventListener("click", function () { setType(!st.typeOpen, true); });
     $("lfMute").addEventListener("click", function () {
       st.muted = !st.muted;
-      if (st.muted && window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+      if (window.SCLumiBrain && typeof window.SCLumiBrain.stopSpeech === "function") { try { window.SCLumiBrain.stopSpeech(); } catch (e) {} } if (st.muted && window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
       refresh();
     });
     document.querySelectorAll("#lfCard .lf-side-btn").forEach(function (b) { b.addEventListener("click", function () { setPersona(b.dataset.persona); }); });

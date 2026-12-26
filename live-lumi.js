@@ -681,7 +681,7 @@
 
   function redactBlockedDisplay(text) {
     var s = String(text == null ? "" : text);
-    var blocked = /hi[\s-]*dolphin|cofe\+|lumi\s+ai|ai\s+barista|patrick\s+peter|\bpatrick\b|\bpeter\b|fi22|kartanonvoudintie|smartcafefinlandoy@gmail\.com/i.test(s) || new RegExp("gr" + "ok\\s*bot", "i").test(s);
+    var blocked = /lumi\s+ai|ai\s+barista/i.test(s) || /\bFI\d{2}(?:\s?\d{4}){3}\s?\d{2}\b/i.test(s) || /\b\d{4}\s\d{4}\s\d{4}\s\d{2,4}\b/.test(s) || /\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){3,7}(?:\s?[A-Z0-9]{1,4})?\b/.test(s) || /[a-z0-9._%+-]+@gmail\.com/i.test(s);
     if (blocked) {
       return state.lang === "fi"
         ? "Autan mielelläni Smart Cafén asioissa."
@@ -785,6 +785,9 @@
     if (window.SCLumiVoice && window.SCLumiVoice.stop) {
       try { window.SCLumiVoice.stop(); } catch (e) {}
     }
+    if (window.SCLumiBrain && typeof window.SCLumiBrain.stopSpeech === "function") {
+      try { window.SCLumiBrain.stopSpeech(); } catch (e) {}
+    }
     if (window.speechSynthesis) {
       try { window.speechSynthesis.cancel(); } catch (e) {}
     }
@@ -835,7 +838,8 @@
     state.lastSpokenLang = lang;
     var B = window.SCLumiBrain;
     var hasTTS = B ? B.hasSpeechSynthesis() : !!(window.speechSynthesis && typeof window.SpeechSynthesisUtterance === "function");
-    if (state.muted || !text || !hasTTS) {
+    var neuralOk = !!(B && typeof B.neuralKeyFor === "function" && B.neuralKeyFor(text, lang));
+    if (state.muted || !text || (!hasTTS && !neuralOk)) {
       setMode("idle");
       return;
     }
@@ -974,6 +978,9 @@
     }
     if (window.SCLumiVoice && window.SCLumiVoice.stop) {
       try { window.SCLumiVoice.stop(); } catch (e) {}
+    }
+    if (window.SCLumiBrain && typeof window.SCLumiBrain.stopSpeech === "function") {
+      try { window.SCLumiBrain.stopSpeech(); } catch (e) {}
     }
     if (window.speechSynthesis) {
       try { window.speechSynthesis.cancel(); } catch (e) {}
