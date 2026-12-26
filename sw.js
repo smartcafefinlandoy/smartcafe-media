@@ -1,4 +1,4 @@
-const CACHE = "smartcafe-v20261226-theme-instant";
+const CACHE = "smartcafe-v20261226-still-editorial";
 const SHELL = [
   "./",
   "./index.html",

@@ -1,0 +1,58 @@
+/* SCTL-63 (2026-12-26): Still-drink + editorial alignment. Zero artificial drink motion.
+   Keeps the locked theme split: deep dark spatial canvas, Nordic Turquoise #00C9D2, Sakura Pink #FF6FA5. */
+
+/* Homepage hero: grounded cups, warm natural studio light, real contact shadow, no drifting sprites */
+.scv .floats { display: none !important; }
+.scv .cup { will-change: auto; }
+.scv .cup img { animation: none !important; }
+.scv .cup::before {
+  left: 2%; right: -6%; bottom: -3.2%; height: 8.5%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, .74), rgba(46, 28, 16, .40) 52%, transparent 78%);
+}
+.scv .cup::after {
+  content: ""; position: absolute; left: -22%; right: -22%; bottom: -9%; height: 16%; border-radius: 50%; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(255, 214, 170, .16), rgba(214, 170, 124, .06) 50%, transparent 74%);
+}
+.scv .bg {
+  background:
+    radial-gradient(ellipse 30% 26% at 50% 62%, rgba(255, 214, 170, .14) 0, transparent 100%),
+    radial-gradient(ellipse 34% 44% at 50% 47%, var(--g) 0, transparent 100%),
+    radial-gradient(ellipse 85% 95% at 50% 44%, var(--a) 0, var(--m) 48%, var(--b) 100%);
+}
+/* Editorial typography hierarchy */
+.scv h1 { font-weight: 850; letter-spacing: -.032em; line-height: .98; }
+.scv .idx { letter-spacing: .14em; text-transform: uppercase; font-size: 12.5px; }
+.scv .idx b { letter-spacing: 0; }
+.scv .notes h2 { letter-spacing: .16em; text-transform: uppercase; font-size: 12px; }
+.scv .tilt { display: none !important; }
+
+/* Sakura petals stay part of the Pink theme, but never drift across the hero drink cups */
+html[data-theme="pink"] body.sc-drinks-inview .petals { opacity: 0 !important; visibility: hidden !important; }
+
+/* /app/: grounded cups, no pointer tilt, detail view by subtle fade instead of 3D flip */
+.hero-showcase .cup-stage { transform: none !important; transition: border-color .25s ease, box-shadow .25s ease; }
+.drink-card.drink-flip { perspective: none; }
+.drink-flip-inner,
+.drink-card.drink-flip .drink-flip-inner,
+.drink-card.drink-flip.is-flipped .drink-flip-inner {
+  transform: none !important; -webkit-transform: none !important; transform-style: flat; -webkit-transform-style: flat; transition: none !important;
+}
+.drink-card.drink-flip .drink-face,
+.drink-card.drink-flip .drink-face-front,
+.drink-card.drink-flip .drink-face-back,
+.drink-card.drink-flip.is-flipped .drink-face-front,
+.drink-card.drink-flip.is-flipped .drink-face-back {
+  transform: none !important; -webkit-transform: none !important;
+  -webkit-backface-visibility: visible; backface-visibility: visible;
+  transition: opacity .18s ease, visibility 0s linear 0s !important;
+}
+.drink-card.drink-flip .drink-face-back { opacity: 0; visibility: hidden; }
+.drink-card.drink-flip.is-flipped .drink-face-back { opacity: 1; visibility: visible; }
+.brew-ring { animation: none !important; }
+
+/* /store/: editorial hierarchy and still product-row rhythm (prices, Payment Links, back view and S/M/L box selector untouched) */
+.store-page .hero h1, body .hero h1 { letter-spacing: -.032em; }
+.store-page .panel h2, .store-page .brew-card h2, .store-page .ship-head h2 { letter-spacing: -.02em; font-weight: 800; }
+
+/* Petals never drift across drink cups anywhere on /, /app/ or /store/ (menu cards, sensory stage, app cups) */
+html[data-theme="pink"] body.sc-drinks-inview .petals { opacity: 0 !important; visibility: hidden !important; }

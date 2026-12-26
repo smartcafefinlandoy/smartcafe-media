@@ -941,3 +941,6 @@ html[data-theme="pink"] .pay-hook .pay-chips span { border-color: rgba(255, 148,
   #view-store .shop-grid .shop-actions > * { padding-left: 1px; padding-right: 1px; font-size: 11px; letter-spacing: -0.02em; }
   #view-store .shop-grid .shop-grind-btn { font-size: 11px; padding-left: 2px; padding-right: 2px; letter-spacing: -0.01em; }
 }
+
+/* SCTL-63 (2026-12-26): brew ring stays still around the cups */
+.brew-ring { animation: none !important; }
