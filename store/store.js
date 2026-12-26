@@ -603,7 +603,8 @@
 
   function controls(p) {
     var pick = picks[p.id] || (picks[p.id] = { grind: "beans", qty: 1 });
-    return '<p class="price" data-price-sku="' + esc(p.id) + '">' + esc(money(p.priceCents)) + '</p>' +
+    var vatShort = isWorld() ? t("vatExport") : (lang === "fi" ? "sis. ALV 13,5 %" : "VAT included");
+    return '<div class="price-row"><p class="price" data-price-sku="' + esc(p.id) + '">' + esc(money(p.priceCents)) + '</p><span class="price-vat-inline">' + esc(vatShort) + '</span></div>' +
       '<p class="vat">' + esc(cardVat()) + '</p>' +
       '<div><span class="opt-label" id="gl-' + p.id + '">' + esc(t("grind")) + '</span>' +
       '<div class="opts" role="group" aria-labelledby="gl-' + p.id + '">' +
