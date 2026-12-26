@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://smartcafe.fi/</loc>
+  </url>
+  <url>
+    <loc>https://smartcafe.fi/app/</loc>
+  </url>
+  <url>
+    <loc>https://smartcafe.fi/store/</loc>
+  </url>
+  <url>
+    <loc>https://smartcafe.fi/toimistokahvi-helsinki/</loc>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://smartcafe.fi/toimistokahvi-helsinki/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://smartcafe.fi/en/office-coffee-helsinki/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://smartcafe.fi/toimistokahvi-helsinki/"/>
+  </url>
+  <url>
+    <loc>https://smartcafe.fi/en/office-coffee-helsinki/</loc>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://smartcafe.fi/toimistokahvi-helsinki/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://smartcafe.fi/en/office-coffee-helsinki/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://smartcafe.fi/toimistokahvi-helsinki/"/>
+  </url>
+  <url>
+    <loc>https://smartcafe.fi/erikoiskahvi-toimistoon/</loc>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://smartcafe.fi/erikoiskahvi-toimistoon/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://smartcafe.fi/en/specialty-coffee-for-the-office/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://smartcafe.fi/erikoiskahvi-toimistoon/"/>
+  </url>
+  <url>
+    <loc>https://smartcafe.fi/en/specialty-coffee-for-the-office/</loc>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://smartcafe.fi/erikoiskahvi-toimistoon/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://smartcafe.fi/en/specialty-coffee-for-the-office/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://smartcafe.fi/erikoiskahvi-toimistoon/"/>
+  </url>
+  <url>
+    <loc>https://smartcafe.fi/kahvipavut-toimistoon/</loc>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://smartcafe.fi/kahvipavut-toimistoon/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://smartcafe.fi/en/coffee-beans-for-the-office/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://smartcafe.fi/kahvipavut-toimistoon/"/>
+  </url>
+  <url>
+    <loc>https://smartcafe.fi/en/coffee-beans-for-the-office/</loc>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://smartcafe.fi/kahvipavut-toimistoon/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://smartcafe.fi/en/coffee-beans-for-the-office/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://smartcafe.fi/kahvipavut-toimistoon/"/>
+  </url>
+  <url>
+    <loc>https://smartcafe.fi/kahvitilaus-toimistoon/</loc>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://smartcafe.fi/kahvitilaus-toimistoon/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://smartcafe.fi/en/office-coffee-order/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://smartcafe.fi/kahvitilaus-toimistoon/"/>
+  </url>
+  <url>
+    <loc>https://smartcafe.fi/en/office-coffee-order/</loc>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://smartcafe.fi/kahvitilaus-toimistoon/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://smartcafe.fi/en/office-coffee-order/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://smartcafe.fi/kahvitilaus-toimistoon/"/>
+  </url>
+  <url>
+    <loc>https://smartcafe.fi/yrityslahja-kahvi/</loc>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://smartcafe.fi/yrityslahja-kahvi/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://smartcafe.fi/en/corporate-coffee-gifts-finland/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://smartcafe.fi/yrityslahja-kahvi/"/>
+  </url>
+  <url>
+    <loc>https://smartcafe.fi/en/corporate-coffee-gifts-finland/</loc>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://smartcafe.fi/yrityslahja-kahvi/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://smartcafe.fi/en/corporate-coffee-gifts-finland/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://smartcafe.fi/yrityslahja-kahvi/"/>
+  </url>
+</urlset>
