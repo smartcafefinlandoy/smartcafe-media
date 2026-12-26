@@ -1,10 +1,12 @@
-const CACHE = "smartcafe-v20261226-app-lumi-cards";
+const CACHE = "smartcafe-v20261226-sensory-day-night";
 const SHELL = [
   "./",
   "./index.html",
   "./styles.css",
   "./menu-customizer.css",
   "./menu-customizer.js",
+  "./sensory-experience.css",
+  "./sensory-experience.js",
   "./verse.css",
   "./showcase.css",
   "./site-dark.css",
