@@ -12,14 +12,14 @@
   <link rel="icon" href="../icons/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="stylesheet" href="../design-system/tokens.css?v=37">
-  <link rel="stylesheet" href="store.css?v=20261227bf">
+  <link rel="stylesheet" href="store.css?v=20261227ps">
   <link rel="stylesheet" href="../i18n-global.css?v=20261226t">
   <link rel="stylesheet" href="../v9-lumi.css?v=37">
   <link rel="stylesheet" href="../live-lumi.css?v=36">
   <link rel="stylesheet" href="../lumi-concierge.css?v=20261226lc2">
   <link rel="stylesheet" href="../sc-analytics.css?v=37">
   <link rel="stylesheet" href="../still-editorial.css?v=20261226se">
-  <link rel="stylesheet" href="store-sheet.css?v=20261227sc">
+  <link rel="stylesheet" href="store-sheet.css?v=20261227ps">
 </head>
 <body>
   <div class="petals" id="storePetals" aria-hidden="true"></div>
@@ -91,8 +91,9 @@
         </div>
         <div class="regions" role="group" aria-labelledby="shipTitle" id="regionPills">
           <button type="button" class="region" data-region="fi" aria-pressed="true" data-t="regionFi">Finland</button>
-          <button type="button" class="region" data-region="eu" aria-pressed="false" data-t="regionEu">Nordics &amp; EU</button>
-          <button type="button" class="region" data-region="world" aria-pressed="false" data-t="regionWorld">Worldwide Express</button>
+          <button type="button" class="region" data-region="baltics" aria-pressed="false" data-t="regionBaltics">Baltics (EE/LV/LT)</button>
+          <button type="button" class="region" data-region="eu1" aria-pressed="false" data-t="regionEu1">EU Zone 1</button>
+          <button type="button" class="region" data-region="eu2" aria-pressed="false" data-t="regionEu2">EU Zone 2</button>
         </div>
         <p class="ship-note" id="regionNote" aria-live="polite"></p>
         <p class="vat-note" id="regionVat"></p>
@@ -103,7 +104,7 @@
         <div class="courier-strip" id="courierStrip">
           <span class="courier-label" data-t="courierLabel">Tracked door-to-door from Helsinki:</span>
           <ul class="courier-pills" aria-label="Tracked carriers">
-            <li>UPS Express Saver</li>
+            <li>Posti Parcel S / M / L</li>
             <li>Posti EMS</li>
             <li>PostNord</li>
             <li>Matkahuolto</li>
@@ -120,7 +121,7 @@
             </div>
             <button type="button" class="btn primary box-add-btn" id="storeBoxAdd" data-box-add="1" data-t="boxAdd">Add selected box to bag</button>
             <p class="box-add-status" id="storeBoxStatus" role="status" aria-live="polite"></p>
-            <p class="muted small box-pick-note" data-t="boxPick">Choose the box size for your bags. Your delivery address is collected at Stripe Checkout. A shipping fee is not added inside Stripe Checkout yet.</p>
+            <p class="muted small box-pick-note" data-t="boxPick">Choose the box size for your bags. Official Posti S / M / L shipping is added and paid directly inside Stripe Checkout.</p>
           </div>
         </div>
       </div>
@@ -285,8 +286,8 @@
   <script src="../lumi-brain.js?v=39" defer></script>
   <script src="../live-lumi.js?v=37" defer></script>
   <script src="../lumi-concierge.js?v=20261226lc2" defer></script>
-  <script src="store.js?v=20261227bf" defer></script>
-  <script src="store-sheet.js?v=20261227sc" defer></script>
+  <script src="store.js?v=20261227ps" defer></script>
+  <script src="store-sheet.js?v=20261227ps" defer></script>
   <script src="../still-editorial.js?v=20261226se" defer></script>
   <script src="../sc-analytics.js?v=37" defer></script>
 </body>
