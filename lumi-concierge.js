@@ -240,7 +240,12 @@
       escName: "",
       escEmail: "",
       escMsg: "",
-      messages: []
+      messages: [],
+      stageView: null,
+      stageEscTopic: "general",
+      captionKind: null,
+      captionChip: null,
+      captionQuery: null
     };
 
     var badgeEl = el("span", "sc-lc-badge");
@@ -308,6 +313,7 @@
 
     function speakIfEnabled(text) {
       updateCaption(hostKind, text);
+      state.captionKind = "spoken";
       if (!state.voiceEnabled) return;
       var B = window.SCLumiBrain;
       if (B && typeof B.speak === "function") {
@@ -317,8 +323,10 @@
       }
     }
 
-    function pushMessage(who, text) {
-      state.messages.push({ who: who, text: String(text || "") });
+    function pushMessage(who, text, meta) {
+      var m = { who: who, text: String(text || "") };
+      if (meta) { m.kind = meta.kind; m.chip = meta.chip; m.query = meta.query; }
+      state.messages.push(m);
       if (state.messages.length > 10) state.messages = state.messages.slice(-10);
       renderLog();
     }
@@ -355,6 +363,7 @@
     }
 
     function renderDrinkFinder() {
+      state.stageView = "drink-finder";
       clearNode(stageEl);
       stageEl.hidden = false;
       var B = window.SCLumiBrain;
@@ -407,6 +416,7 @@
     }
 
     function renderCoffeeStore() {
+      state.stageView = "coffee-store";
       clearNode(stageEl);
       stageEl.hidden = false;
       var B = window.SCLumiBrain;
@@ -444,6 +454,7 @@
     }
 
     function renderFaq(items) {
+      state.stageView = "faq";
       clearNode(stageEl);
       stageEl.hidden = false;
       (items || []).forEach(function (f) {
@@ -455,7 +466,9 @@
     }
 
     function renderEscalation(preTopic) {
+      state.stageView = "escalate";
       if (preTopic) state.escTopic = preTopic;
+      state.stageEscTopic = state.escTopic;
       clearNode(stageEl);
       stageEl.hidden = false;
       var B = window.SCLumiBrain;
@@ -485,7 +498,7 @@
       row.appendChild(emailIn);
 
       var topicSel = el("select", "sc-lc-field");
-      topicSel.setAttribute("aria-label", "Topic");
+      topicSel.setAttribute("aria-label", state.lang === "fi" ? "Aihe" : "Topic");
       topicSel.setAttribute("data-lc-esc-topic", "1");
       [
         { v: "drink", l: t.topicDrink },
@@ -569,8 +582,10 @@
       var B = window.SCLumiBrain;
       var res = (B && B.CONCIERGE) ? B.CONCIERGE.triage(chipId, state.lang) : null;
       if (!res) return;
-      pushMessage("lumi", res.text);
+      pushMessage("lumi", res.text, { kind: "chip", chip: chipId });
       speakIfEnabled(res.text);
+      state.captionKind = "chip";
+      state.captionChip = chipId;
       if (res.mode === "drink-finder") renderDrinkFinder();
       else if (res.mode === "coffee-store") renderCoffeeStore();
       else if (res.mode === "escalate") renderEscalation(res.escalateTopic || "general");
@@ -580,14 +595,16 @@
     function handleQuery(rawText) {
       var q = String(rawText || "").trim();
       if (!q) return;
-      pushMessage("user", q);
+      pushMessage("user", q, { kind: "user" });
       var B = window.SCLumiBrain;
       var res = (B && typeof B.answer === "function")
         ? B.answer(q, { lang: state.lang })
         : { text: c().welcome, lang: state.lang };
       var replyText = res && res.text ? res.text : c().welcome;
-      pushMessage("lumi", replyText);
+      pushMessage("lumi", replyText, { kind: "answer", query: q });
       speakIfEnabled(replyText);
+      state.captionKind = "answer";
+      state.captionQuery = q;
       if (res && res.bags && res.bags.length) {
         renderCoffeeStore();
       } else if (/(contact|human|support|quote|b2b|venue|office|yhteys|tarjous|tuki|yritys)/i.test(q)) {
@@ -617,6 +634,55 @@
       handleQuery(val);
     });
 
+    /* Language switch: re-render every visible concierge text in the newly selected language */
+    function relocalizeConversation(t) {
+      var B = window.SCLumiBrain;
+      var changed = false;
+      for (var i = 0; i < state.messages.length; i++) {
+        var m = state.messages[i];
+        if (!m || m.who !== "lumi") continue;
+        var next = null;
+        if (m.kind === "welcome" || (!m.kind && state.messages.length === 1)) {
+          next = t.welcome;
+        } else if (m.kind === "chip" && B && B.CONCIERGE) {
+          var tr = B.CONCIERGE.triage(m.chip, state.lang);
+          if (tr && tr.text) next = tr.text;
+        } else if (m.kind === "answer" && m.query && B && typeof B.answer === "function") {
+          try {
+            var ar = B.answer(m.query, { lang: state.lang });
+            if (ar && ar.text) next = ar.text;
+          } catch (e) {}
+        }
+        if (next && next !== m.text) { m.text = next; changed = true; }
+      }
+      if (changed || state.messages.length) renderLog();
+
+      var sub = hostKind === "app" ? document.getElementById("lfSubtitle") : document.getElementById("llSubtitle");
+      var txt = hostKind === "app" ? document.getElementById("lfSubText") : document.getElementById("llSubtitleText");
+      if (txt && sub && !sub.hidden) {
+        var cap = null;
+        if (state.captionKind === "chip" && B && B.CONCIERGE) {
+          var cr = B.CONCIERGE.triage(state.captionChip, state.lang);
+          if (cr && cr.text) cap = cr.text;
+        } else if (state.captionKind === "answer" && state.captionQuery && B && typeof B.answer === "function") {
+          try { var ca = B.answer(state.captionQuery, { lang: state.lang }); if (ca && ca.text) cap = ca.text; } catch (e2) {}
+        }
+        if (!cap) {
+          for (var k = state.messages.length - 1; k >= 0; k--) {
+            if (state.messages[k].who === "lumi") { cap = state.messages[k].text; break; }
+          }
+        }
+        if (cap) txt.textContent = String(cap);
+      }
+
+      if (state.stageView === "drink-finder") renderDrinkFinder();
+      else if (state.stageView === "coffee-store") renderCoffeeStore();
+      else if (state.stageView === "faq") {
+        var fr = (B && B.CONCIERGE) ? B.CONCIERGE.triage("faq", state.lang) : null;
+        renderFaq(fr && fr.faqItems ? fr.faqItems : []);
+      } else if (state.stageView === "escalate") renderEscalation(null);
+    }
+
     function syncCopyAndTheme() {
       state.lang = getLang();
       state.theme = getTheme();
@@ -633,14 +699,11 @@
       var bt = badgeEl.querySelector(".sc-lc-badge-txt");
       if (bt) bt.textContent = t.badge;
       renderTriageChips();
-      if (state.messages.length === 1 && state.messages[0].who === "lumi") {
-        state.messages[0].text = t.welcome;
-        renderLog();
-      }
+      relocalizeConversation(t);
       attachLipSyncOverlays();
     }
 
-    pushMessage("lumi", c().welcome);
+    pushMessage("lumi", c().welcome, { kind: "welcome" });
     renderTriageChips();
 
     if (hostKind === "home") {

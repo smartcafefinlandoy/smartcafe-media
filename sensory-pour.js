@@ -19,7 +19,7 @@
       en: ["Sakura Berry Iced Latte", "Chilled sakura-pink layers with espresso, milk and ice, served still in our grounded Smart Café clear plastic cup."],
       fi: ["Sakura-marjajäälatte", "Viileät sakuranpunaiset kerrokset, espresso, maito ja jäät, tarjoiltuna paikallaan tukevassa kirkkaassa Smart Café -muovikupissa."] }
   };
-  var current = "espresso";
+  var current = "matcha";
   var lang = function () { return (document.documentElement.lang || "en").toLowerCase().indexOf("fi") === 0 ? "fi" : "en"; };
 
   function renderText() {
@@ -49,6 +49,6 @@
 
   window.addEventListener("sc:langchange", renderText);
   new MutationObserver(renderText).observe(document.documentElement, { attributes: true, attributeFilter: ["lang", "data-theme"] });
-  setMode("espresso");
+  setMode("matcha");
   root.setAttribute("data-sp-ready", "1");
 })();

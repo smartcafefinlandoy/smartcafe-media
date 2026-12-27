@@ -655,14 +655,37 @@ html[data-theme="pink"] .sc-craft-section {
 }
 
 .sc-clock-svg {
-  width: 248px;
-  height: 248px;
+  width: 300px;
+  height: 300px;
   max-width: 100%;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
   cursor: grab;
   display: block;
+}
+
+/* European 24-hour numerals on the analog dial (00-23) */
+.sc-clock-num {
+  font-family: Outfit, "Avenir Next", "Segoe UI", sans-serif;
+  font-size: 10.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  fill: rgba(226, 232, 240, 0.82);
+  letter-spacing: 0.01em;
+  pointer-events: none;
+  user-select: none;
+}
+.sc-clock-num.is-cardinal {
+  font-size: 11.5px;
+  font-weight: 800;
+  fill: #ffffff;
+}
+.sc-clock-num.is-current,
+.sc-clock-num.is-cardinal.is-current {
+  fill: var(--sc-se-accent);
+  font-weight: 800;
 }
 
 .sc-clock-svg:active {
@@ -946,8 +969,9 @@ html[data-theme="pink"] .sc-opt-pill[aria-pressed="true"] {
     height: 180px;
   }
   .sc-clock-svg {
-    width: 224px;
-    height: 224px;
+    width: min(292px, 100%);
+    height: auto;
+    aspect-ratio: 1 / 1;
   }
 }
 
@@ -961,4 +985,18 @@ html[data-theme="pink"] .sc-opt-pill[aria-pressed="true"] {
   .sc-se-toast {
     transition: none !important;
   }
+}
+
+/* Strawberry Matcha Cloud: soft cherry-blossom backdrop behind the grounded cup */
+.sc-tm-stage[data-sc-active-drink="strawberry-matcha-cloud"] .sc-tm-cup-wrap {
+  border-radius: 20px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 78% 72% at 50% 48%, rgba(8, 10, 20, 0.08), rgba(6, 8, 16, 0.42) 78%, rgba(4, 6, 12, 0.62) 100%),
+    url("assets/bg/strawberry-matcha-sakura.webp") center / cover no-repeat;
+}
+.sc-tm-stage[data-sc-active-drink="strawberry-matcha-cloud"] .sc-tm-badge {
+  background: rgba(18, 10, 22, 0.72);
+  border-color: rgba(244, 114, 182, 0.7);
+  color: #ffd0e4;
 }

@@ -273,7 +273,7 @@
   function setSource() {
     if (!video) return;
     /* Meet Lumi v6 (2026-12-27): one bright 4:3 Helsinki Cathedral clip for desktop and mobile. */
-    var src = "design-system/media/lumi-meet-helsinki.mp4";
+    var src = "design-system/media/lumi-meet-helsinki.mp4?v=20261227gb";
     var poster = "design-system/media/lumi-meet-helsinki-poster.jpg";
     if (video.getAttribute("data-src") === src) return;
     var t = video.currentTime || 0, wasPaused = video.paused;

@@ -270,7 +270,17 @@
     if (state.extras.syrup) c += 50;
     return c;
   }
+  function sakuraMatchaView(drink) {
+    return drink && drink.id === "sakura-pink-iced-latte";
+  }
   function thumbImage(drink, thumbKey) {
+    if (sakuraMatchaView(drink)) {
+      if (thumbKey === "hot") return assetBase + "cups/hot-matcha.png";
+      if (thumbKey === "iced") return assetBase + "cups/iced-matcha-strawberry.png";
+      if (thumbKey === "turq") return assetBase + "lumi/lumi-turquoise-matcha.webp";
+      if (thumbKey === "pink") return assetBase + "lumi/lumi-pink-matcha.webp";
+      return assetBase + "cups/iced-matcha-strawberry.png";
+    }
     if (thumbKey === "hot") return assetBase + drink.hotImg;
     if (thumbKey === "iced") return assetBase + drink.icedImg;
     if (thumbKey === "turq") return assetBase + "lumi/lumi-turquoise.webp";
@@ -395,10 +405,10 @@
     }).join("");
 
     var thumbs = [
-      { key: "hot", label: t("thumbHot"), img: assetBase + d.hotImg },
-      { key: "iced", label: t("thumbIced"), img: assetBase + d.icedImg },
-      { key: "turq", label: t("thumbTurq"), img: assetBase + "lumi/lumi-turquoise.webp" },
-      { key: "pink", label: t("thumbPink"), img: assetBase + "lumi/lumi-pink.webp" }
+      { key: "hot", label: t("thumbHot"), img: thumbImage(d, "hot") },
+      { key: "iced", label: t("thumbIced"), img: thumbImage(d, "iced") },
+      { key: "turq", label: t("thumbTurq"), img: thumbImage(d, "turq") },
+      { key: "pink", label: t("thumbPink"), img: thumbImage(d, "pink") }
     ];
     var thumbsHtml = thumbs.map(function (th) {
       var on = state.thumb === th.key;
