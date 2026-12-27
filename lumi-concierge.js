@@ -38,7 +38,12 @@
       topicDrink: "Drink & Menu",
       topicOrder: "Order / Pre-Order Support",
       topicB2b: "B2B / Venue Partnership",
+      topicPress: "Press / Sponsorship",
       topicGeneral: "General Inquiry",
+      orderPh: "Order # (optional)",
+      submitTicket: "Send to 24/7 Team",
+      sendingTicket: "Sending…",
+      missingFields: "Please enter your name, a valid email address, and your message.",
       emailCta: "Email info@smartcafe.fi",
       waCta: "WhatsApp 24/7",
       copyCta: "Copy summary",
@@ -75,7 +80,12 @@
       topicDrink: "Juoma & menu",
       topicOrder: "Tilaus- ja ennakkotilaustuki",
       topicB2b: "Yritykset & sijainnit (B2B)",
+      topicPress: "Lehdistö / Sponsorointi",
       topicGeneral: "Yleinen kysymys",
+      orderPh: "Tilausnumero (valinnainen)",
+      submitTicket: "Lähetä 24/7-tiimille",
+      sendingTicket: "Lähetetään…",
+      missingFields: "Täytä nimi, kelvollinen sähköpostiosoite ja viesti.",
       emailCta: "Sähköposti info@smartcafe.fi",
       waCta: "WhatsApp 24/7",
       copyCta: "Kopioi yhteenveto",
@@ -239,6 +249,7 @@
       escTopic: "general",
       escName: "",
       escEmail: "",
+      escOrder: "",
       escMsg: "",
       messages: [],
       stageView: null,
@@ -504,6 +515,7 @@
         { v: "drink", l: t.topicDrink },
         { v: "order", l: t.topicOrder },
         { v: "b2b", l: t.topicB2b },
+        { v: "press", l: t.topicPress },
         { v: "general", l: t.topicGeneral }
       ].forEach(function (opt) {
         var o = el("option", "", opt.l);
@@ -512,6 +524,21 @@
         topicSel.appendChild(o);
       });
 
+      var orderIn = el("input", "sc-lc-field");
+      orderIn.type = "text";
+      orderIn.placeholder = t.orderPh;
+      orderIn.value = state.escOrder;
+      orderIn.setAttribute("aria-label", t.orderPh);
+      orderIn.setAttribute("data-lc-esc-order", "1");
+      var hpIn = el("input", "sc-lc-hp");
+      hpIn.type = "text";
+      hpIn.tabIndex = -1;
+      hpIn.autocomplete = "off";
+      hpIn.setAttribute("aria-hidden", "true");
+      hpIn.style.position = "absolute";
+      hpIn.style.left = "-9999px";
+      hpIn.style.opacity = "0";
+      hpIn.style.pointerEvents = "none";
       var msgIn = el("textarea", "sc-lc-field");
       msgIn.rows = 2;
       msgIn.placeholder = t.msgPh;
@@ -520,6 +547,9 @@
       msgIn.setAttribute("data-lc-esc-msg", "1");
 
       var actions = el("div", "sc-lc-esc-actions");
+      var submitBtn = el("button", "sc-lc-link", t.submitTicket); submitBtn.style.border = "0"; submitBtn.style.cursor = "pointer";
+      submitBtn.type = "button";
+      submitBtn.setAttribute("data-lc-ticket-submit", "1");
       var mailLink = el("a", "sc-lc-link", t.emailCta);
       mailLink.setAttribute("data-lc-mailto", "1");
       var waLink = el("a", "sc-lc-link sc-lc-link-ghost", t.waCta);
@@ -535,6 +565,7 @@
       function syncLinks() {
         state.escName = nameIn.value;
         state.escEmail = emailIn.value;
+        state.escOrder = orderIn.value;
         state.escTopic = topicSel.value;
         state.escMsg = msgIn.value;
         var built = (B && B.CONCIERGE)
@@ -551,6 +582,58 @@
         return built;
       }
 
+      orderIn.addEventListener("input", syncLinks);
+      submitBtn.addEventListener("click", function () {
+        syncLinks();
+        var nm = String(state.escName || "").trim();
+        var em = String(state.escEmail || "").trim();
+        var ms = String(state.escMsg || "").trim();
+        if (!nm || !em || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em) || !ms) {
+          statusEl.textContent = t.missingFields;
+          return;
+        }
+        var ep = typeof window.LUMI_TICKET_ENDPOINT === "string" ? window.LUMI_TICKET_ENDPOINT.trim() : "";
+        if (!ep || typeof window.fetch !== "function") {
+          statusEl.textContent = t.readyNote;
+          return;
+        }
+        submitBtn.disabled = true;
+        submitBtn.textContent = t.sendingTicket;
+        var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+        var tm = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 4500) : null;
+        window.fetch(ep, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            category: state.escTopic || "general",
+            name: nm,
+            email: em,
+            orderNumber: String(state.escOrder || "").trim(),
+            message: ms,
+            lang: state.lang,
+            website: hpIn.value || ""
+          }),
+          signal: ctrl ? ctrl.signal : undefined
+        }).then(function (r) {
+          if (tm) clearTimeout(tm);
+          return r.json().catch(function () { return null; });
+        }).then(function (d) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = t.submitTicket;
+          if (d && d.ok) {
+            statusEl.textContent = String(d.message || t.readyNote);
+            if (d.mailtoUrl) mailLink.href = d.mailtoUrl;
+            if (d.whatsappUrl) waLink.href = d.whatsappUrl;
+          } else {
+            statusEl.textContent = (d && d.error) ? String(d.error) : t.readyNote;
+          }
+        }).catch(function () {
+          if (tm) clearTimeout(tm);
+          submitBtn.disabled = false;
+          submitBtn.textContent = t.submitTicket;
+          statusEl.textContent = t.readyNote;
+        });
+      });
       nameIn.addEventListener("input", syncLinks);
       emailIn.addEventListener("input", syncLinks);
       topicSel.addEventListener("change", syncLinks);
@@ -564,12 +647,15 @@
       });
 
       syncLinks();
+      actions.appendChild(submitBtn);
       actions.appendChild(mailLink);
       actions.appendChild(waLink);
       actions.appendChild(copyBtn);
 
       form.appendChild(row);
       form.appendChild(topicSel);
+      form.appendChild(orderIn);
+      form.appendChild(hpIn);
       form.appendChild(msgIn);
       form.appendChild(actions);
       form.appendChild(statusEl);
@@ -592,24 +678,52 @@
       else if (res.mode === "faq") renderFaq(res.faqItems || []);
     }
 
+    function fetchLiveConcierge(query, lang, side) {
+      var ep = typeof window.LUMI_LIVE_ENDPOINT === "string" ? window.LUMI_LIVE_ENDPOINT.trim() : "";
+      if (!ep || typeof window.fetch !== "function") return Promise.resolve(null);
+      var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      var timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 2500) : null;
+      return window.fetch(ep, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query: query, lang: lang, side: side }),
+        signal: ctrl ? ctrl.signal : undefined
+      }).then(function (r) {
+        if (timer) clearTimeout(timer);
+        return r.ok ? r.json() : null;
+      }).then(function (d) {
+        return d && typeof (d.reply || d.text) === "string" && String(d.reply || d.text).trim() ? d : null;
+      }).catch(function () {
+        if (timer) clearTimeout(timer);
+        return null;
+      });
+    }
+
     function handleQuery(rawText) {
       var q = String(rawText || "").trim();
       if (!q) return;
       pushMessage("user", q, { kind: "user" });
       var B = window.SCLumiBrain;
-      var res = (B && typeof B.answer === "function")
+      var localRes = (B && typeof B.answer === "function")
         ? B.answer(q, { lang: state.lang })
         : { text: c().welcome, lang: state.lang };
-      var replyText = res && res.text ? res.text : c().welcome;
-      pushMessage("lumi", replyText, { kind: "answer", query: q });
-      speakIfEnabled(replyText);
-      state.captionKind = "answer";
-      state.captionQuery = q;
-      if (res && res.bags && res.bags.length) {
-        renderCoffeeStore();
-      } else if (/(contact|human|support|quote|b2b|venue|office|yhteys|tarjous|tuki|yritys)/i.test(q)) {
-        renderEscalation(/b2b|venue|office|yritys|sijainti|toimisto/i.test(q) ? "b2b" : "general");
-      }
+      var side = state.theme === "pink" ? "pink" : "turquoise";
+      fetchLiveConcierge(q, state.lang, side).then(function (live) {
+        var replyText = (live && (live.reply || live.text))
+          ? String(live.reply || live.text)
+          : (localRes && localRes.text ? localRes.text : c().welcome);
+        pushMessage("lumi", replyText, { kind: "answer", query: q });
+        speakIfEnabled(replyText);
+        state.captionKind = "answer";
+        state.captionQuery = q;
+        if (live && (live.suggestEscalation || live.decision === "escalate_human")) {
+          renderEscalation(live.escalationPreset || "general");
+        } else if (localRes && localRes.bags && localRes.bags.length) {
+          renderCoffeeStore();
+        } else if (!live && /(contact|human|support|quote|b2b|venue|office|yhteys|tarjous|tuki|yritys)/i.test(q)) {
+          renderEscalation(/b2b|venue|office|yritys|sijainti|toimisto/i.test(q) ? "b2b" : "general");
+        }
+      });
     }
 
     voiceBtn.addEventListener("click", function () {

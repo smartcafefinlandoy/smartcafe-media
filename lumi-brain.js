@@ -4,6 +4,12 @@
    ========================================================================== */
 (function (root) {
   "use strict";
+  if (typeof root.LUMI_LIVE_ENDPOINT !== "string" || !root.LUMI_LIVE_ENDPOINT) {
+    root.LUMI_LIVE_ENDPOINT = "https://smartcafe-lumi-api.vercel.app/api/lumi-chat";
+  }
+  if (typeof root.LUMI_TICKET_ENDPOINT !== "string" || !root.LUMI_TICKET_ENDPOINT) {
+    root.LUMI_TICKET_ENDPOINT = "https://smartcafe-lumi-api.vercel.app/api/lumi-ticket";
+  }
 
   var MENU = [
     {"id": "pk", "en": "Pink Iced Latte", "fi": "Pink Jäälatte", "den": "Smooth, berry-inspired pink latte in our signature style.", "dfi": "Pehmeä, marjaisa pink latte raikkaassa studio-tyylissä.", "price": null, "multi": false},
