@@ -286,10 +286,9 @@
       boxS: "Small S: 220×160×90 mm", boxSCap: "for 1–2 × 250 g",
       boxM: "Medium M: 310×230×125 mm", boxMCap: "for 4–6 × 250 g or 2 × 500 g",
       boxL: "Large L / B2B: 420×320×240 mm", boxLCap: "for 10–12 × 250 g or 6 × 1 kg",
-      boxPick: "Choose the box size for your bags. Official Posti S / M / L shipping is added and paid directly inside Stripe Checkout.",
+      boxPick: "Your shipping box is matched automatically to your coffee size and charged at Stripe Checkout.",
       boxSizeS: "Small (S)", boxSizeM: "Medium (M)", boxSizeL: "Large (L / B2B)",
       boxGroup: "Choose shipping box size", boxSelected: "Selected", boxTap: "Tap to choose",
-      boxAdd: "Add selected box to bag", boxAdded: "Added to bag",
       boxItem: "Matte-Black Shipping Box", boxLine: "Shipping box", boxChange: "Change box size", boxRemove: "Remove",
       boxPrice: "Official Posti shipping included at Stripe Checkout",
       boxAlt: "Smart Café matte-black shipping boxes in three sizes: Small S, Medium M and Large L / B2B",
@@ -403,10 +402,9 @@
       boxS: "Pieni S: 220×160×90 mm", boxSCap: "1–2 × 250 g",
       boxM: "Keskikoko M: 310×230×125 mm", boxMCap: "4–6 × 250 g tai 2 × 500 g",
       boxL: "Suuri L / B2B: 420×320×240 mm", boxLCap: "10–12 × 250 g tai 6 × 1 kg",
-      boxPick: "Valitse pusseille sopiva laatikkokoko. Virallinen Postin S / M / L -toimitus lisätään ja maksetaan suoraan Stripe-kassalla.",
+      boxPick: "Lähetyslaatikko valitaan automaattisesti kahvikoon mukaan ja maksetaan Stripe-kassalla.",
       boxSizeS: "Pieni (S)", boxSizeM: "Keskikoko (M)", boxSizeL: "Suuri (L / B2B)",
       boxGroup: "Valitse lähetyslaatikon koko", boxSelected: "Valittu", boxTap: "Napauta valitaksesi",
-      boxAdd: "Lisää valittu laatikko kassiin", boxAdded: "Lisätty kassiin",
       boxItem: "Mattamusta lähetyslaatikko", boxLine: "Lähetyslaatikko", boxChange: "Vaihda laatikon koko", boxRemove: "Poista",
       boxPrice: "Virallinen Posti-toimitus sisältyy Stripe-kassalla",
       boxAlt: "Smart Cafén mattamustat lähetyslaatikot kolmessa koossa: pieni S, keskikoko M ja suuri L / B2B",
@@ -561,6 +559,7 @@
       }
       rateEl.textContent = "Posti " + money(postiShipCents(region, sz));
     });
+    syncBoxStatus();
   }
   function chooseBox(size, focus) {
     if (!BOX_SIZES[size]) return;
@@ -569,33 +568,24 @@
     renderTray();
     if (focus) { var el = document.querySelector('#storeBoxPicker .box-option[data-box-size="' + size + '"]'); if (el) el.focus(); }
   }
-  function addChosenBox() {
-    /* Browse-only showcase: never place a box line in the bag, so the bag can
-       never show a box size that differs from the SKU's Stripe Payment Link box. */
-    shipBox = null;
-    saveShipBox();
-    renderTray();
-    var btn = $("storeBoxAdd");
+  function boxShowcaseStatusText() {
+    var size = BOX_SIZES[boxChoice] ? boxChoice : "M";
+    var fi = lang === "fi";
+    var names = fi
+      ? { S: "Pieni laatikko (S)", M: "Keskikokoinen laatikko (M)", L: "Suuri laatikko (L)" }
+      : { S: "Small box (S)", M: "Medium box (M)", L: "Large box (L)" };
+    var ships = fi
+      ? { S: "250 g pusseille", M: "500 g & Nordic Trio", L: "1 kg / B2B" }
+      : { S: "Ships 250 g pouches", M: "Ships 500 g & Nordic Trio", L: "Ships 1 kg / B2B" };
+    var regions = fi
+      ? { fi: "Suomi", baltics: "Baltia", eu1: "EU-vyöhyke 1", eu2: "EU-vyöhyke 2" }
+      : { fi: "Finland", baltics: "Baltics", eu1: "EU Zone 1", eu2: "EU Zone 2" };
+    var reg = regions[region] ? region : "fi";
+    return names[size] + " · " + BOX_SIZES[size].dim + " · " + ships[size] + " · Posti " + regions[reg] + " " + money(postiShipCents(reg, size));
+  }
+  function syncBoxStatus() {
     var st = $("storeBoxStatus");
-    if (st) st.textContent = t("boxPick");
-    if (btn) {
-      btn.textContent = t("boxAdded") + " ✓";
-      clearTimeout(btn._t);
-      btn._t = setTimeout(function () { btn.textContent = t("boxAdd"); }, 1600);
-    }
-    return;
-    if (shipBox && shipBox.size === boxChoice) shipBox.qty = Math.min(MAX_QTY, shipBox.qty + 1);
-    else if (shipBox) shipBox = { size: boxChoice, qty: shipBox.qty };
-    else shipBox = { size: boxChoice, qty: 1 };
-    saveShipBox(); renderTray();
-    var btn = $("storeBoxAdd");
-    var st = $("storeBoxStatus");
-    if (st) st.textContent = t("boxAdded") + ": " + boxItemName(shipBox.size);
-    if (btn) {
-      btn.textContent = t("boxAdded") + " ✓";
-      clearTimeout(btn._t);
-      btn._t = setTimeout(function () { btn.textContent = t("boxAdd"); }, 1600);
-    }
+    if (st) st.textContent = boxShowcaseStatusText();
   }
   function renderTrayBox() {
     var host = $("trayShipBox");
@@ -1105,7 +1095,6 @@
       }
       var bo = ev.target.closest("#storeBoxPicker .box-option");
       if (bo) { chooseBox(bo.getAttribute("data-box-size")); return; }
-      if (ev.target.closest("[data-box-add]")) { addChosenBox(); return; }
       var tb = ev.target.closest("[data-box-tray-size]");
       if (tb && shipBox) { shipBox.size = tb.getAttribute("data-box-tray-size"); boxChoice = shipBox.size; saveShipBox(); syncBoxChoice(); renderTray(); if (!$("confirm").hidden) refreshSummary(); return; }
       if (ev.target.closest("[data-box-rm]")) { shipBox = null; saveShipBox(); renderTray(); if (!$("confirm").hidden) refreshSummary(); return; }
