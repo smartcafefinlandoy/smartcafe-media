@@ -1,5 +1,5 @@
 /* Smart Café Sensory Day-to-Night Experience (€0 in-house)
-   1. Scroll-triggered day-to-night lighting transition + live clock (07:00 -> 23:00)
+   1. Scroll-triggered day-to-night lighting transition + live clock (full 24-hour cycle, 00:00 -> 24:00)
    2. Subtle ambient light over 100% still, grounded canonical cups
    3. Interactive tap-to-view menu (#sc-tap-menu)
    4. Full-bleed atmospheric craft story (#sc-craft-story) with gentle card parallax
@@ -301,10 +301,13 @@
     en: {
       dnMorningPhase: "Morning",
       dnAfternoonPhase: "Afternoon",
-      dnEveningPhase: "24/7 Night",
+      dnEveningPhase: "Evening",
+      dnNightPhase: "Night",
       dnMorningLine: "Nordic morning · Freshly ground 100% Arabica espresso to start your day.",
       dnAfternoonLine: "Afternoon calm · Silky oat lattes and crisp matcha made to order.",
-      dnEveningLine: "Northern twilight · Open 24/7 whenever you need your Smart Café moment.",
+      dnEveningLine: "Northern evening · Open 24/7 whenever you need your Smart Café moment.",
+      dnNightLine: "Nordic night · Open 24/7 for freshly ground 100% Arabica whenever you need it.",
+      dnTrackAria: "Drag the timeline to choose any time across the full 24-hour day",
       dnOpenLabel: "24/7 Helsinki",
       tmKicker: "Interactive cup stage",
       tmTitle: "Tap a drink. See the real cup.",
@@ -339,8 +342,8 @@
       ],
       plannerKicker: "Interactive time & tasting planner",
       plannerTitle: "Dial your Smart Café moment.",
-      plannerLead: "Drag the analog clock face to pick a pickup or B2B tasting time between 07:00 and 23:00. Any drinks you tap above carry straight into your plan below.",
-      dialAria: "Drag to select time between 07:00 and 23:00",
+      plannerLead: "Drag the analog clock face to pick a pickup or B2B tasting time at any hour of the full 24-hour day. Any drinks you tap above carry straight into your plan below.",
+      dialAria: "Drag to select any time across the full 24-hour day",
       dialHint: "Drag the handle or use arrow keys (15-min steps)",
       dayLabel: "Day",
       days: [
@@ -373,10 +376,13 @@
     fi: {
       dnMorningPhase: "Aamu",
       dnAfternoonPhase: "Iltapäivä",
-      dnEveningPhase: "24/7 Ilta",
+      dnEveningPhase: "Ilta",
+      dnNightPhase: "Yö",
       dnMorningLine: "Pohjoinen aamu · Vastajauhettu 100 % Arabica -espresso päivän alkuun.",
       dnAfternoonLine: "Iltapäivän rauha · Silkkiset kauralattet ja raikas matcha tilauksesta.",
-      dnEveningLine: "Pohjoinen iltahämärä · Avoinna 24/7 aina kun kaipaat Smart Café -hetkeäsi.",
+      dnEveningLine: "Pohjoinen ilta · Avoinna 24/7 aina kun kaipaat Smart Café -hetkeäsi.",
+      dnNightLine: "Pohjolan yö · Avoinna 24/7 tuoreesti jauhetulle 100 % Arabica-kahville.",
+      dnTrackAria: "Vedä aikajanaa valitaksesi minkä tahansa ajan koko 24 tunnin vuorokaudelta",
       dnOpenLabel: "24/7 Helsinki",
       tmKicker: "Interaktiivinen kuppivalikoima",
       tmTitle: "Valitse juoma. Näe aito kuppi.",
@@ -411,8 +417,8 @@
       ],
       plannerKicker: "Interaktiivinen aika- ja maistelusuunnittelija",
       plannerTitle: "Valitse Smart Café -hetkesi kellosta.",
-      plannerLead: "Vedä analogisen kellotaulun osoitinta valitaksesi nouto- tai B2B-maisteluajan klo 07:00–23:00. Yllä valitsemasi juomat kulkeutuvat automaattisesti mukaan.",
-      dialAria: "Vedä valitaksesi kellonaika väliltä 07:00–23:00",
+      plannerLead: "Vedä analogisen kellotaulun osoitinta valitaksesi nouto- tai B2B-maisteluajan mihin tahansa aikaan koko 24 tunnin vuorokaudelta. Yllä valitsemasi juomat kulkeutuvat automaattisesti mukaan.",
+      dialAria: "Vedä valitaksesi minkä tahansa kellonajan koko 24 tunnin vuorokaudelta",
       dialHint: "Vedä nuppia tai käytä nuolinäppäimiä (15 min askel)",
       dayLabel: "Päivä",
       days: [
@@ -485,6 +491,8 @@
     cat: "hot",
     drinkId: "velvet-oat-latte",
     scrollProgress: 0,
+    dayMinutes: 0, // day-to-night card time, 0..1440 (full 24-hour cycle)
+    dayManual: false, // true once the visitor scrubs the timeline or dial
     dialMinutes: 870, // 14:30
     day: "today",
     guests: "5–10",
@@ -492,19 +500,38 @@
     tags: loadTags()
   };
 
+  var DAY_MINUTES = 1440;
+
+  function pad2(n) {
+    return (n < 10 ? "0" : "") + n;
+  }
+
+  function formatDayMinutes(totalMins) {
+    var mins = Math.max(0, Math.min(DAY_MINUTES, Math.round(totalMins)));
+    if (mins >= DAY_MINUTES) return "24:00";
+    return pad2(Math.floor(mins / 60)) + ":" + pad2(mins % 60);
+  }
+
   function formatMinutes(totalMins) {
-    var clamped = Math.max(420, Math.min(1380, Math.round(totalMins / 15) * 15));
+    var clamped = Math.max(0, Math.min(DAY_MINUTES - 15, Math.round(totalMins / 15) * 15));
     var h = Math.floor(clamped / 60);
     var m = clamped % 60;
     return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m;
   }
 
-  function formatScrollClock(progress) {
-    var p = Math.max(0, Math.min(1, progress));
-    var totalMins = 420 + Math.round(p * 960); // 07:00 -> 23:00
-    var h = Math.floor(totalMins / 60);
-    var m = totalMins % 60;
-    return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m;
+  function phaseForMinutes(mins, c) {
+    var m = Math.max(0, Math.min(DAY_MINUTES, mins));
+    if (m >= DAY_MINUTES) m = 0; // 24:00 == 00:00
+    if (m < 7 * 60 || m >= 22 * 60) return { phase: c.dnNightPhase, line: c.dnNightLine };
+    if (m < 12 * 60) return { phase: c.dnMorningPhase, line: c.dnMorningLine };
+    if (m < 17 * 60) return { phase: c.dnAfternoonPhase, line: c.dnAfternoonLine };
+    return { phase: c.dnEveningPhase, line: c.dnEveningLine };
+  }
+
+  function setDayMinutes(mins, manual) {
+    state.dayMinutes = Math.max(0, Math.min(DAY_MINUTES, Math.round(mins)));
+    if (manual) state.dayManual = true;
+    updateDayNightValues();
   }
 
   function findDrink(id) {
@@ -562,6 +589,7 @@
   var dnPhaseEl = null;
   var dnCopyEl = null;
   var dnStageClockEl = null;
+  var dnTrackWrapEl = null;
 
   function renderDayNightBar() {
     if (!dnHost) return;
@@ -571,7 +599,7 @@
     var pill = el("div", "sc-dn-clock-pill");
     var orb = el("span", "sc-dn-orb");
     orb.setAttribute("aria-hidden", "true");
-    dnTimeEl = el("span", "sc-dn-time", "07:00");
+    dnTimeEl = el("span", "sc-dn-time", "00:00");
     dnTimeEl.id = "sc-dn-clock";
     dnPhaseEl = el("span", "sc-dn-phase", "");
     dnPhaseEl.id = "sc-dn-phase";
@@ -584,13 +612,57 @@
 
     var trackWrap = el("div", "sc-dn-track-wrap");
     var labels = el("div", "sc-dn-track-labels");
-    labels.appendChild(el("span", "", "07:00"));
-    labels.appendChild(el("span", "", "15:00"));
-    labels.appendChild(el("span", "", "23:00"));
+    labels.appendChild(el("span", "", "00:00"));
+    labels.appendChild(el("span", "", "12:00"));
+    labels.appendChild(el("span", "", "24:00"));
     var track = el("div", "sc-dn-track");
     track.appendChild(el("div", "sc-dn-track-fill"));
     trackWrap.appendChild(labels);
     trackWrap.appendChild(track);
+
+    // Scrubbable 24-hour timeline: drag or click to pick any minute 00:00 -> 24:00
+    trackWrap.classList.add("is-scrubbable");
+    trackWrap.setAttribute("role", "slider");
+    trackWrap.setAttribute("tabindex", "0");
+    trackWrap.setAttribute("aria-label", COPY[getLang()].dnTrackAria);
+    trackWrap.setAttribute("aria-valuemin", "0");
+    trackWrap.setAttribute("aria-valuemax", String(DAY_MINUTES));
+    dnTrackWrapEl = trackWrap;
+    var scrubbing = false;
+    function scrubTo(clientX) {
+      var rect = track.getBoundingClientRect();
+      var frac = (clientX - rect.left) / Math.max(1, rect.width);
+      frac = Math.max(0, Math.min(1, frac));
+      setDayMinutes(frac * DAY_MINUTES, true);
+    }
+    trackWrap.addEventListener("pointerdown", function (e) {
+      scrubbing = true;
+      try { trackWrap.setPointerCapture(e.pointerId); } catch (err) {}
+      scrubTo(e.clientX);
+      e.preventDefault();
+    });
+    trackWrap.addEventListener("pointermove", function (e) {
+      if (!scrubbing) return;
+      scrubTo(e.clientX);
+    });
+    trackWrap.addEventListener("pointerup", function (e) {
+      scrubbing = false;
+      try { trackWrap.releasePointerCapture(e.pointerId); } catch (err) {}
+    });
+    trackWrap.addEventListener("pointercancel", function () {
+      scrubbing = false;
+    });
+    trackWrap.addEventListener("keydown", function (e) {
+      var step = e.shiftKey ? 60 : 15;
+      var next = null;
+      if (e.key === "ArrowRight" || e.key === "ArrowUp") next = state.dayMinutes + step;
+      else if (e.key === "ArrowLeft" || e.key === "ArrowDown") next = state.dayMinutes - step;
+      else if (e.key === "Home") next = 0;
+      else if (e.key === "End") next = DAY_MINUTES;
+      if (next === null) return;
+      e.preventDefault();
+      setDayMinutes(next, true);
+    });
 
     bar.appendChild(pill);
     bar.appendChild(dnCopyEl);
@@ -602,12 +674,18 @@
   function updateDayNightValues() {
     var lang = getLang();
     var c = COPY[lang];
-    var p = state.scrollProgress;
-    var clockStr = formatScrollClock(p);
-    var phase = p < 0.34 ? c.dnMorningPhase : p < 0.68 ? c.dnAfternoonPhase : c.dnEveningPhase;
-    var line = p < 0.34 ? c.dnMorningLine : p < 0.68 ? c.dnAfternoonLine : c.dnEveningLine;
+    var mins = Math.max(0, Math.min(DAY_MINUTES, state.dayMinutes));
+    var p = mins / DAY_MINUTES; // linear across all 1440 minutes: 00:00 = 0%, 12:00 = 50%, 24:00 = 100%
+    var clockStr = formatDayMinutes(mins);
+    var ph = phaseForMinutes(mins, c);
+    var phase = ph.phase;
+    var line = ph.line;
 
     document.documentElement.style.setProperty("--sc-day-progress", p.toFixed(4));
+    if (dnTrackWrapEl) {
+      dnTrackWrapEl.setAttribute("aria-valuenow", String(mins));
+      dnTrackWrapEl.setAttribute("aria-valuetext", clockStr);
+    }
     if (dnTimeEl) dnTimeEl.textContent = clockStr;
     if (dnPhaseEl) dnPhaseEl.textContent = phase;
     if (dnCopyEl) dnCopyEl.textContent = line;
@@ -706,7 +784,7 @@
 
     var stageTop = el("div", "sc-tm-stage-top");
     stageTop.appendChild(el("span", "sc-tm-badge", activeDrink[lang].badge));
-    dnStageClockEl = el("span", "sc-tm-stage-clock", formatScrollClock(state.scrollProgress) + " · " + c.dnOpenLabel);
+    dnStageClockEl = el("span", "sc-tm-stage-clock", formatDayMinutes(state.dayMinutes) + " · " + c.dnOpenLabel);
     stageTop.appendChild(dnStageClockEl);
 
     var cupWrap = el("div", "sc-tm-cup-wrap");
@@ -845,14 +923,14 @@
   }
 
   function updateClockVisuals() {
-    var mins = Math.max(420, Math.min(1380, Math.round(state.dialMinutes / 15) * 15));
+    var mins = Math.max(0, Math.min(DAY_MINUTES - 15, Math.round(state.dialMinutes / 15) * 15));
     state.dialMinutes = mins;
     var h = Math.floor(mins / 60);
     var m = mins % 60;
     var timeStr = formatMinutes(mins);
 
-    // Outer 07:00->23:00 dial angle (0..360 deg)
-    var frac = (mins - 420) / 960;
+    // Outer full 24-hour dial angle (00:00 at top, 12:00 at bottom, 0..360 deg)
+    var frac = mins / DAY_MINUTES;
     var outerDeg = frac * 360;
     var knobPos = polarToCartesian(120, 120, 96, outerDeg);
 
@@ -889,9 +967,12 @@
     var deg = (rad * 180) / Math.PI + 90;
     if (deg < 0) deg += 360;
     var frac = deg / 360;
-    var rawMins = 420 + frac * 960;
-    state.dialMinutes = Math.max(420, Math.min(1380, Math.round(rawMins / 15) * 15));
+    var rawMins = frac * DAY_MINUTES;
+    var snapped = Math.round(rawMins / 15) * 15;
+    if (snapped >= DAY_MINUTES) snapped = 0; // wraps 24:00 -> 00:00
+    state.dialMinutes = snapped;
     updateClockVisuals();
+    setDayMinutes(state.dialMinutes, true);
   }
 
   function updateInquiryLinks() {
@@ -971,8 +1052,8 @@
       role: "slider",
       tabindex: "0",
       "aria-label": c.dialAria,
-      "aria-valuemin": "420",
-      "aria-valuemax": "1380",
+      "aria-valuemin": "0",
+      "aria-valuemax": String(DAY_MINUTES - 15),
       "aria-valuenow": String(state.dialMinutes)
     });
 
@@ -1066,12 +1147,14 @@
     clockSvg.addEventListener("keydown", function (e) {
       if (e.key === "ArrowRight" || e.key === "ArrowUp") {
         e.preventDefault();
-        state.dialMinutes = Math.min(1380, state.dialMinutes + 15);
+        state.dialMinutes = (state.dialMinutes + 15) % DAY_MINUTES;
         updateClockVisuals();
+        setDayMinutes(state.dialMinutes, true);
       } else if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
         e.preventDefault();
-        state.dialMinutes = Math.max(420, state.dialMinutes - 15);
+        state.dialMinutes = (state.dialMinutes - 15 + DAY_MINUTES) % DAY_MINUTES;
         updateClockVisuals();
+        setDayMinutes(state.dialMinutes, true);
       }
     });
 
@@ -1093,6 +1176,7 @@
       pb.addEventListener("click", function () {
         state.dialMinutes = pr.mins;
         updateClockVisuals();
+        setDayMinutes(state.dialMinutes, true);
       });
       presets.appendChild(pb);
       presetBtns.push(pb);
@@ -1200,6 +1284,7 @@
     var docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     var y = window.scrollY || window.pageYOffset || 0;
     state.scrollProgress = Math.max(0, Math.min(1, y / docH));
+    if (!state.dayManual) state.dayMinutes = Math.round(state.scrollProgress * DAY_MINUTES);
     updateDayNightValues();
 
     if (!reducedMotion && craftHost && craftCardNodes.length) {
