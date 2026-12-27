@@ -13,7 +13,7 @@
       id: "metallic-duo-edition-250g",
       num: "01",
       priceCents: 1390,
-      stripeUrl: "https://buy.stripe.com/dRm00igwV5xJ7Pd6vZ5sA00",
+      stripeUrl: "https://buy.stripe.com/00w7sKcgFgcnd9xcUn5sA06",
       img: "assets/bag-metallic-duo-edition-250g.webp",
       weight: "250 g",
       defaultBox: "S",
@@ -29,7 +29,7 @@
       id: "nordic-turquoise-250g",
       num: "02",
       priceCents: 1290,
-      stripeUrl: "https://buy.stripe.com/5kQ7sK3K9aS3fhFdYr5sA01",
+      stripeUrl: "https://buy.stripe.com/bJe8wO4Od5xJedB2fJ5sA0a",
       img: "assets/bag-metallic-turquoise-250g.webp",
       weight: "250 g",
       defaultBox: "S",
@@ -45,7 +45,7 @@
       id: "sakura-pink-250g",
       num: "03",
       priceCents: 1290,
-      stripeUrl: "https://buy.stripe.com/eVq5kCgwVbW7d9x9Ib5sA02",
+      stripeUrl: "https://buy.stripe.com/eVqbJ04Od2lxfhFaMf5sA0e",
       img: "assets/bag-metallic-pink-250g.webp",
       weight: "250 g",
       defaultBox: "S",
@@ -61,7 +61,7 @@
       id: "lumi-duo-reserve-500g",
       num: "04",
       priceCents: 1490,
-      stripeUrl: "https://buy.stripe.com/4gM8wObcB6BN0mL07B5sA03",
+      stripeUrl: "https://buy.stripe.com/14A5kC1C1gcn8ThaMf5sA0i",
       img: "assets/bag-metallic-duo-500g.webp",
       weight: "500 g",
       defaultBox: "M",
@@ -77,7 +77,7 @@
       id: "office-blend-1kg",
       num: "05",
       priceCents: 3490,
-      stripeUrl: "https://buy.stripe.com/7sY00i80paS3d9x8E75sA04",
+      stripeUrl: "https://buy.stripe.com/dRmcN4dkJ5xJedB4nR5sA0q",
       img: "assets/bag-office-blend-1kg.webp",
       weight: "1 kg",
       defaultBox: "L",
@@ -93,7 +93,7 @@
       id: "nordic-trio-discovery-box",
       num: "06",
       priceCents: 3490,
-      stripeUrl: "https://buy.stripe.com/8x2dR81C14tFd9xbQj5sA05",
+      stripeUrl: "https://buy.stripe.com/dRmdR8dkJe4f3yX7A35sA0m",
       img: "assets/bag-nordic-trio-3x250g.webp",
       weight: "3 × 250 g",
       defaultBox: "M",
@@ -107,13 +107,61 @@
     }
   ];
 
+  var POSTI_RATES = {
+    fi:      { S: 890,  M: 1090, L: 1690 },
+    baltics: { S: 1290, M: 1590, L: 1890 },
+    eu1:     { S: 2190, M: 2290, L: 3190 },
+    eu2:     { S: 2590, M: 2690, L: 3990 }
+  };
+  var POSTI_REGIONS = [
+    { key: "fi",      en: "Finland",   fi: "Suomi" },
+    { key: "baltics", en: "Baltics",   fi: "Baltia" },
+    { key: "eu1",     en: "EU Zone 1", fi: "EU 1" },
+    { key: "eu2",     en: "EU Zone 2", fi: "EU 2" }
+  ];
+  var POSTI_STRIPE_URLS = {
+      "metallic-duo-edition-250g": {
+          "fi": "https://buy.stripe.com/00w7sKcgFgcnd9xcUn5sA06",
+          "baltics": "https://buy.stripe.com/aFa14m3K90dp1qP3jN5sA07",
+          "eu1": "https://buy.stripe.com/28E4gy6WlbW70mLaMf5sA08",
+          "eu2": "https://buy.stripe.com/8x27sK5Sh7FR6L92fJ5sA09"
+      },
+      "nordic-turquoise-250g": {
+          "fi": "https://buy.stripe.com/bJe8wO4Od5xJedB2fJ5sA0a",
+          "baltics": "https://buy.stripe.com/fZu6oG3K9bW76L94nR5sA0b",
+          "eu1": "https://buy.stripe.com/00w14ma8xbW76L93jN5sA0c",
+          "eu2": "https://buy.stripe.com/00wbJ05Sh3pB9Xl2fJ5sA0d"
+      },
+      "sakura-pink-250g": {
+          "fi": "https://buy.stripe.com/eVqbJ04Od2lxfhFaMf5sA0e",
+          "baltics": "https://buy.stripe.com/7sY7sKbcB9NZ4D15rV5sA0f",
+          "eu1": "https://buy.stripe.com/4gM6oGeoN2lx6L91bF5sA0g",
+          "eu2": "https://buy.stripe.com/cNifZg5Sh8JV6L92fJ5sA0h"
+      },
+      "lumi-duo-reserve-500g": {
+          "fi": "https://buy.stripe.com/14A5kC1C1gcn8ThaMf5sA0i",
+          "baltics": "https://buy.stripe.com/5kQeVceoN1ht8Th4nR5sA0j",
+          "eu1": "https://buy.stripe.com/cNidR81C15xJ5H52fJ5sA0k",
+          "eu2": "https://buy.stripe.com/dRm5kCeoN0dp1qP1bF5sA0l"
+      },
+      "nordic-trio-discovery-box": {
+          "fi": "https://buy.stripe.com/dRmdR8dkJe4f3yX7A35sA0m",
+          "baltics": "https://buy.stripe.com/6oUcN43K90dp0mLg6z5sA0n",
+          "eu1": "https://buy.stripe.com/cNi8wO3K9e4f5H57A35sA0o",
+          "eu2": "https://buy.stripe.com/4gM5kCdkJd0b9Xl7A35sA0p"
+      },
+      "office-blend-1kg": {
+          "fi": "https://buy.stripe.com/dRmcN4dkJ5xJedB4nR5sA0q",
+          "baltics": "https://buy.stripe.com/bJe7sKbcBgcn5H5aMf5sA0r",
+          "eu1": "https://buy.stripe.com/8x26oG1C1d0b8ThcUn5sA0s",
+          "eu2": "https://buy.stripe.com/00w00i5Sh4tFb1p4nR5sA0t"
+      }
+  };
   var BOXES = [
     {
       key: "S",
       num: "01",
       dim: "220 × 160 × 90 mm",
-      shipEn: "€5.90 (Free €39+)",
-      shipFi: "5,90 € (Ilmainen 39 €+)",
       fitsEn: "Fits 1–2 × 250 g bags",
       fitsFi: "Sopii 1–2 × 250 g pusseille",
       en: "Small box (S)",
@@ -125,8 +173,6 @@
       key: "M",
       num: "02",
       dim: "310 × 230 × 125 mm",
-      shipEn: "€6.90 (Free €39+)",
-      shipFi: "6,90 € (Ilmainen 39 €+)",
       fitsEn: "Fits 3–6 × 250 g or 2 × 500 g",
       fitsFi: "Sopii 3–6 × 250 g tai 2 × 500 g",
       en: "Medium box (M)",
@@ -138,8 +184,6 @@
       key: "L",
       num: "03",
       dim: "420 × 320 × 240 mm",
-      shipEn: "€8.90 (Free €39+)",
-      shipFi: "8,90 € (Ilmainen 39 €+)",
       fitsEn: "Fits 6+ bags or 1 kg Office Blend",
       fitsFi: "Sopii 6+ pussille tai 1 kg Office Blendille",
       en: "Large / B2B box (L)",
@@ -160,7 +204,8 @@
       pickGrind: "Grind",
       grindBeans: "Whole bean",
       grindFilter: "Filter ground",
-      pickBox: "Matte-black shipping box",
+      pickRegion: "Posti shipping region",
+      pickBox: "Matte-black shipping box (Posti S · M · L)",
       addTray: "Add to tray",
       checkoutNow: "Checkout · {price}",
       stickyAdd: "Add · {price}",
@@ -173,7 +218,7 @@
       pillBack: "Back label · {num}/06",
       pillBox: "Matte-black box · {size}",
       dragCue: "DRAG TO EXPLORE",
-      boxSelectedSummary: "Selected box: {size} ({dim}) · Shipping {ship}",
+      boxSelectedSummary: "Selected box: {size} ({dim}) · Posti {region} {ship} (paid at Stripe Checkout)",
       prevItem: "Previous item",
       nextItem: "Next item",
       rulerAriaSku: "Choose coffee bag 01 to 06",
@@ -190,7 +235,8 @@
       pickGrind: "Jauhatus",
       grindBeans: "Kokonaiset pavut",
       grindFilter: "Suodatinjauhatus",
-      pickBox: "Mattamusta lähetyslaatikko",
+      pickRegion: "Postin toimitusalue",
+      pickBox: "Mattamusta lähetyslaatikko (Posti S · M · L)",
       addTray: "Lisää koriin",
       checkoutNow: "Maksa · {price}",
       stickyAdd: "Lisää · {price}",
@@ -203,7 +249,7 @@
       pillBack: "Taustaetiketti · {num}/06",
       pillBox: "Mattamusta laatikko · {size}",
       dragCue: "VEDÄ TUTKIAKSESI",
-      boxSelectedSummary: "Valittu laatikko: {size} ({dim}) · Toimitus {ship}",
+      boxSelectedSummary: "Valittu laatikko: {size} ({dim}) · Posti {region} {ship} (maksetaan Stripe-kassalla)",
       prevItem: "Edellinen tuote",
       nextItem: "Seuraava tuote",
       rulerAriaSku: "Valitse kahvipussi 01–06",
@@ -212,14 +258,35 @@
     }
   };
 
+  function loadSavedRegion() {
+    try {
+      var r = localStorage.getItem("sc-store-region") || "fi";
+      return POSTI_RATES[r] ? r : "fi";
+    } catch (e) { return "fi"; }
+  }
   var st = {
     skuId: SKUS[0].id,
     view: "front",
     grind: "beans",
     box: SKUS[0].defaultBox,
     boxManual: false,
+    region: loadSavedRegion(),
     qty: 1
   };
+  function regionLabel(reg, l) {
+    for (var i = 0; i < POSTI_REGIONS.length; i++) {
+      if (POSTI_REGIONS[i].key === reg) return POSTI_REGIONS[i][l] || POSTI_REGIONS[i].en;
+    }
+    return l === "fi" ? "Suomi" : "Finland";
+  }
+  function postiRateCents(reg, boxKey) {
+    var r = POSTI_RATES[reg || st.region] || POSTI_RATES.fi;
+    return r[boxKey || st.box] || r.S;
+  }
+  function stripeUrlFor(skuId, reg) {
+    var m = POSTI_STRIPE_URLS[skuId];
+    return (m && (m[reg || st.region] || m.fi)) || currentSku().stripeUrl;
+  }
 
   function getLang() {
     var l = (document.documentElement.getAttribute("lang") || "en").toLowerCase();
@@ -317,7 +384,11 @@
     var sku = SKUS[sIdx];
     var bIdx = boxIndex();
     var box = BOXES[bIdx];
+    var skuShipCents = postiRateCents(st.region, sku.defaultBox);
+    var selBoxShipCents = postiRateCents(st.region, box.key);
     var totalCents = sku.priceCents * st.qty;
+    var checkoutTotalCents = totalCents + skuShipCents;
+    var checkoutUrl = stripeUrlFor(sku.id, st.region);
     var skuName = sku.name[l] || sku.name.en;
     var skuDesc = sku.desc[l] || sku.desc.en;
     var boxThumbImg = boxGroupImg();
@@ -366,7 +437,7 @@
           '</div>' +
         '</div>';
 
-      var shipTxt = l === "fi" ? box.shipFi : box.shipEn;
+      var shipTxt = "Posti " + regionLabel(st.region, l) + " " + money(selBoxShipCents);
       var fitsTxt = l === "fi" ? box.fitsFi : box.fitsEn;
       boxMetaHtml =
         '<div class="ss-box-meta" id="ssBoxMeta" data-selected-box="' + esc(box.key) + '">' +
@@ -436,9 +507,20 @@
       );
     }).join("");
 
+    var regionBtns = POSTI_REGIONS.map(function (r) {
+      var on = r.key === st.region;
+      return (
+        '<button type="button" class="ss-opt" data-sheet-region="' + r.key + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+          '<span class="ss-check" aria-hidden="true">✓</span>' +
+          '<span>' + esc(r[l] || r.en) + '</span>' +
+          '<small>' + esc(money(postiRateCents(r.key, st.box))) + '</small>' +
+        '</button>'
+      );
+    }).join("");
+
     var boxCards = BOXES.map(function (b) {
       var on = b.key === st.box;
-      var shipShort = l === "fi" ? b.shipFi : b.shipEn;
+      var shipShort = "Posti " + money(postiRateCents(st.region, b.key));
       return (
         '<button type="button" class="ss-opt" data-sheet-box="' + b.key + '" aria-pressed="' + (on ? "true" : "false") + '">' +
           '<span class="ss-check" aria-hidden="true">✓</span>' +
@@ -448,10 +530,11 @@
       );
     }).join("");
 
-    var selShip = l === "fi" ? box.shipFi : box.shipEn;
+    var selShip = money(selBoxShipCents);
     var boxSummaryLine = t("boxSelectedSummary")
       .replace("{size}", box.key)
       .replace("{dim}", box.dim)
+      .replace("{region}", regionLabel(st.region, l))
       .replace("{ship}", selShip);
 
     host.innerHTML =
@@ -507,13 +590,17 @@
             '</div>' +
           '</div>' +
           '<div>' +
+            '<span class="ss-group-label">' + esc(t("pickRegion")) + '</span>' +
+            '<div class="ss-opt-grid">' + regionBtns + '</div>' +
+          '</div>' +
+          '<div>' +
             '<span class="ss-group-label">' + esc(t("pickBox")) + '</span>' +
             '<div class="ss-opt-grid ss-opt-grid--3">' + boxCards + '</div>' +
             '<p class="ss-box-summary-pill" id="ssBoxSummary">' + esc(boxSummaryLine) + '</p>' +
           '</div>' +
           '<div class="ss-actions">' +
             '<button type="button" class="btn ghost" data-sheet-add="1">' + esc(t("addTray")) + '</button>' +
-            '<a class="btn primary stripe-buy" href="' + esc(sku.stripeUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(t("checkoutNow").replace("{price}", money(totalCents))) + '</a>' +
+            '<a class="btn primary stripe-buy" href="' + esc(checkoutUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(t("checkoutNow").replace("{price}", money(checkoutTotalCents))) + '</a>' +
           '</div>' +
         '</div>' +
       '</div>';
@@ -526,7 +613,7 @@
         '<button type="button" data-sticky-q="1" aria-label="' + esc(t("incQty")) + '">+</button>' +
       '</div>' +
       '<button type="button" class="ss-sticky-add" data-sheet-add="1">' + esc(t("stickyAdd").replace("{price}", money(totalCents))) + '</button>' +
-      '<a class="ss-sticky-checkout" href="' + esc(sku.stripeUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(t("stickyCheckout").replace("{price}", money(totalCents))) + '</a>';
+      '<a class="ss-sticky-checkout" href="' + esc(checkoutUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(t("stickyCheckout").replace("{price}", money(checkoutTotalCents))) + '</a>';
   }
 
   /* Smooth horizontal touch & mouse drag on the stage + live scrubbing on the numbered ruler */
@@ -629,6 +716,16 @@
       render();
       return;
     }
+    if (btn.hasAttribute("data-sheet-region")) {
+      var nr = btn.getAttribute("data-sheet-region");
+      if (POSTI_RATES[nr]) {
+        st.region = nr;
+        try { localStorage.setItem("sc-store-region", nr); } catch (err) {}
+        try { window.dispatchEvent(new CustomEvent("sc:sheet-region-change", { detail: { region: nr } })); } catch (err) {}
+        render();
+      }
+      return;
+    }
     if (btn.hasAttribute("data-sheet-box")) {
       st.box = btn.getAttribute("data-sheet-box");
       st.boxManual = true;
@@ -677,6 +774,13 @@
     }
   }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang", "data-theme"] });
 
+  window.addEventListener("sc:store-region-change", function (ev) {
+    var nr = ev && ev.detail && ev.detail.region;
+    if (nr && POSTI_RATES[nr] && nr !== st.region) {
+      st.region = nr;
+      render();
+    }
+  });
   syncBoxRadio();
   render();
 })();

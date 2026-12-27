@@ -26,6 +26,60 @@
     L: { label: "boxSizeL", dim: "420 × 320 × 240 mm" }
   };
   var BOX_ORDER = ["S", "M", "L"];
+  var POSTI_RATES = {
+    fi:      { S: 890,  M: 1090, L: 1690 },
+    baltics: { S: 1290, M: 1590, L: 1890 },
+    eu1:     { S: 2190, M: 2290, L: 3190 },
+    eu2:     { S: 2590, M: 2690, L: 3990 }
+  };
+  var POSTI_STRIPE_URLS = {
+      "metallic-duo-edition-250g": {
+          "fi": "https://buy.stripe.com/00w7sKcgFgcnd9xcUn5sA06",
+          "baltics": "https://buy.stripe.com/aFa14m3K90dp1qP3jN5sA07",
+          "eu1": "https://buy.stripe.com/28E4gy6WlbW70mLaMf5sA08",
+          "eu2": "https://buy.stripe.com/8x27sK5Sh7FR6L92fJ5sA09"
+      },
+      "nordic-turquoise-250g": {
+          "fi": "https://buy.stripe.com/bJe8wO4Od5xJedB2fJ5sA0a",
+          "baltics": "https://buy.stripe.com/fZu6oG3K9bW76L94nR5sA0b",
+          "eu1": "https://buy.stripe.com/00w14ma8xbW76L93jN5sA0c",
+          "eu2": "https://buy.stripe.com/00wbJ05Sh3pB9Xl2fJ5sA0d"
+      },
+      "sakura-pink-250g": {
+          "fi": "https://buy.stripe.com/eVqbJ04Od2lxfhFaMf5sA0e",
+          "baltics": "https://buy.stripe.com/7sY7sKbcB9NZ4D15rV5sA0f",
+          "eu1": "https://buy.stripe.com/4gM6oGeoN2lx6L91bF5sA0g",
+          "eu2": "https://buy.stripe.com/cNifZg5Sh8JV6L92fJ5sA0h"
+      },
+      "lumi-duo-reserve-500g": {
+          "fi": "https://buy.stripe.com/14A5kC1C1gcn8ThaMf5sA0i",
+          "baltics": "https://buy.stripe.com/5kQeVceoN1ht8Th4nR5sA0j",
+          "eu1": "https://buy.stripe.com/cNidR81C15xJ5H52fJ5sA0k",
+          "eu2": "https://buy.stripe.com/dRm5kCeoN0dp1qP1bF5sA0l"
+      },
+      "nordic-trio-discovery-box": {
+          "fi": "https://buy.stripe.com/dRmdR8dkJe4f3yX7A35sA0m",
+          "baltics": "https://buy.stripe.com/6oUcN43K90dp0mLg6z5sA0n",
+          "eu1": "https://buy.stripe.com/cNi8wO3K9e4f5H57A35sA0o",
+          "eu2": "https://buy.stripe.com/4gM5kCdkJd0b9Xl7A35sA0p"
+      },
+      "office-blend-1kg": {
+          "fi": "https://buy.stripe.com/dRmcN4dkJ5xJedB4nR5sA0q",
+          "baltics": "https://buy.stripe.com/bJe7sKbcBgcn5H5aMf5sA0r",
+          "eu1": "https://buy.stripe.com/8x26oG1C1d0b8ThcUn5sA0s",
+          "eu2": "https://buy.stripe.com/00w00i5Sh4tFb1p4nR5sA0t"
+      }
+  };
+  function postiShipCents(reg, size) {
+    var r = POSTI_RATES[reg || region] || POSTI_RATES.fi;
+    var sz = (size || (shipBox && shipBox.size) || boxChoice || "S");
+    return r[sz] || r.S;
+  }
+  function stripeUrlFor(p, reg) {
+    var map = p && POSTI_STRIPE_URLS[p.id];
+    if (map) return map[reg || region] || map.fi || p.stripeUrl;
+    return p ? p.stripeUrl : "";
+  }
   var boxChoice = "M";
   var shipBox = null;
   var REGION_KEY = "sc-store-region";
@@ -41,7 +95,7 @@
   };
 
   var BUNDLE = {
-    id: "nordic-trio-discovery-box", priceCents: 3490, stripeUrl: "https://buy.stripe.com/8x2dR81C14tFd9xbQj5sA05",
+    id: "nordic-trio-discovery-box", priceCents: 3490, stripeUrl: "https://buy.stripe.com/dRmdR8dkJe4f3yX7A35sA0m",
     bundle: true,
     accent: "duo",
     imgs: [IMG.turq, IMG.duo, IMG.pink],
@@ -61,7 +115,7 @@
 
   var PRODUCTS = [
     {
-      id: "metallic-duo-edition-250g", priceCents: 1390, stripeUrl: "https://buy.stripe.com/dRm00igwV5xJ7Pd6vZ5sA00", accent: "duo", img: IMG.duo,
+      id: "metallic-duo-edition-250g", priceCents: 1390, stripeUrl: "https://buy.stripe.com/00w7sKcgFgcnd9xcUn5sA06", accent: "duo", img: IMG.duo,
       name: { en: "Metallic Duo Edition — 250 g", fi: "Metallic Duo Edition — 250 g" },
       badge: { en: "Flagship · 250 g", fi: "Lippulaiva · 250 g" },
       alt: { en: "Matte charcoal-black metallic coffee pouch, Metallic Duo Edition 250 g", fi: "Mattamusta metallinhohtoinen kahvipussi, Metallic Duo Edition 250 g" },
@@ -72,7 +126,7 @@
       }
     },
     {
-      id: "nordic-turquoise-250g", priceCents: 1290, stripeUrl: "https://buy.stripe.com/5kQ7sK3K9aS3fhFdYr5sA01", accent: "turq", img: IMG.turq,
+      id: "nordic-turquoise-250g", priceCents: 1290, stripeUrl: "https://buy.stripe.com/bJe8wO4Od5xJedB2fJ5sA0a", accent: "turq", img: IMG.turq,
       name: { en: "Nordic Turquoise — 250 g", fi: "Nordic Turquoise — 250 g" },
       badge: { en: "Signature · 250 g", fi: "Tunnusomainen · 250 g" },
       alt: { en: "Matte charcoal-black metallic coffee pouch with Nordic Turquoise foil accents", fi: "Mattamusta metallinhohtoinen kahvipussi, jossa Nordic Turquoise -folioyksityiskohdat" },
@@ -83,7 +137,7 @@
       }
     },
     {
-      id: "sakura-pink-250g", priceCents: 1290, stripeUrl: "https://buy.stripe.com/eVq5kCgwVbW7d9x9Ib5sA02", accent: "pink", img: IMG.pink,
+      id: "sakura-pink-250g", priceCents: 1290, stripeUrl: "https://buy.stripe.com/eVqbJ04Od2lxfhFaMf5sA0e", accent: "pink", img: IMG.pink,
       name: { en: "Sakura Pink — 250 g", fi: "Sakura Pink — 250 g" },
       badge: { en: "Gift edition · 250 g", fi: "Lahjaerä · 250 g" },
       alt: { en: "Matte charcoal-black metallic coffee pouch with Sakura Pink foil accents", fi: "Mattamusta metallinhohtoinen kahvipussi, jossa Sakura Pink -folioyksityiskohdat" },
@@ -94,7 +148,7 @@
       }
     },
     {
-      id: "lumi-duo-reserve-500g", priceCents: 1490, stripeUrl: "https://buy.stripe.com/4gM8wObcB6BN0mL07B5sA03", accent: "duo", img: IMG.duo500, portrait: true,
+      id: "lumi-duo-reserve-500g", priceCents: 1490, stripeUrl: "https://buy.stripe.com/14A5kC1C1gcn8ThaMf5sA0i", accent: "duo", img: IMG.duo500, portrait: true,
       name: { en: "Lumi Duo Reserve — 500 g", fi: "Lumi Duo Reserve — 500 g" },
       badge: { en: "Home & Gifts · 500 g", fi: "Koti & Lahjat · 500 g" },
       alt: { en: "Matte charcoal-black Metallic Duo Edition coffee pouch, 500 g", fi: "Mattamusta Metallic Duo Edition -kahvipussi, 500 g" },
@@ -105,7 +159,7 @@
       }
     },
     {
-      id: "office-blend-1kg", priceCents: 3490, stripeUrl: "https://buy.stripe.com/7sY00i80paS3d9x8E75sA04", accent: "duo", img: IMG.office, portrait: true,
+      id: "office-blend-1kg", priceCents: 3490, stripeUrl: "https://buy.stripe.com/dRmcN4dkJ5xJedB4nR5sA0q", accent: "duo", img: IMG.office, portrait: true,
       name: { en: "Office Blend — 1 kg", fi: "Office Blend — 1 kg" },
       badge: { en: "Offices & B2B · 1 kg", fi: "Toimistot & B2B · 1 kg" },
       alt: { en: "Matte charcoal-black Metallic Duo Edition coffee pouch, Office Blend 1 kg", fi: "Mattamusta Metallic Duo Edition -kahvipussi, Office Blend 1 kg" },
@@ -124,33 +178,42 @@
     filter: { en: "Filter Ground", fi: "Suodatinjauhatus" }
   };
 
-  var REGIONS = ["fi", "eu", "world"];
+  var REGIONS = ["fi", "baltics", "eu1", "eu2"];
 
-  /* Delivery countries. zone: fi = Finland, eu = EU member, world = non-EU (0% Finnish VAT export).
-     Norway and Switzerland are outside the EU, so they are export destinations. */
+  /* Official Posti Parcel EU delivery zones (all 27 EU member states, VAT-inclusive). */
   var COUNTRIES = [
     { code: "fi", zone: "fi", en: "Finland", fi: "Suomi" },
-    { code: "se", zone: "eu", en: "Sweden", fi: "Ruotsi" },
-    { code: "ee", zone: "eu", en: "Estonia", fi: "Viro" },
-    { code: "no", zone: "world", en: "Norway", fi: "Norja" },
-    { code: "dk", zone: "eu", en: "Denmark", fi: "Tanska" },
-    { code: "de", zone: "eu", en: "Germany", fi: "Saksa" },
-    { code: "fr", zone: "eu", en: "France", fi: "Ranska" },
-    { code: "nl", zone: "eu", en: "Netherlands", fi: "Alankomaat" },
-    { code: "eu-other", zone: "eu", en: "Other EU country", fi: "Muu EU-maa" },
-    { code: "gb", zone: "world", en: "United Kingdom", fi: "Yhdistynyt kuningaskunta" },
-    { code: "us", zone: "world", en: "United States", fi: "Yhdysvallat" },
-    { code: "jp", zone: "world", en: "Japan", fi: "Japani" },
-    { code: "sg", zone: "world", en: "Singapore", fi: "Singapore" },
-    { code: "ca", zone: "world", en: "Canada", fi: "Kanada" },
-    { code: "au", zone: "world", en: "Australia", fi: "Australia" },
-    { code: "ch", zone: "world", en: "Switzerland", fi: "Sveitsi" },
-    { code: "world-other", zone: "world", en: "Other non-EU country", fi: "Muu EU:n ulkopuolinen maa" }
+    { code: "ee", zone: "baltics", en: "Estonia", fi: "Viro" },
+    { code: "lv", zone: "baltics", en: "Latvia", fi: "Latvia" },
+    { code: "lt", zone: "baltics", en: "Lithuania", fi: "Liettua" },
+    { code: "se", zone: "eu1", en: "Sweden", fi: "Ruotsi" },
+    { code: "dk", zone: "eu1", en: "Denmark", fi: "Tanska" },
+    { code: "de", zone: "eu1", en: "Germany", fi: "Saksa" },
+    { code: "nl", zone: "eu1", en: "Netherlands", fi: "Alankomaat" },
+    { code: "be", zone: "eu1", en: "Belgium", fi: "Belgia" },
+    { code: "lu", zone: "eu1", en: "Luxembourg", fi: "Luxemburg" },
+    { code: "at", zone: "eu1", en: "Austria", fi: "Itävalta" },
+    { code: "pl", zone: "eu1", en: "Poland", fi: "Puola" },
+    { code: "cz", zone: "eu1", en: "Czechia", fi: "Tšekki" },
+    { code: "sk", zone: "eu1", en: "Slovakia", fi: "Slovakia" },
+    { code: "fr", zone: "eu1", en: "France", fi: "Ranska" },
+    { code: "es", zone: "eu2", en: "Spain", fi: "Espanja" },
+    { code: "pt", zone: "eu2", en: "Portugal", fi: "Portugali" },
+    { code: "it", zone: "eu2", en: "Italy", fi: "Italia" },
+    { code: "ie", zone: "eu2", en: "Ireland", fi: "Irlanti" },
+    { code: "gr", zone: "eu2", en: "Greece", fi: "Kreikka" },
+    { code: "cy", zone: "eu2", en: "Cyprus", fi: "Kypros" },
+    { code: "mt", zone: "eu2", en: "Malta", fi: "Malta" },
+    { code: "hr", zone: "eu2", en: "Croatia", fi: "Kroatia" },
+    { code: "si", zone: "eu2", en: "Slovenia", fi: "Slovenia" },
+    { code: "hu", zone: "eu2", en: "Hungary", fi: "Unkari" },
+    { code: "ro", zone: "eu2", en: "Romania", fi: "Romania" },
+    { code: "bg", zone: "eu2", en: "Bulgaria", fi: "Bulgaria" }
   ];
   function countryInfo(code) { for (var i = 0; i < COUNTRIES.length; i++) if (COUNTRIES[i].code === code) return COUNTRIES[i]; return null; }
   function countryLabel(code) { var c = countryInfo(code); return c ? (c[lang] || c.en) : ""; }
   function zoneOf(code) { var c = countryInfo(code); return c ? c.zone : ""; }
-  function defaultCountryFor(reg) { return reg === "fi" ? "fi" : reg === "eu" ? "eu-other" : "world-other"; }
+  function defaultCountryFor(reg) { return reg === "fi" ? "fi" : reg === "baltics" ? "ee" : reg === "eu1" ? "se" : "es"; }
   function saveCountry() { try { localStorage.setItem(COUNTRY_KEY, country); } catch (e) {} }
   function renderCountrySelect() {
     var sel = $("fCountry");
@@ -161,8 +224,9 @@
     sel.value = countryInfo(country) ? country : "";
   }
   function setRegionValue(reg) {
-    region = reg;
+    region = REGIONS.indexOf(reg) >= 0 ? reg : "fi";
     try { localStorage.setItem(REGION_KEY, region); } catch (e) {}
+    try { window.dispatchEvent(new CustomEvent("sc:store-region-change", { detail: { region: region } })); } catch (e) {}
   }
 
   var T = {
@@ -189,27 +253,28 @@
       brewTitle: "Every box opens a face-to-face moment with Lumi",
       brewText: "Scan the code on your Smart Café box with your phone camera and Lumi greets you face to face on smartcafe.fi, guiding you step by step to brew your coffee — a hot paper cup or an iced clear cup.",
       brewHot: "Hot · paper cup", brewIced: "Iced · clear cup", brewLang: "English & Finnish",
-      shipTitle: "Shipping region", regionFi: "Finland", regionEu: "Nordics & EU", regionWorld: "Worldwide Express",
-      noteFi: "Delivery within Finland. Your delivery address is collected at Stripe Checkout. A shipping fee is not added inside Stripe Checkout yet.",
-      noteEu: "Delivery to the Nordics and EU countries. Your delivery address is collected at Stripe Checkout. A shipping fee is not added inside Stripe Checkout yet.",
-      noteWorld: "Worldwide Express from Helsinki. Your delivery address is collected at Stripe Checkout. A shipping fee is not added inside Stripe Checkout yet.",
-      vatFi: "Prices include 13.5% Finnish VAT (ALV 13,5 %).",
-      vatEu: "Orders within the EU include 13.5% Finnish VAT (ALV 13,5 %).",
-      vatWorldNote: "International customs duties, import VAT and fees may apply in the destination country.",
-      transitFi: "Finland: est. 1–2 days", transitEu: "Nordics & EU: est. 2–4 days", transitWorld: "Worldwide Express: est. 3–5 days from Helsinki",
+      shipTitle: "Posti shipping region", regionFi: "Finland", regionBaltics: "Baltics (EE/LV/LT)", regionEu1: "EU Zone 1", regionEu2: "EU Zone 2",
+      noteFi: "Official Posti Parcel delivery in Finland (1–3 business days): S €8.90 · M €10.90 · L €16.90 (VAT incl.). Added and paid directly inside Stripe Checkout.",
+      noteBaltics: "Official Posti Parcel delivery to Estonia, Latvia & Lithuania (2–5 business days): S €12.90 · M €15.90 · L €18.90 (VAT incl.). Added and paid directly inside Stripe Checkout.",
+      noteEu1: "Official Posti Parcel delivery to EU Zone 1 (SE, DK, DE, NL, BE, LU, AT, PL, CZ, SK, FR · 3–6 business days): S €21.90 · M €22.90 · L €31.90 (VAT incl.). Added and paid directly inside Stripe Checkout.",
+      noteEu2: "Official Posti Parcel delivery to EU Zone 2 (ES, PT, IT, IE, GR, CY, MT, HR, SI, HU, RO, BG · 4–8 business days): S €25.90 · M €26.90 · L €39.90 (VAT incl.). Added and paid directly inside Stripe Checkout.",
+      vatFi: "Prices and Posti shipping include VAT (coffee ALV 13.5%).",
+      vatEu: "EU orders and Posti shipping include VAT (coffee ALV 13.5%).",
+      vatWorldNote: "Official Posti Parcel delivery across all 27 EU member states.",
+      transitFi: "Finland · Posti 1–3 days", transitBaltics: "Baltics · Posti 2–5 days", transitEu1: "EU Zone 1 · Posti 3–6 days", transitEu2: "EU Zone 2 · Posti 4–8 days",
       boxTitle: "Our 3 shipping box sizes",
       boxS: "Small S: 220×160×90 mm", boxSCap: "for 1–2 × 250 g",
       boxM: "Medium M: 310×230×125 mm", boxMCap: "for 4–6 × 250 g or 2 × 500 g",
       boxL: "Large L / B2B: 420×320×240 mm", boxLCap: "for 10–12 × 250 g or 6 × 1 kg",
-      boxPick: "Choose the box size for your bags. Your delivery address is collected at Stripe Checkout. A shipping fee is not added inside Stripe Checkout yet.",
+      boxPick: "Choose the box size for your bags. Official Posti S / M / L shipping is added and paid directly inside Stripe Checkout.",
       boxSizeS: "Small (S)", boxSizeM: "Medium (M)", boxSizeL: "Large (L / B2B)",
       boxGroup: "Choose shipping box size", boxSelected: "Selected", boxTap: "Tap to choose",
       boxAdd: "Add selected box to bag", boxAdded: "Added to bag",
       boxItem: "Matte-Black Shipping Box", boxLine: "Shipping box", boxChange: "Change box size", boxRemove: "Remove",
-      boxPrice: "Packing preference · shipping fee not added at Stripe Checkout yet",
+      boxPrice: "Official Posti shipping included at Stripe Checkout",
       boxAlt: "Smart Café matte-black shipping boxes in three sizes: Small S, Medium M and Large L / B2B",
       trayTitle: "Your bag", empty: "Nothing yet. Choose a coffee bag or the Discovery Box above.", remove: "Remove", clearBag: "Clear bag", closeBag: "Close bag", bagQty: "Quantity in bag",
-      bItems: "Items", bBags: "Coffee bags", bPrice: "Price", bVatRate: "VAT rate", bVat: "VAT", bRegion: "Shipping region", bTotal: "Total",
+      bItems: "Items", bBags: "Coffee bags", bPrice: "Price", bVatRate: "VAT rate", bVat: "VAT", bRegion: "Shipping region", bShipping: "Posti shipping", bTotal: "Total",
       tbd: "Confirmed on pre-order", vatIncludedTbd: "13.5% included in the confirmed price", vatWorldTbd: "Confirmed on pre-order (destination rules apply)",
       giftTitle: "Gift from Finland", giftSub: "Mark this bag as a gift sent from Finland",
       giftMsgLabel: "Gift message (optional)",
@@ -269,7 +334,7 @@
       packBackAria: "back of package",
       lineTotal: "Line total",
       subtotal: "Subtotal",
-      checkoutShip: "Your delivery address is collected at Stripe Checkout. The selected S / M / L box is a packing preference. A shipping fee is not added inside Stripe Checkout yet.",
+      checkoutShip: "Official Posti S / M / L shipping for your selected region is added and paid directly inside Stripe Checkout (VAT included).",
       checkoutQty: "Stripe Checkout lets you set the quantity from 1 to 20 for each coffee.",
       checkoutEmpty: "Add a coffee bag or the Discovery Box to pay with Stripe.",
       checkoutMulti: "Each coffee has its own Stripe Checkout. Open one checkout per coffee.",
@@ -305,27 +370,28 @@
       brewTitle: "Jokainen laatikko avaa kasvokkaisen hetken Lumin kanssa",
       brewText: "Skannaa Smart Café -laatikon koodi puhelimesi kameralla, niin Lumi tervehtii sinua kasvokkain smartcafe.fi-sivustolla ja opastaa kahvin valmistuksessa vaihe vaiheelta — kuumana paperikupissa tai jääkylmänä kirkkaassa kupissa.",
       brewHot: "Kuuma · paperikuppi", brewIced: "Jääkahvi · kirkas kuppi", brewLang: "Suomi & englanti",
-      shipTitle: "Toimitusalue", regionFi: "Suomi", regionEu: "Pohjoismaat & EU", regionWorld: "Maailmanlaajuinen pikatoimitus",
-      noteFi: "Toimitus Suomessa. Toimitusosoite kerätään Stripe-kassalla. Toimitusmaksua ei vielä lisätä Stripe-kassalla.",
-      noteEu: "Toimitus Pohjoismaihin ja EU-maihin. Toimitusosoite kerätään Stripe-kassalla. Toimitusmaksua ei vielä lisätä Stripe-kassalla.",
-      noteWorld: "Maailmanlaajuinen pikatoimitus Helsingistä. Toimitusosoite kerätään Stripe-kassalla. Toimitusmaksua ei vielä lisätä Stripe-kassalla.",
-      vatFi: "Hinnat sisältävät 13,5 %:n arvonlisäveron (ALV 13,5 %).",
-      vatEu: "EU:n sisäiset tilaukset sisältävät 13,5 %:n arvonlisäveron (ALV 13,5 %).",
-      vatWorldNote: "Kohdemaassa voi tulla maksettavaksi tulleja, tuonnin arvonlisäveroa ja maksuja.",
-      transitFi: "Suomi: arvio 1–2 päivää", transitEu: "Pohjoismaat & EU: arvio 2–4 päivää", transitWorld: "Maailmanlaajuinen pikatoimitus: arvio 3–5 päivää Helsingistä",
+      shipTitle: "Postin toimitusalue", regionFi: "Suomi", regionBaltics: "Baltia (EE/LV/LT)", regionEu1: "EU-vyöhyke 1", regionEu2: "EU-vyöhyke 2",
+      noteFi: "Virallinen Postin pakettitoimitus Suomessa (1–3 arkipäivää): S 8,90 € · M 10,90 € · L 16,90 € (sis. ALV). Lisätään ja maksetaan suoraan Stripe-kassalla.",
+      noteBaltics: "Virallinen Postin pakettitoimitus Viroon, Latviaan ja Liettuaan (2–5 arkipäivää): S 12,90 € · M 15,90 € · L 18,90 € (sis. ALV). Lisätään ja maksetaan suoraan Stripe-kassalla.",
+      noteEu1: "Virallinen Postin pakettitoimitus EU-vyöhykkeelle 1 (SE, DK, DE, NL, BE, LU, AT, PL, CZ, SK, FR · 3–6 arkipäivää): S 21,90 € · M 22,90 € · L 31,90 € (sis. ALV). Lisätään ja maksetaan suoraan Stripe-kassalla.",
+      noteEu2: "Virallinen Postin pakettitoimitus EU-vyöhykkeelle 2 (ES, PT, IT, IE, GR, CY, MT, HR, SI, HU, RO, BG · 4–8 arkipäivää): S 25,90 € · M 26,90 € · L 39,90 € (sis. ALV). Lisätään ja maksetaan suoraan Stripe-kassalla.",
+      vatFi: "Hinnat ja Posti-toimitus sisältävät arvonlisäveron (kahvi ALV 13,5 %).",
+      vatEu: "EU-tilaukset ja Posti-toimitus sisältävät arvonlisäveron (kahvi ALV 13,5 %).",
+      vatWorldNote: "Virallinen Postin pakettitoimitus kaikkiin 27 EU-maahan.",
+      transitFi: "Suomi · Posti 1–3 pv", transitBaltics: "Baltia · Posti 2–5 pv", transitEu1: "EU-vyöhyke 1 · Posti 3–6 pv", transitEu2: "EU-vyöhyke 2 · Posti 4–8 pv",
       boxTitle: "Kolme lähetyslaatikkokokoa",
       boxS: "Pieni S: 220×160×90 mm", boxSCap: "1–2 × 250 g",
       boxM: "Keskikoko M: 310×230×125 mm", boxMCap: "4–6 × 250 g tai 2 × 500 g",
       boxL: "Suuri L / B2B: 420×320×240 mm", boxLCap: "10–12 × 250 g tai 6 × 1 kg",
-      boxPick: "Valitse pusseille sopiva laatikkokoko. Toimitusosoite kerätään Stripe-kassalla. Toimitusmaksua ei vielä lisätä Stripe-kassalla.",
+      boxPick: "Valitse pusseille sopiva laatikkokoko. Virallinen Postin S / M / L -toimitus lisätään ja maksetaan suoraan Stripe-kassalla.",
       boxSizeS: "Pieni (S)", boxSizeM: "Keskikoko (M)", boxSizeL: "Suuri (L / B2B)",
       boxGroup: "Valitse lähetyslaatikon koko", boxSelected: "Valittu", boxTap: "Napauta valitaksesi",
       boxAdd: "Lisää valittu laatikko kassiin", boxAdded: "Lisätty kassiin",
       boxItem: "Mattamusta lähetyslaatikko", boxLine: "Lähetyslaatikko", boxChange: "Vaihda laatikon koko", boxRemove: "Poista",
-      boxPrice: "Pakkaustoive · toimitusmaksua ei vielä lisätä Stripe-kassalla",
+      boxPrice: "Virallinen Posti-toimitus sisältyy Stripe-kassalla",
       boxAlt: "Smart Cafén mattamustat lähetyslaatikot kolmessa koossa: pieni S, keskikoko M ja suuri L / B2B",
       trayTitle: "Kassisi", empty: "Ei vielä mitään. Valitse kahvipussi tai Discovery Box yllä.", remove: "Poista", clearBag: "Tyhjennä kassi", closeBag: "Sulje kassi", bagQty: "Määrä kassissa",
-      bItems: "Tuotteita", bBags: "Kahvipusseja", bPrice: "Hinta", bVatRate: "ALV-kanta", bVat: "ALV", bRegion: "Toimitusalue", bTotal: "Yhteensä",
+      bItems: "Tuotteita", bBags: "Kahvipusseja", bPrice: "Hinta", bVatRate: "ALV-kanta", bVat: "ALV", bRegion: "Toimitusalue", bShipping: "Posti-toimitus", bTotal: "Yhteensä",
       tbd: "Vahvistetaan ennakkotilauksessa", vatIncludedTbd: "13,5 % sisältyy vahvistettavaan hintaan", vatWorldTbd: "Vahvistetaan ennakkotilauksessa (kohdemaan säännöt)",
       giftTitle: "Lahja Suomesta", giftSub: "Merkitse tämä kassi Suomesta lähetettäväksi lahjaksi",
       giftMsgLabel: "Lahjaviesti (valinnainen)",
@@ -384,7 +450,7 @@
       packBackAria: "pakkauksen takapuoli",
       lineTotal: "Rivin summa",
       subtotal: "Välisumma",
-      checkoutShip: "Toimitusosoite kerätään Stripe-kassalla. Valittu S-, M- tai L-laatikko on pakkaustoive. Toimitusmaksua ei vielä lisätä Stripe-kassalla.",
+      checkoutShip: "Valitsemasi alueen virallinen Postin S / M / L -toimitus lisätään ja maksetaan suoraan Stripe-kassalla (sis. ALV).",
       checkoutQty: "Stripe-kassalla voit valita kunkin kahvin määräksi 1–20.",
       checkoutEmpty: "Lisää kahvipussi tai Discovery Box, jotta voit maksaa Stripellä.",
       checkoutMulti: "Jokaisella kahvilla on oma Stripe-kassa. Avaa yksi kassa kutakin kahvia kohden.",
@@ -459,17 +525,28 @@
     var group = $("storeBoxPicker");
     if (group) group.setAttribute("aria-label", t("boxGroup"));
     document.querySelectorAll("#storeBoxPicker .box-option").forEach(function (el) {
-      var on = el.getAttribute("data-box-size") === boxChoice;
+      var sz = el.getAttribute("data-box-size");
+      var on = sz === boxChoice;
       el.classList.toggle("is-selected", on);
       el.setAttribute("aria-checked", on ? "true" : "false");
       var pill = el.querySelector(".box-sel-pill"); if (pill) pill.hidden = !on;
       var hint = el.querySelector(".box-tap-hint"); if (hint) hint.hidden = on;
+      var rateEl = el.querySelector(".box-opt-rate");
+      if (!rateEl) {
+        rateEl = document.createElement("span");
+        rateEl.className = "box-opt-rate";
+        var cap = el.querySelector(".box-opt-cap");
+        if (cap && cap.parentNode) cap.insertAdjacentElement("afterend", rateEl);
+        else el.appendChild(rateEl);
+      }
+      rateEl.textContent = "Posti " + money(postiShipCents(region, sz));
     });
   }
   function chooseBox(size, focus) {
     if (!BOX_SIZES[size]) return;
     boxChoice = size;
     syncBoxChoice();
+    renderTray();
     if (focus) { var el = document.querySelector('#storeBoxPicker .box-option[data-box-size="' + size + '"]'); if (el) el.focus(); }
   }
   function addChosenBox() {
@@ -506,8 +583,8 @@
 
   function totalItems() { return cart.reduce(function (s, l) { return s + l.qty; }, 0); }
   function totalBags() { return cart.reduce(function (s, l) { return s + l.qty * (product(l.id).bundle ? 3 : 1); }, 0); }
-  function regionName() { return t(region === "fi" ? "regionFi" : region === "eu" ? "regionEu" : "regionWorld"); }
-  function transitText() { return t(region === "fi" ? "transitFi" : region === "eu" ? "transitEu" : "transitWorld"); }
+  function regionName() { return t(region === "fi" ? "regionFi" : region === "baltics" ? "regionBaltics" : region === "eu1" ? "regionEu1" : "regionEu2"); }
+  function transitText() { return t(region === "fi" ? "transitFi" : region === "baltics" ? "transitBaltics" : region === "eu1" ? "transitEu1" : "transitEu2"); }
 
 
   var flippedPacks = {};
@@ -527,7 +604,7 @@
   }
   function buyLabel(p) { return t("buyNow") + " — " + money(p.priceCents); }
   function buyLink(p, extraClass) {
-    return '<a class="btn primary stripe-buy' + (extraClass ? " " + extraClass : "") + '" data-stripe-sku="' + esc(p.id) + '" href="' + esc(p.stripeUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(buyLabel(p)) + '</a>';
+    return '<a class="btn primary stripe-buy' + (extraClass ? " " + extraClass : "") + '" data-stripe-sku="' + esc(p.id) + '" href="' + esc(stripeUrlFor(p)) + '" target="_blank" rel="noopener noreferrer">' + esc(buyLabel(p)) + '</a>';
   }
   function pouchBackHtml(p) {
     var b = POUCH_BACKS[p.id] || POUCH_BACKS["metallic-duo-edition-250g"];
@@ -594,8 +671,9 @@
       if (groups.length > 1) html += '<p class="stripe-note">' + esc(t("checkoutMulti")) + '</p>';
       html += '<div class="stripe-pay-list">' + groups.map(function (g) {
         var p = g.product;
-        var label = t("payStripe") + " — " + (p.name[lang] || p.name.en) + " · " + g.qty + " × " + money(p.priceCents) + " = " + money(p.priceCents * g.qty);
-        return '<a class="btn primary stripe-pay" data-stripe-sku="' + esc(p.id) + '" data-stripe-qty="' + g.qty + '" href="' + esc(p.stripeUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(label) + '</a>';
+        var shipC = postiShipCents(region, p.id === "office-blend-1kg" ? "L" : (p.id === "lumi-duo-reserve-500g" || p.id === "nordic-trio-discovery-box") ? "M" : "S");
+        var label = t("payStripe") + " — " + (p.name[lang] || p.name.en) + " · " + money(p.priceCents * g.qty) + " + Posti " + money(shipC);
+        return '<a class="btn primary stripe-pay" data-stripe-sku="' + esc(p.id) + '" data-stripe-qty="' + g.qty + '" href="' + esc(stripeUrlFor(p)) + '" target="_blank" rel="noopener noreferrer">' + esc(label) + '</a>';
       }).join("") + '</div>';
     }
     host.innerHTML = html;
@@ -663,7 +741,7 @@
 
   function renderRegion() {
     document.querySelectorAll("[data-region]").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-region") === region ? "true" : "false"); });
-    $("regionNote").textContent = t(region === "fi" ? "noteFi" : region === "eu" ? "noteEu" : "noteWorld");
+    $("regionNote").textContent = t(region === "fi" ? "noteFi" : region === "baltics" ? "noteBaltics" : region === "eu1" ? "noteEu1" : "noteEu2");
     $("regionVat").textContent = isWorld() ? t("vatExportNote") : t(region === "fi" ? "vatFi" : "vatEu");
     $("regionVat").classList.toggle("vat-export", isWorld());
     if ($("heroVatChip")) {
@@ -679,6 +757,7 @@
     $("transitBadge").textContent = transitText();
     $("trayTransit").textContent = transitText();
     $("boxImg").alt = t("boxAlt");
+    syncBoxChoice();
   }
 
   function bagLineHtml(l, i) {
@@ -814,11 +893,10 @@
       '<dt>' + esc(t("bBags")) + '</dt><dd id="bdBags">' + totalBags() + '</dd>' +
       '<dt>' + esc(t("bRegion")) + '</dt><dd id="bdRegion">' + esc(regionName()) + '</dd>' +
       '<dt>' + esc(t("subtotal")) + '</dt><dd id="bdSubtotal">' + esc(money(cartSubtotalCents())) + '</dd>' +
+      '<dt>' + esc(t("bShipping")) + ' (' + esc((shipBox && shipBox.size) || boxChoice || "S") + ')</dt><dd id="bdShipping">' + esc(hasAnything() ? money(postiShipCents(region, (shipBox && shipBox.size) || boxChoice)) : "—") + '</dd>' +
       '<dt>' + esc(t("bVatRate")) + '</dt><dd id="bdVatRate">' + vatPct + '</dd>' +
-      '<dt>' + esc(t("bVat")) + '</dt><dd id="bdVat">' + esc(isWorld() ? t("vatExport") : t("vat")) + '</dd>' +
-      (isWorld() ? '<dt class="export-dt">' + esc(t("bExportSave")) + '</dt><dd class="export-dd" id="bdExportSave">' + esc(t("exportSave")) + '</dd>' +
-        '<dt class="export-dt">' + esc(t("bImport")) + '</dt><dd class="export-dd" id="bdRecipient">' + esc(t("recipientPays")) + '</dd>' : '') +
-      '<dt class="total">' + esc(t("bTotal")) + '</dt><dd class="total" id="bdTotal">' + esc(money(cartSubtotalCents())) + (isWorld() ? ' · ' + esc(t("vatExport")) : ' · ' + esc(t("vat"))) + '</dd>';
+      '<dt>' + esc(t("bVat")) + '</dt><dd id="bdVat">' + esc(t("vat")) + '</dd>' +
+      '<dt class="total">' + esc(t("bTotal")) + '</dt><dd class="total" id="bdTotal">' + esc(money(cartSubtotalCents() + (hasAnything() ? postiShipCents(region, (shipBox && shipBox.size) || boxChoice) : 0))) + ' · ' + esc(t("vat")) + '</dd>';
     renderStripeCheckout();
     updatePrimaryButton();
     if ($("bagDrawer")) renderBagDrawer();
@@ -1157,6 +1235,19 @@
     }
   });
   lang = readLang();
+  window.addEventListener("sc:sheet-region-change", function (ev) {
+    var next = ev && ev.detail && ev.detail.region;
+    if (next && REGIONS.indexOf(next) >= 0 && next !== region) {
+      region = next;
+      try { localStorage.setItem(REGION_KEY, region); } catch (e) {}
+      country = defaultCountryFor(region);
+      saveCountry();
+      renderCountrySelect();
+      renderProducts();
+      renderRegion();
+      renderTray();
+    }
+  });
   loadCart();
   loadShipBox();
   applyLang();
@@ -1164,7 +1255,7 @@
     var el = $("orderSuccess");
     if (!el) return;
     var q = "";
-    try { q = new URLSearchParams(window.location.search).get("order") || ""; } catch (e) {}
+    try { var sp = new URLSearchParams(window.location.search); q = sp.get("checkout") || sp.get("order") || ""; } catch (e) {}
     if (q === "success") { el.hidden = false; el.textContent = t("orderSuccess"); }
   })();
 })();
