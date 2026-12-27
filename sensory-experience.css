@@ -164,6 +164,21 @@ html[data-theme="pink"] .sc-dn-ambient {
   font-variant-numeric: tabular-nums;
 }
 
+/* Scrubbable full 24-hour timeline (00:00 — 12:00 — 24:00) */
+.sc-dn-track-wrap.is-scrubbable {
+  cursor: pointer;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  padding: 6px 0;
+  border-radius: 10px;
+}
+
+.sc-dn-track-wrap.is-scrubbable:focus-visible {
+  outline: 2px solid var(--sc-se-accent);
+  outline-offset: 3px;
+}
+
 .sc-dn-track {
   width: 100%;
   height: 5px;
@@ -175,7 +190,7 @@ html[data-theme="pink"] .sc-dn-ambient {
 .sc-dn-track-fill {
   height: 100%;
   width: calc(var(--sc-day-progress) * 100%);
-  min-width: 6px;
+  min-width: 0;
   border-radius: 999px;
   background: linear-gradient(90deg, var(--sc-se-accent), var(--sc-se-accent-2));
 }
