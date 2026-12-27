@@ -899,6 +899,7 @@
   var minHandEl = null;
   var progressArcEl = null;
   var knobEl = null;
+  var hourNumEls = [];
   var readoutEl = null;
   var tagsListEl = null;
   var emailLinkEl = null;
@@ -935,7 +936,8 @@
     var knobPos = polarToCartesian(120, 120, 96, outerDeg);
 
     // True analog hour & minute hand angles
-    var hourAngle = ((h % 12) + m / 60) * 30;
+    // 24-hour hour hand: same EU 24h scale as the drag handle and numerals (hour * 15 deg)
+    var hourAngle = (h + m / 60) * 15;
     var minAngle = m * 6;
 
     if (hourHandEl) hourHandEl.setAttribute("transform", "rotate(" + hourAngle.toFixed(1) + " 120 120)");
@@ -950,6 +952,9 @@
       clockSvg.setAttribute("aria-valuenow", String(mins));
       clockSvg.setAttribute("aria-valuetext", timeStr);
     }
+    hourNumEls.forEach(function (t) {
+      t.classList.toggle("is-current", Number(t.getAttribute("data-sc-hour")) === h);
+    });
     presetBtns.forEach(function (b) {
       b.classList.toggle("is-active", Number(b.getAttribute("data-sc-preset-mins")) === mins);
     });
@@ -1061,23 +1066,43 @@
     clockSvg.appendChild(svgEl("circle", { cx: 120, cy: 120, r: 108, fill: "rgba(255,255,255,0.03)", stroke: "rgba(255,255,255,0.12)", "stroke-width": 1.5 }));
     clockSvg.appendChild(svgEl("circle", { cx: 120, cy: 120, r: 96, fill: "none", stroke: "rgba(255,255,255,0.1)", "stroke-width": 6 }));
 
-    // 12 hour ticks
-    for (var i = 0; i < 12; i++) {
-      var ang = i * 30;
-      var p1 = polarToCartesian(120, 120, i % 3 === 0 ? 74 : 79, ang);
-      var p2 = polarToCartesian(120, 120, 86, ang);
+    // 24 hour ticks (one per EU hour, 15 deg apart; cardinal 00/06/12/18 emphasized)
+    for (var i = 0; i < 24; i++) {
+      var ang = i * 15;
+      var cardinalTick = i % 6 === 0;
+      var p1 = polarToCartesian(120, 120, cardinalTick ? 75 : 78.5, ang);
+      var p2 = polarToCartesian(120, 120, 84, ang);
       clockSvg.appendChild(
         svgEl("line", {
           x1: p1.x.toFixed(1),
           y1: p1.y.toFixed(1),
           x2: p2.x.toFixed(1),
           y2: p2.y.toFixed(1),
-          stroke: i % 3 === 0 ? "rgba(255,255,255,0.7)" : "rgba(255,255,255,0.28)",
-          "stroke-width": i % 3 === 0 ? 2.4 : 1.4,
+          stroke: cardinalTick ? "rgba(255,255,255,0.7)" : "rgba(255,255,255,0.3)",
+          "stroke-width": cardinalTick ? 2.2 : 1.2,
           "stroke-linecap": "round"
         })
       );
     }
+
+    // European 24-hour numerals 00..23 at hour * 15 deg (00 top, 06 right, 12 bottom, 18 left)
+    hourNumEls = [];
+    var numsGroup = svgEl("g", { class: "sc-clock-nums", "aria-hidden": "true", "pointer-events": "none" });
+    for (var n = 0; n < 24; n++) {
+      var np = polarToCartesian(120, 120, 62, n * 15);
+      var numEl = svgEl("text", {
+        x: np.x.toFixed(2),
+        y: np.y.toFixed(2),
+        class: "sc-clock-num" + (n % 6 === 0 ? " is-cardinal" : ""),
+        "text-anchor": "middle",
+        "dominant-baseline": "central",
+        "data-sc-hour": String(n)
+      });
+      numEl.textContent = (n < 10 ? "0" : "") + n;
+      numsGroup.appendChild(numEl);
+      hourNumEls.push(numEl);
+    }
+    clockSvg.appendChild(numsGroup);
 
     // Arc progress
     progressArcEl = svgEl("path", {
@@ -1095,7 +1120,7 @@
       x1: 120,
       y1: 120,
       x2: 120,
-      y2: 72,
+      y2: 88,
       stroke: "#ffffff",
       "stroke-width": 4.2,
       "stroke-linecap": "round"
@@ -1105,7 +1130,7 @@
       x1: 120,
       y1: 120,
       x2: 120,
-      y2: 52,
+      y2: 78,
       stroke: "var(--sc-se-accent)",
       "stroke-width": 2.6,
       "stroke-linecap": "round"

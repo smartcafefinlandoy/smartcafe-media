@@ -233,16 +233,34 @@
     }
   }
 
+  var lockedAdultVoices = {};
+
   function pickAdultVoice(lang, side) {
     loadVoices();
+    var lockKey = (lang === "fi" ? "fi" : "en") + ":" + (side === "pink" ? "pink" : "turquoise");
+    if (lockedAdultVoices[lockKey]) {
+      var lv = lockedAdultVoices[lockKey];
+      if (!state.voices.length || state.voices.some(function (v) { return v && v.name === lv.name && v.lang === lv.lang; })) return lv;
+    }
+    var chosen = pickAdultVoiceUncached(lang, side);
+    if (chosen && state.voices.length) lockedAdultVoices[lockKey] = chosen;
+    return chosen;
+  }
+
+  function pickAdultVoiceUncached(lang, side) {
     var code = SC_G ? SC_G.normalize(lang) : (lang === "fi" ? "fi" : "en");
     var clean = state.voices.filter(function (v) {
       var n = (v.name || "") + " " + (v.voiceURI || "");
       return !BLOCK_VOICE.test(n);
     });
+    var vlang = function (v) { return (v.lang || "").toLowerCase().replace("_", "-"); };
+    /* English fallback prefers British English adult voices */
     var pool = clean.filter(function (v) {
-      return (v.lang || "").toLowerCase().replace("_", "-").indexOf(code) === 0;
+      return code === "fi" ? vlang(v).indexOf("fi") === 0 : vlang(v).indexOf("en-gb") === 0;
     });
+    if (!pool.length) {
+      pool = clean.filter(function (v) { return vlang(v).indexOf(code) === 0; });
+    }
     if (!pool.length) pool = clean;
     if (!pool.length) return null;
     var want = side === "pink" ? FEMALE_HINT : MALE_HINT;
@@ -879,7 +897,7 @@
     } else if (window.speechSynthesis && typeof window.SpeechSynthesisUtterance === "function") {
       try {
         var ut = new SpeechSynthesisUtterance(text);
-        ut.lang = lang === "fi" ? "fi-FI" : "en-US";
+        ut.lang = lang === "fi" ? "fi-FI" : "en-GB";
         var v = pickAdultVoice(lang, state.side);
         if (v) ut.voice = v;
         /* PR #34 Muse voice: slower, clearer, warm adult delivery */
@@ -1664,6 +1682,17 @@
     renderCanvas();
     if (state.detailId) openDrinkDetail(state.detailId);
     if (state.subtitleIsIntro && state.subtitle !== L.intro) setSubtitle(L.intro, "lumi");
+    else if (state.subtitleWho === "lumi" && state.subtitle) {
+      /* Greeting caption from the brain must follow the selected language (EN <-> FI) */
+      var greetEn = "Hi, I'm Lumi from Smart Café, from the happiest country in the world, Finland. Ask me about our 30 planned drinks";
+      var greetFi = "Hei, olen Lumi Smart Cafésta, maailman onnellisimmasta maasta, Suomesta";
+      var greetFiAlt = "Hei, olen Lumi Smart Cafésta, maailman onnellisimmasta maasta, Suomesta. Kysy minulta 30";
+      if (state.lang === "fi" && state.subtitle.indexOf(greetEn) === 0) {
+        setSubtitle("Hei, olen Lumi Smart Cafésta, maailman onnellisimmasta maasta, Suomesta. Kysy minulta 30 juomastamme, kahvipusseista, toimituslaatikoista, maksutavoista tai pyydä minua suosittelemaan juomaa!", "lumi");
+      } else if (state.lang !== "fi" && (state.subtitle.indexOf(greetFi) === 0 || state.subtitle.indexOf(greetFiAlt) === 0) && state.subtitle.indexOf("Kysy minulta 30") !== -1) {
+        setSubtitle("Hi, I'm Lumi from Smart Café, from the happiest country in the world, Finland. Ask me about our 30 planned drinks, matte-black coffee pouches, shipping boxes, payments, or let me recommend a drink for you!", "lumi");
+      }
+    }
     if (micNoteEl && micNoteEl.textContent && state.micNoteCode) {
       micNoteEl.textContent = micErrorMessage(state.micNoteCode);
     }

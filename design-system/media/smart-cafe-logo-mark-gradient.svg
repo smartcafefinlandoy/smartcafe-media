@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="886" height="869" viewBox="758 110 886 869" role="img" aria-labelledby="title">
+  <title id="title">Smart Café Finland Oy</title>
+  <defs>
+    <linearGradient id="brandGrad" gradientUnits="userSpaceOnUse" x1="240.00" y1="0" x2="2160.00" y2="0">
+      <stop offset="0%" stop-color="#0099B8"/>
+      <stop offset="18%" stop-color="#00C9D2"/>
+      <stop offset="46%" stop-color="#F5FCFF"/>
+      <stop offset="54%" stop-color="#FFFFFF"/>
+      <stop offset="74%" stop-color="#FF8BB8"/>
+      <stop offset="100%" stop-color="#FF5C9A"/>
+    </linearGradient>
+    <filter id="softShadow" x="-15%" y="-20%" width="130%" height="150%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="6.00" stdDeviation="7.00" flood-color="#16303A" flood-opacity="0.72"/>
+    </filter>
+  </defs>
+  <g filter="url(#softShadow)" fill="url(#brandGrad)">
+    <mask id="cupMask" maskUnits="userSpaceOnUse" x="-200" y="-200" width="4000" height="4000"><g transform="translate(523.388 -132.131) scale(2.240437)"><g fill="none" stroke="#FFFFFF" stroke-width="27" stroke-linecap="round" stroke-linejoin="round" transform="translate(75 5) scale(.9)"><path d="M150 138H340V237C340 310 309 357 246 357S150 311 150 237Z"/>
+<path d="M341 178H387C424 178 447 199 447 235S424 292 387 292H342"/>
+<path d="M58 355C125 355 181 394 254 394C313 394 356 369 388 359C419 348 441 363 446 385C454 413 425 432 393 450L250 518"/>
+<path d="M58 426C123 426 181 458 250 470"/></g></g></mask><rect x="758" y="110" width="886" height="869" fill="url(#brandGrad)" mask="url(#cupMask)"/>
+  </g>
+</svg>

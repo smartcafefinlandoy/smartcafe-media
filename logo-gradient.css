@@ -1,0 +1,52 @@
+/* Smart Café Finland Oy — approved Nordic Turquoise → White → Sakura Pink gradient logo (27 Dec 2026).
+   Same gradient mark in BOTH Turquoise and Pink themes: no flat circle badge, no theme hue-rotate.
+   Brand link focus: no default blue square on tap/click; theme-coloured ring for keyboard focus only. */
+.site-header .brand img.logo-round,
+.topbar a.brand img,
+.brand-lockup img {
+  object-fit: contain !important;
+  object-position: center;
+  border-radius: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+html[data-theme="pink"] .site-header .brand img.logo-round,
+html[data-theme="pink"] .site-header .brand img.logo-pill,
+html[data-theme="pink"] .topbar a.brand img,
+html[data-theme="pink"] .brand-lockup img,
+html[data-theme="turquoise"] .site-header .brand img.logo-round,
+html[data-theme="turquoise"] .topbar a.brand img,
+html[data-theme="turquoise"] .brand-lockup img {
+  filter: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+}
+/* Slightly larger mark on the small store header so the cup + hand stays legible */
+.topbar a.brand img { width: 42px; height: 42px; }
+@media (max-width: 520px) { .topbar a.brand img { width: 38px; height: 38px; } }
+.brand-lockup img { width: 42px; height: 42px; }
+
+.site-header a.brand,
+.topbar a.brand {
+  -webkit-tap-highlight-color: transparent;
+  border-radius: 12px;
+}
+.site-header a.brand:focus,
+.topbar a.brand:focus,
+.site-header a.brand img:focus,
+.topbar a.brand img:focus {
+  outline: none;
+}
+.site-header a.brand:focus-visible,
+.topbar a.brand:focus-visible {
+  outline: 2px solid #00C9D2;
+  outline-offset: 3px;
+  border-radius: 12px;
+}
+html[data-theme="pink"] .site-header a.brand:focus-visible,
+html[data-theme="pink"] .topbar a.brand:focus-visible {
+  outline-color: #FF8BB8;
+}

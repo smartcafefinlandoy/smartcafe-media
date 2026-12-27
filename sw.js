@@ -1,4 +1,4 @@
-const CACHE = "smartcafe-v20261227-meet-lumi-v6";
+const CACHE = "smartcafe-v20261227-pr60-v2";
 const SHELL = [
   "./",
   "./index.html",
@@ -7,6 +7,7 @@ const SHELL = [
   "./menu-customizer.js",
   "./sensory-experience.css",
   "./sensory-experience.js",
+  "./logo-gradient.css",
   "./verse.css",
   "./showcase.css",
   "./site-dark.css",
@@ -33,6 +34,7 @@ const SHELL = [
   "./assets/finland-map-3d.webp",
   "./assets/smart-cafe-logo-round.svg",
   "./assets/smart-cafe-logo-vector.svg",
+  "./assets/smart-cafe-logo-mark-gradient.svg",
   "./assets/verse/gsap.min.js",
   "./assets/verse/archivo-latin-wdth-normal.woff2",
   "./icons/icon-192.png",

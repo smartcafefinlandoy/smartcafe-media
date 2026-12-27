@@ -931,3 +931,24 @@ html[data-theme="turquoise"] .scmc-story-headline em {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Strawberry Matcha Cloud: soft cherry-blossom backdrop behind the grounded cup */
+[data-scmc-drink="strawberry-matcha-cloud"] .scmc-stage {
+  background:
+    radial-gradient(ellipse 78% 72% at 50% 52%, rgba(8, 10, 20, 0.06), rgba(6, 8, 16, 0.38) 76%, rgba(4, 6, 12, 0.58) 100%),
+    url("assets/bg/strawberry-matcha-sakura.webp") center / cover no-repeat;
+}
+[data-scmc-drink="strawberry-matcha-cloud"] .scmc-stage-badge {
+  background: rgba(18, 10, 22, 0.78);
+  border-color: rgba(244, 114, 182, 0.72);
+  color: #ffd0e4;
+}
+[data-scmc-pick="strawberry-matcha-cloud"] .scmc-card-media {
+  background:
+    radial-gradient(ellipse 78% 72% at 50% 52%, rgba(8, 10, 20, 0.06), rgba(6, 8, 16, 0.36) 76%, rgba(4, 6, 12, 0.56) 100%),
+    url("assets/bg/strawberry-matcha-sakura.webp") center / cover no-repeat;
+}
+[data-scmc-pick="strawberry-matcha-cloud"] .scmc-card-tag {
+  background: rgba(18, 10, 22, 0.78);
+  border-color: rgba(244, 114, 182, 0.72);
+}

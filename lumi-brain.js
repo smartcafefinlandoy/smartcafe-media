@@ -1483,28 +1483,59 @@
     }
   }
 
+  /* Session-locked fallback voice: one consistent adult voice per (lang, side) for the whole session. */
+  var lockedFallbackVoices = {};
+
+  function voiceLangCode(v) {
+    return String((v && v.lang) || "").toLowerCase().replace("_", "-");
+  }
+
   function pickAdultVoice(lang, side) {
     var voices = getVoices();
-    var code = lang === "fi" ? "fi" : "en";
+    var isFi = lang === "fi";
+    var isPink = side === "pink";
+    var lockKey = (isFi ? "fi" : "en") + ":" + (isPink ? "pink" : "turquoise");
+    var locked = lockedFallbackVoices[lockKey];
+    if (locked) {
+      for (var li = 0; li < voices.length; li++) {
+        if (voices[li] && voices[li].name === locked.name && voiceLangCode(voices[li]) === voiceLangCode(locked)) return locked;
+      }
+      if (!voices.length) return locked;
+    }
     var clean = voices.filter(function (v) {
       var n = (v.name || "") + " " + (v.voiceURI || "");
       return !BLOCK_VOICE.test(n);
     });
+    /* English fallback: British English adult voices only when any en-GB voice exists */
     var pool = clean.filter(function (v) {
-      return (v.lang || "").toLowerCase().replace("_", "-").indexOf(code) === 0;
+      var lc = voiceLangCode(v);
+      return isFi ? lc.indexOf("fi") === 0 : lc.indexOf("en-gb") === 0;
     });
+    if (!pool.length && !isFi) {
+      pool = clean.filter(function (v) { return voiceLangCode(v).indexOf("en") === 0; });
+    }
     if (!pool.length) pool = clean;
-    if (!pool.length) return null;
-    var isPink = side === "pink";
+    if (!pool.length) return locked || null;
+    var preferred = isFi
+      ? (isPink ? ["noora", "satu", "onni"] : ["harri", "onni", "satu"])
+      : (isPink ? ["sonia", "martha", "serena", "kate", "stephanie", "google uk english female"] : ["ryan", "daniel", "arthur", "oliver", "google uk english male"]);
     var want = isPink ? FEMALE_HINT : MALE_HINT;
     var avoid = isPink ? MALE_HINT : FEMALE_HINT;
-    for (var i = 0; i < pool.length; i++) {
-      if (want.test(pool[i].name || "")) return pool[i];
+    var chosen = null;
+    for (var p = 0; p < preferred.length && !chosen; p++) {
+      for (var q = 0; q < pool.length; q++) {
+        if (String(pool[q].name || "").toLowerCase().indexOf(preferred[p]) !== -1) { chosen = pool[q]; break; }
+      }
     }
-    for (var j = 0; j < pool.length; j++) {
-      if (!avoid.test(pool[j].name || "")) return pool[j];
+    for (var i = 0; i < pool.length && !chosen; i++) {
+      if (want.test(pool[i].name || "")) chosen = pool[i];
     }
-    return pool[0];
+    for (var j = 0; j < pool.length && !chosen; j++) {
+      if (!avoid.test(pool[j].name || "")) chosen = pool[j];
+    }
+    if (!chosen) chosen = pool[0];
+    if (chosen && voices.length) lockedFallbackVoices[lockKey] = chosen;
+    return chosen;
   }
 
 
@@ -1523,9 +1554,39 @@
     return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
   }
 
+  /* Guided concierge replies (triage chips, FAQ answers, concierge welcome): pre-rendered neural clips guide-*.mp3 */
+  var GUIDED_NEURAL_CLIPS = {
+    "en\nDrink Finder: pick Hot or Iced and Espresso, Oat, or Matcha below. Open any drink straight in the /app/ customizer.": "guide-drink-finder",
+    "en\nOur Coffee Store offers 6 matte-black 100% Arabica editions (€12.90–€34.90, incl. 13.5% VAT) packed in matte-black S, M, or L boxes. Checkout directly via Stripe or open /store/.": "guide-coffee-store",
+    "en\nB2B & Venue Partnership: we bring 24/7 self-automated specialty coffee and office coffee to venues across Helsinki and Finland. Send your details below and our 24/7 team will follow up quickly.": "guide-b2b-venue",
+    "en\nOrder & Pre-Order Support: Finland and EU prices include 13.5% Finnish VAT, checkout runs securely via Stripe, and consumer orders include 14-day KKV withdrawal rights. Need help with an order? Reach our 24/7 team below.": "guide-order-support",
+    "en\nQuick FAQ: 24/7 availability, 100% Arabica freshly ground per cup, regular dairy and oat milk, Helsinki launch, and Turquoise & Pink Lumi.": "guide-faq",
+    "en\nSmart Café is built for 24/7 self-automated specialty coffee in Helsinki and Finland — always open when you need it.": "guide-faq-1",
+    "en\n100% Arabica coffee freshly ground per cup, with 30 planned hot and iced drinks.": "guide-faq-2",
+    "en\nBoth regular dairy milk and plant-based oat milk are available across our milk drinks.": "guide-faq-3",
+    "en\nAll 6 matte-black coffee editions (€12.90–€34.90) include 13.5% Finnish VAT (ALV 13,5 %) with secure Stripe checkout.": "guide-faq-4",
+    "en\nSwitch anytime between Nordic Turquoise (adult male voice) and Sakura Pink (adult female voice) with live captions in English and Finnish.": "guide-faq-5",
+    "fi\nJuomavalitsin: valitse kuuma tai jääjuoma sekä espresso, kaura tai matcha alta. Löydät kaikki 30 juomaa ja räätälöinnin /app/-näkymästä.": "guide-drink-finder",
+    "fi\nKahvikaupassa on 6 mattamustaa 100 % Arabica -tuotetta (12,90–34,90 €, sis. ALV 13,5 %) sekä mattamustat S-, M- ja L-lähetyslaatikot. Osta suoraan Stripellä tai avaa /store/.": "guide-coffee-store",
+    "fi\nYritykset & sijainnit: rakennamme 24/7-itsepalvelukahviloita ja toimistokahviratkaisuja Helsinkiin ja Suomeen. Jätä lyhyt viesti alla, niin 24/7-tiimimme palaa sinulle nopeasti.": "guide-b2b-venue",
+    "fi\nTilaus- ja ennakkotilaustuki: hinnat Suomessa ja EU:ssa sisältävät 13,5 % ALV:n, maksu hoituu turvallisesti Stripellä ja kuluttajakaupassa pätee KKV:n 14 päivän peruuttamisoikeus. Tarvitsetko apua tilaukseen? Lähetä viesti alta.": "guide-order-support",
+    "fi\nUsein kysytyt kysymykset: 24/7-aukiolo, 100 % Arabica vastajauhettuna kuppiin, tavallinen maito ja kauramaito, Helsingin avaus sekä Turquoise & Pink Lumi.": "guide-faq",
+    "fi\nSmart Café on 24/7-itsepalvelukahvila Helsingissä ja Suomessa — aina auki kun tarvitset kahvia.": "guide-faq-1",
+    "fi\n100 % Arabica -kahvi jauhetaan tuoreena jokaiseen kuppiin, ja suunnitellussa menussa on 30 kuumaa ja jääjuomaa.": "guide-faq-2",
+    "fi\nMaitojuomiin on saatavilla sekä tavallinen maito että kasvipohjainen kauramaito.": "guide-faq-3",
+    "fi\nKaikki 6 mattamustaa kahvierää (12,90–34,90 €) sisältävät 13,5 % arvonlisäveron ja turvallisen Stripe-maksun.": "guide-faq-4",
+    "fi\nVaihda milloin tahansa Nordic Turquoise (aikuinen miesääni) ja Sakura Pink (aikuinen naisääni) -tilojen välillä suomeksi tai englanniksi.": "guide-faq-5",
+    "en\nHi, I'm Lumi from Smart Café, from the happiest country in the world, Finland. Pick a topic above or ask anything below.": "guide-welcome",
+    "fi\nHei, olen Lumi Smart Cafésta, maailman onnellisimmasta maasta, Suomesta. Valitse aihe yltä tai kirjoita kysymyksesi alle.": "guide-welcome"
+  };
+
   function neuralKeyFor(text, lang) {
-    var k = neuralHash(lang + "\n" + String(text || ""));
-    return Object.prototype.hasOwnProperty.call(NEURAL_CLIPS, k) ? NEURAL_CLIPS[k] : null;
+    var raw = String(text || "");
+    var k = neuralHash(lang + "\n" + raw);
+    if (Object.prototype.hasOwnProperty.call(NEURAL_CLIPS, k)) return NEURAL_CLIPS[k];
+    var gk = lang + "\n" + raw.replace(/\s+/g, " ").trim();
+    if (Object.prototype.hasOwnProperty.call(GUIDED_NEURAL_CLIPS, gk)) return GUIDED_NEURAL_CLIPS[gk];
+    return null;
   }
 
   function neuralBase() {
@@ -1613,69 +1674,60 @@
   installNeuralUnlock();
 
 
-  /* ---------- Real-Time Synchronized Lip-Sync Engine (Neural Audio + SpeechSynthesis + iOS WebKit fallback) ---------- */
+  /* ---------- Real-Time Synchronized Lip-Sync Engine (audio-envelope neural playback + word-boundary speech fallback) ---------- */
   var lipSync = (function () {
     var st = {
       speaking: false,
       viseme: "closed",
       open: 0,
       rafId: 0,
-      fallbackTimer: null,
-      lastBoundaryAt: 0,
-      audioCtx: null,
-      analyser: null,
-      sourceBoundEl: null,
-      dataBuf: null,
-      syllableSeq: [],
-      syllableIdx: 0
+      decayTimer: null,
+      audioEl: null,
+      token: 0,
+      decodeCtx: null,
+      envCache: {},
+      envOrder: [],
+      smooth: 0,
+      lastBoundaryAt: 0
     };
 
-    var OPEN_MAP = { closed: 0, small: 0.34, mid: 0.62, wide: 0.94, round: 0.78 };
-
-    function visemeForChar(ch) {
-      var c = String(ch || "").toLowerCase();
-      if (/[ouöy]/.test(c)) return "round";
-      if (/[aä]/.test(c)) return "wide";
-      if (/[ei]/.test(c)) return "mid";
-      if (/[a-zäöå]/.test(c)) return "small";
-      return "closed";
-    }
-
-    function buildSyllableSeq(text) {
-      var words = String(text || "").toLowerCase().replace(/[^a-z0-9äöås]/g, " ").split(/s+/).filter(Boolean);
-      var seq = [];
-      for (var i = 0; i < words.length; i++) {
-        var w = words[i];
-        var chunks = w.match(/[aeiouyäöå]+|[^aeiouyäöå]+/g) || [w];
-        for (var j = 0; j < chunks.length; j++) {
-          seq.push(visemeForChar(chunks[j].charAt(0)));
-        }
-        seq.push("small");
-      }
-      return seq.length ? seq : ["mid", "wide", "round", "small"];
-    }
+    var HOP = 0.025; /* 25 ms envelope frames */
+    var SILENCE_REL = 0.10; /* below 10% of the clip's loud reference = pause/silence -> closed smile */
 
     function applyToDom(viseme, open, speaking) {
       st.viseme = viseme;
       st.open = open;
       if (typeof document === "undefined") return;
       try {
+        var o = Math.max(0, Math.min(1, Number(open) || 0));
+        var os = o.toFixed(3);
         document.documentElement.setAttribute("data-lumi-mouth", viseme);
-        document.documentElement.style.setProperty("--lumi-mouth-open", String(open));
+        document.documentElement.style.setProperty("--lumi-mouth-open", os);
+        document.documentElement.style.setProperty("--lumi-mouth", os);
         var hosts = document.querySelectorAll("#llAvatarFrame, #lfAvatar, .scv9-lumi-body, #lumiFab, [data-lumi-avatar], .sc-lumi-lipsync-host");
         for (var i = 0; i < hosts.length; i++) {
           hosts[i].setAttribute("data-lumi-mouth", viseme);
-          hosts[i].style.setProperty("--lumi-mouth-open", String(open));
+          hosts[i].style.setProperty("--lumi-mouth-open", os);
+          hosts[i].style.setProperty("--lumi-mouth", os);
         }
+        var panel = document.getElementById("lumiPanel");
+        if (panel) panel.style.setProperty("--lumi-mouth", os);
         if (typeof CustomEvent === "function") {
-          window.dispatchEvent(new CustomEvent("sc:lumilipsync", { detail: { viseme: viseme, open: open, speaking: speaking } }));
+          window.dispatchEvent(new CustomEvent("sc:lumilipsync", { detail: { viseme: viseme, open: o, speaking: speaking } }));
         }
       } catch (e) {}
     }
 
-    function setViseme(viseme) {
-      var v = OPEN_MAP.hasOwnProperty(viseme) ? viseme : "closed";
-      applyToDom(v, OPEN_MAP[v], v !== "closed");
+    function visemeForOpen(o) {
+      if (o < 0.08) return "closed";
+      if (o < 0.34) return "small";
+      if (o < 0.62) return "mid";
+      return "wide";
+    }
+
+    function setOpen(o, speaking) {
+      var v = visemeForOpen(o);
+      applyToDom(v, v === "closed" ? 0 : o, speaking);
     }
 
     function clearTimers() {
@@ -1683,108 +1735,152 @@
         try { cancelAnimationFrame(st.rafId); } catch (e) {}
       }
       st.rafId = 0;
-      if (st.fallbackTimer) {
-        clearInterval(st.fallbackTimer);
-        st.fallbackTimer = null;
+      if (st.decayTimer) {
+        clearTimeout(st.decayTimer);
+        st.decayTimer = null;
       }
     }
 
     function stop() {
+      st.token++;
       clearTimers();
       st.speaking = false;
+      st.audioEl = null;
+      st.smooth = 0;
       applyToDom("closed", 0, false);
     }
 
-    function startSyllableCadence(text) {
-      clearTimers();
+    /* Decode the same-origin clip once and build a 25 ms RMS envelope.
+       The <audio> element itself is never routed through Web Audio, so playback always stays audible. */
+    function buildEnvelope(buf) {
+      var data = buf.getChannelData(0);
+      var sr = buf.sampleRate || 24000;
+      var hop = Math.max(1, Math.round(sr * HOP));
+      var n = Math.ceil(data.length / hop);
+      var env = new Float32Array(n);
+      var sorted = [];
+      for (var f = 0; f < n; f++) {
+        var s = f * hop, e = Math.min(data.length, s + hop), sum = 0;
+        for (var i = s; i < e; i++) sum += data[i] * data[i];
+        env[f] = Math.sqrt(sum / Math.max(1, e - s));
+        sorted.push(env[f]);
+      }
+      sorted.sort(function (a, b) { return a - b; });
+      var ref = sorted[Math.floor(sorted.length * 0.92)] || sorted[sorted.length - 1] || 0;
+      return { env: env, ref: ref, hopSec: HOP };
+    }
+
+    function loadEnvelope(url) {
+      if (!url) return Promise.resolve(null);
+      if (st.envCache[url]) return Promise.resolve(st.envCache[url]);
+      var AC = root.AudioContext || root.webkitAudioContext;
+      if (!AC || typeof root.fetch !== "function") return Promise.resolve(null);
+      if (!st.decodeCtx) {
+        try { st.decodeCtx = new AC(); } catch (e) { st.decodeCtx = null; }
+      }
+      if (!st.decodeCtx) return Promise.resolve(null);
+      return root.fetch(url, { credentials: "same-origin" }).then(function (r) {
+        if (!r.ok) throw new Error("clip");
+        return r.arrayBuffer();
+      }).then(function (ab) {
+        return new Promise(function (resolve, reject) {
+          var p = st.decodeCtx.decodeAudioData(ab, resolve, reject);
+          if (p && p.then) p.then(resolve, reject);
+        });
+      }).then(function (buf) {
+        var built = buildEnvelope(buf);
+        st.envCache[url] = built;
+        st.envOrder.push(url);
+        if (st.envOrder.length > 12) { delete st.envCache[st.envOrder.shift()]; }
+        return built;
+      }).catch(function () { return null; });
+    }
+
+    function envAt(built, t) {
+      var x = t / built.hopSec;
+      var i = Math.floor(x);
+      if (i < 0 || i >= built.env.length) return 0;
+      var a = built.env[i];
+      var b = i + 1 < built.env.length ? built.env[i + 1] : a;
+      return a + (b - a) * (x - i);
+    }
+
+    function startAudio(audioEl, text) {
+      stop();
+      var token = st.token;
       st.speaking = true;
-      st.syllableSeq = buildSyllableSeq(text);
-      st.syllableIdx = 0;
+      st.audioEl = audioEl;
+      var url = "";
+      try { url = audioEl.currentSrc || audioEl.src || ""; } catch (e) {}
+      var built = null;
+      var decoded = false;
+      loadEnvelope(url).then(function (b) {
+        if (token !== st.token) return;
+        built = b;
+        decoded = true;
+      });
+      if (typeof requestAnimationFrame !== "function") return;
+      var tick = function () {
+        if (token !== st.token || !st.speaking) return;
+        if (!audioEl || audioEl.paused || audioEl.ended || audioEl.muted || audioEl.volume === 0) {
+          stop();
+          return;
+        }
+        var t = audioEl.currentTime || 0;
+        var target = 0;
+        if (built && built.ref > 0) {
+          var rel = envAt(built, t) / built.ref;
+          if (rel >= SILENCE_REL) target = Math.min(1, Math.pow((rel - SILENCE_REL) / (1 - SILENCE_REL), 0.8));
+        } else if (decoded) {
+          /* Envelope unavailable: syllable cadence strictly bound to audio.currentTime while playing */
+          var phase = (t * 4.2) % 1;
+          var beat = Math.sin(phase * Math.PI);
+          target = beat > 0.35 ? (beat - 0.35) / 0.65 * 0.8 : 0;
+        }
+        /* Fast attack, slightly slower release; snap shut on silence */
+        if (target <= 0) st.smooth = 0;
+        else if (target > st.smooth) st.smooth = st.smooth + (target - st.smooth) * 0.65;
+        else st.smooth = st.smooth + (target - st.smooth) * 0.45;
+        setOpen(st.smooth, true);
+        st.rafId = requestAnimationFrame(tick);
+      };
+      st.rafId = requestAnimationFrame(tick);
+    }
+
+    /* SpeechSynthesis fallback: mouth opens only on real word-boundary events and decays shut. */
+    function startSpeech(text) {
+      stop();
+      st.speaking = true;
       st.lastBoundaryAt = 0;
-      setViseme(st.syllableSeq[0] || "mid");
-      st.fallbackTimer = setInterval(function () {
-        if (!st.speaking) { stop(); return; }
-        /* If real SpeechSynthesis onboundary fired recently (<220ms), let onboundary lead */
-        if (st.lastBoundaryAt && (Date.now() - st.lastBoundaryAt) < 220) return;
-        st.syllableIdx = (st.syllableIdx + 1) % st.syllableSeq.length;
-        setViseme(st.syllableSeq[st.syllableIdx]);
-      }, 115);
+      applyToDom("closed", 0, true);
     }
 
     function onBoundary(ev, text) {
       if (!st.speaking) return;
       st.lastBoundaryAt = Date.now();
       var idx = ev && typeof ev.charIndex === "number" ? ev.charIndex : -1;
-      var slice = idx >= 0 ? String(text || "").slice(idx, idx + 4) : "";
-      var vowel = slice.match(/[aeiouyäöå]/i);
-      setViseme(vowel ? visemeForChar(vowel[0]) : visemeForChar(slice.charAt(0) || "e"));
-    }
-
-    function startAudio(audioEl, text) {
-      clearTimers();
-      st.speaking = true;
-      st.syllableSeq = buildSyllableSeq(text);
-      st.syllableIdx = 0;
-
-      var AC = root.AudioContext || root.webkitAudioContext;
-      var analyserReady = false;
-      if (AC && audioEl) {
-        try {
-          if (!st.audioCtx) st.audioCtx = new AC();
-          if (st.audioCtx.state === "suspended" && st.audioCtx.resume) st.audioCtx.resume().catch(function () {});
-          if (st.sourceBoundEl !== audioEl) {
-            var src = st.audioCtx.createMediaElementSource(audioEl);
-            st.analyser = st.audioCtx.createAnalyser();
-            st.analyser.fftSize = 256;
-            src.connect(st.analyser);
-            st.analyser.connect(st.audioCtx.destination);
-            st.sourceBoundEl = audioEl;
-            st.dataBuf = new Uint8Array(st.analyser.fftSize);
-          }
-          analyserReady = !!(st.analyser && st.dataBuf);
-        } catch (e) {
-          analyserReady = false;
-        }
-      }
-
-      if (analyserReady && typeof requestAnimationFrame === "function") {
-        var tick = function () {
-          if (!st.speaking || !audioEl || audioEl.paused || audioEl.ended) {
-            stop();
-            return;
-          }
-          try {
-            st.analyser.getByteTimeDomainData(st.dataBuf);
-            var sum = 0;
-            for (var i = 0; i < st.dataBuf.length; i++) {
-              var d = (st.dataBuf[i] - 128) / 128;
-              sum += d * d;
-            }
-            var rms = Math.sqrt(sum / st.dataBuf.length);
-            var v = "closed";
-            if (rms > 0.14) v = "wide";
-            else if (rms > 0.085) v = "round";
-            else if (rms > 0.045) v = "mid";
-            else if (rms > 0.018) v = "small";
-            else {
-              /* Gentle syllable cadence if audio buffer is silent/CORS-zeroed */
-              st.syllableIdx = (st.syllableIdx + 1) % st.syllableSeq.length;
-              v = st.syllableSeq[st.syllableIdx];
-            }
-            applyToDom(v, OPEN_MAP[v], true);
-          } catch (e) {}
-          st.rafId = requestAnimationFrame(tick);
-        };
-        st.rafId = requestAnimationFrame(tick);
-      } else {
-        startSyllableCadence(text);
-      }
+      var word = idx >= 0 ? String(text || "").slice(idx).split(/\s+/)[0] : "";
+      var vowels = (word.match(/[aeiouyäöå]/gi) || []).length;
+      var peak = Math.min(0.95, 0.55 + Math.min(3, vowels) * 0.12);
+      setOpen(peak, true);
+      if (st.decayTimer) clearTimeout(st.decayTimer);
+      var hold = Math.max(120, Math.min(240, 90 + word.length * 14));
+      var dtk = st.token;
+      st.decayTimer = setTimeout(function () {
+        if (dtk !== st.token) return;
+        st.decayTimer = null;
+        if (st.speaking) applyToDom("closed", 0, true);
+      }, hold);
+      var tk = st.token;
+      setTimeout(function () {
+        if (st.speaking && tk === st.token && st.decayTimer) setOpen(peak * 0.45, true);
+      }, Math.round(hold * 0.55));
     }
 
     return {
       getState: function () { return { speaking: st.speaking, viseme: st.viseme, open: st.open }; },
-      setViseme: setViseme,
-      startSpeech: startSyllableCadence,
+      setViseme: function (v) { if (v === "closed") applyToDom("closed", 0, st.speaking); },
+      startSpeech: startSpeech,
       onBoundary: onBoundary,
       startAudio: startAudio,
       stop: stop
@@ -1820,7 +1916,7 @@
     }
     try {
       var u = new root.SpeechSynthesisUtterance(text);
-      u.lang = lang === "fi" ? "fi-FI" : "en-US";
+      u.lang = lang === "fi" ? "fi-FI" : "en-GB";
       var v = pickAdultVoice(lang, side);
       if (v) u.voice = v;
       /* Tuned adult fallback voice: slower, clearer, warm delivery */
