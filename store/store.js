@@ -72,8 +72,28 @@
   };
   function postiShipCents(reg, size) {
     var r = POSTI_RATES[reg || region] || POSTI_RATES.fi;
-    var sz = (size || (shipBox && shipBox.size) || boxChoice || "S");
+    var sz = size || "S";
     return r[sz] || r.S;
+  }
+  /* Each SKU's live region-locked Stripe Payment Link charges the Posti rate of the
+     box matched to that product size (sku.defaultBox). The bag always follows it. */
+  var SKU_DEFAULT_BOX = {
+    "metallic-duo-edition-250g": "S",
+    "nordic-turquoise-250g": "S",
+    "sakura-pink-250g": "S",
+    "lumi-duo-reserve-500g": "M",
+    "nordic-trio-discovery-box": "M",
+    "office-blend-1kg": "L"
+  };
+  function skuDefaultBox(id) { return SKU_DEFAULT_BOX[id] || "S"; }
+  function bagShipGroups() { return cartSkuGroups(); }
+  function bagShipCents() {
+    return bagShipGroups().reduce(function (sum, g) { return sum + postiShipCents(region, skuDefaultBox(g.id)); }, 0);
+  }
+  function bagShipSizeLabel() {
+    var seen = [];
+    bagShipGroups().forEach(function (g) { var b = skuDefaultBox(g.id); if (seen.indexOf(b) < 0) seen.push(b); });
+    return BOX_ORDER.filter(function (b) { return seen.indexOf(b) >= 0; }).join(" + ") || "S";
   }
   function stripeUrlFor(p, reg) {
     var map = p && POSTI_STRIPE_URLS[p.id];
@@ -512,10 +532,10 @@
   }
   function saveCart() { try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (e) {} }
   function loadShipBox() {
-    try {
-      var raw = JSON.parse(localStorage.getItem(BOX_KEY) || "null");
-      if (raw && BOX_SIZES[raw.size]) { shipBox = { size: raw.size, qty: Math.min(MAX_QTY, Math.max(1, parseInt(raw.qty, 10) || 1)) }; boxChoice = raw.size; }
-    } catch (e) { shipBox = null; }
+    /* Ignore (and clear) any stale showcase box choice saved by earlier visits:
+       the showcase carousel is for browsing only and never changes Posti shipping. */
+    shipBox = null;
+    try { localStorage.removeItem(BOX_KEY); } catch (e) {}
   }
   function saveShipBox() { try { if (shipBox) localStorage.setItem(BOX_KEY, JSON.stringify(shipBox)); else localStorage.removeItem(BOX_KEY); } catch (e) {} }
   function boxSizeLabel(size) { return t(BOX_SIZES[size].label); }
@@ -550,6 +570,20 @@
     if (focus) { var el = document.querySelector('#storeBoxPicker .box-option[data-box-size="' + size + '"]'); if (el) el.focus(); }
   }
   function addChosenBox() {
+    /* Browse-only showcase: never place a box line in the bag, so the bag can
+       never show a box size that differs from the SKU's Stripe Payment Link box. */
+    shipBox = null;
+    saveShipBox();
+    renderTray();
+    var btn = $("storeBoxAdd");
+    var st = $("storeBoxStatus");
+    if (st) st.textContent = t("boxPick");
+    if (btn) {
+      btn.textContent = t("boxAdded") + " ✓";
+      clearTimeout(btn._t);
+      btn._t = setTimeout(function () { btn.textContent = t("boxAdd"); }, 1600);
+    }
+    return;
     if (shipBox && shipBox.size === boxChoice) shipBox.qty = Math.min(MAX_QTY, shipBox.qty + 1);
     else if (shipBox) shipBox = { size: boxChoice, qty: shipBox.qty };
     else shipBox = { size: boxChoice, qty: 1 };
@@ -671,7 +705,7 @@
       if (groups.length > 1) html += '<p class="stripe-note">' + esc(t("checkoutMulti")) + '</p>';
       html += '<div class="stripe-pay-list">' + groups.map(function (g) {
         var p = g.product;
-        var shipC = postiShipCents(region, p.id === "office-blend-1kg" ? "L" : (p.id === "lumi-duo-reserve-500g" || p.id === "nordic-trio-discovery-box") ? "M" : "S");
+        var shipC = postiShipCents(region, skuDefaultBox(p.id));
         var label = t("payStripe") + " — " + (p.name[lang] || p.name.en) + " · " + money(p.priceCents * g.qty) + " + Posti " + money(shipC);
         return '<a class="btn primary stripe-pay" data-stripe-sku="' + esc(p.id) + '" data-stripe-qty="' + g.qty + '" href="' + esc(stripeUrlFor(p)) + '" target="_blank" rel="noopener noreferrer">' + esc(label) + '</a>';
       }).join("") + '</div>';
@@ -893,10 +927,10 @@
       '<dt>' + esc(t("bBags")) + '</dt><dd id="bdBags">' + totalBags() + '</dd>' +
       '<dt>' + esc(t("bRegion")) + '</dt><dd id="bdRegion">' + esc(regionName()) + '</dd>' +
       '<dt>' + esc(t("subtotal")) + '</dt><dd id="bdSubtotal">' + esc(money(cartSubtotalCents())) + '</dd>' +
-      '<dt>' + esc(t("bShipping")) + ' (' + esc((shipBox && shipBox.size) || boxChoice || "S") + ')</dt><dd id="bdShipping">' + esc(hasAnything() ? money(postiShipCents(region, (shipBox && shipBox.size) || boxChoice)) : "—") + '</dd>' +
+      '<dt>' + esc(t("bShipping")) + ' (' + esc(bagShipSizeLabel()) + ')</dt><dd id="bdShipping">' + esc(cart.length ? money(bagShipCents()) : "—") + '</dd>' +
       '<dt>' + esc(t("bVatRate")) + '</dt><dd id="bdVatRate">' + vatPct + '</dd>' +
       '<dt>' + esc(t("bVat")) + '</dt><dd id="bdVat">' + esc(t("vat")) + '</dd>' +
-      '<dt class="total">' + esc(t("bTotal")) + '</dt><dd class="total" id="bdTotal">' + esc(money(cartSubtotalCents() + (hasAnything() ? postiShipCents(region, (shipBox && shipBox.size) || boxChoice) : 0))) + ' · ' + esc(t("vat")) + '</dd>';
+      '<dt class="total">' + esc(t("bTotal")) + '</dt><dd class="total" id="bdTotal">' + esc(money(cartSubtotalCents() + (cart.length ? bagShipCents() : 0))) + ' · ' + esc(t("vat")) + '</dd>';
     renderStripeCheckout();
     updatePrimaryButton();
     if ($("bagDrawer")) renderBagDrawer();

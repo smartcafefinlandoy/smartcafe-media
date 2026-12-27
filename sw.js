@@ -1,4 +1,4 @@
-const CACHE = "smartcafe-v20261227-posti-shipping";
+const CACHE = "smartcafe-v20261227-posti-box-fix";
 const SHELL = [
   "./",
   "./index.html",
