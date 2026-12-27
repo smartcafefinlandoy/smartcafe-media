@@ -21,6 +21,7 @@
       lrLead: "Lumi welcomes every guest in Sakura Pink or Nordic Turquoise style. Tap Lumi in the corner any time to ask about the menu in your language.",
       lrAsk: "Ask Lumi", lrMenu: "See the menu",
       play: "Play Lumi reveal video", pause: "Pause Lumi reveal video",
+      unmute: "Unmute Lumi video", mute: "Mute Lumi video",
       sugar: "Sugar", caff: "Caffeine",
       s_zero: "0g Added", s_light: "Light", s_classic: "Classic",
       c_high: "High", c_medium: "Medium", c_free: "Caffeine-Free",
@@ -36,6 +37,7 @@
       lrLead: "Lumi toivottaa jokaisen vieraan tervetulleeksi Sakura Pink- tai Nordic Turquoise -tyyliin. Napauta kulman Lumia milloin tahansa ja kysy menusta omalla kielelläsi.",
       lrAsk: "Kysy Lumilta", lrMenu: "Katso menu",
       play: "Toista Lumin esittelyvideo", pause: "Keskeytä Lumin esittelyvideo",
+      unmute: "Laita ääni päälle", mute: "Mykistä video",
       sugar: "Sokeri", caff: "Kofeiini",
       s_zero: "0g lisättyä", s_light: "Kevyt", s_classic: "Klassinen",
       c_high: "Korkea", c_medium: "Keskitaso", c_free: "Kofeiiniton",
@@ -214,10 +216,16 @@
       '<div class="v10-lr-card sc-reveal">' +
         '<div class="v10-lr-media">' +
           '<video id="v10LrVideo" muted loop playsinline autoplay preload="metadata" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>' +
+          '<div class="v10-lr-controls">' +
           '<button type="button" class="v10-lr-toggle" id="v10LrToggle" aria-pressed="false">' +
             '<svg class="ic-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.2" fill="currentColor"/></svg>' +
             '<svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>' +
           '</button>' +
+          '<button type="button" class="v10-lr-toggle v10-lr-mute" id="v10LrMute" aria-pressed="true">' +
+            '<svg class="ic-muted" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.2L11 18V6L7.2 9.5H4z" fill="currentColor"/><path d="M15 9.5l5 5M20 9.5l-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>' +
+            '<svg class="ic-sound" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.2L11 18V6L7.2 9.5H4z" fill="currentColor"/><path d="M14.5 9a4 4 0 0 1 0 6M17 6.8a7 7 0 0 1 0 10.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>' +
+          '</button>' +
+          '</div>' +
         '</div>' +
         '<div class="v10-lr-copy">' +
           '<p class="v10-lr-kicker"><i aria-hidden="true"></i><span data-v10="lrKicker"></span></p>' +
@@ -241,6 +249,14 @@
       syncBtn();
     });
     video.addEventListener("play", syncBtn); video.addEventListener("pause", syncBtn);
+    var muteBtn = document.getElementById("v10LrMute");
+    muteBtn.addEventListener("click", function () {
+      video.muted = !video.muted;
+      if (!video.muted && video.paused && !userPaused) video.play().catch(function () {});
+      syncMute();
+    });
+    video.addEventListener("volumechange", syncMute);
+    syncMute();
     var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (reduce.matches) { userPaused = true; video.removeAttribute("autoplay"); video.pause(); }
     if ("IntersectionObserver" in window) {
@@ -256,14 +272,21 @@
   }
   function setSource() {
     if (!video) return;
-    var mobile = mqMobile.matches;
-    var src = mobile ? "design-system/media/lumi-reveal-9x16.mp4" : "design-system/media/lumi-reveal-16x9.mp4";
-    var poster = mobile ? "design-system/media/lumi-reveal-9x16-poster.jpg" : "design-system/media/lumi-reveal-16x9-poster.jpg";
+    /* Meet Lumi v6 (2026-12-27): one bright 4:3 Helsinki Cathedral clip for desktop and mobile. */
+    var src = "design-system/media/lumi-meet-helsinki.mp4";
+    var poster = "design-system/media/lumi-meet-helsinki-poster.jpg";
     if (video.getAttribute("data-src") === src) return;
     var t = video.currentTime || 0, wasPaused = video.paused;
     video.setAttribute("data-src", src); video.poster = poster; video.src = src; video.load();
     try { video.currentTime = t; } catch (e) {}
     if (!wasPaused && !userPaused) video.play().catch(function () {});
+  }
+  function syncMute() {
+    var btn = document.getElementById("v10LrMute");
+    if (!btn || !video) return;
+    var L = T[lang()];
+    btn.setAttribute("aria-pressed", video.muted ? "true" : "false");
+    btn.setAttribute("aria-label", L[video.muted ? "unmute" : "mute"] || T.en[video.muted ? "unmute" : "mute"]);
   }
   function syncBtn() {
     var btn = document.getElementById("v10LrToggle");
@@ -271,6 +294,7 @@
     var paused = video.paused;
     btn.setAttribute("aria-pressed", paused ? "true" : "false");
     btn.setAttribute("aria-label", T[lang()][paused ? "play" : "pause"]);
+    syncMute();
   }
 
   /* ---------- Wellness badges ---------- */

@@ -1527,12 +1527,7 @@ html[data-theme="pink"] #lumiPanel.ll-active[data-ll-state="listening"] .ll-avat
    the portrait video keeps a right-hand lane so the whole <video> box (incl. the burned-in caption
    "Lumi · Smart Café Finland") stays left of the fixed launcher at every scroll position */
 @media (max-width: 520px) {
-  #v10-lumi-reveal .v10-lr-media {
-    width: calc(100% - 76px);
-    max-width: calc(100% - 76px);
-    margin-left: 0;
-    margin-right: auto;
-  }
+  /* Meet Lumi v6 (2026-12-27): obsolete right-lane override removed; launcher is hidden <=768px, video is centered full-width. */
 }
 
 /* PR #31 (2026-12-25): homepage Ask Lumi (#scv9LumiCorner) edge cases.
@@ -1553,12 +1548,7 @@ html[data-theme="pink"] #lumiPanel.ll-active[data-ll-state="listening"] .ll-avat
   #menu .scx-tools, .scx-dr .scx-tools, .scx-tools { padding-right: 116px !important; box-sizing: border-box; }
   #menu .sca85-menu-foam .sca85-mf-txt { padding-right: 88px; }
   #foamFeature { padding-right: 104px; box-sizing: border-box; }
-  #v10-lumi-reveal .v10-lr-media {
-    width: calc(100% - 104px);
-    max-width: min(340px, calc(100% - 104px));
-    margin-left: 0;
-    margin-right: auto;
-  }
+  /* Meet Lumi v6 (2026-12-27): obsolete right-lane override removed; launcher is hidden <=768px, video is centered full-width. */
   #sensory-pour .sp-card { padding-right: 104px; box-sizing: border-box; }
 }
 
