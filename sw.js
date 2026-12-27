@@ -1,4 +1,4 @@
-const CACHE = "smartcafe-v20261227-pr60-v2";
+const CACHE = "smartcafe-v20261227-pr61";
 const SHELL = [
   "./",
   "./index.html",
@@ -16,7 +16,7 @@ const SHELL = [
   "./v9-lumi.css",
   "./app.js",
   "./verse.js",
-  "./showcase.js",
+  "./showcase.js?v=20261227p61",
   "./v9-globe.js",
   "./v9-lumi.js",
   "./lumi-brain.js",
@@ -42,7 +42,11 @@ const SHELL = [
   "./icons/apple-touch-icon.png",
   "./icons/favicon-32.png",
   "./icons/lumi-main.png",
-  "./fonts/Outfit.ttf"
+  "./fonts/Outfit.ttf",
+  "./lumi-track-sprite.css?v=20261227p61",
+  "./lumi-track-sprite.js?v=20261227p61",
+  "./assets/lumi/lumi-track-pink-sprite.webp?v=20261227p61",
+  "./assets/lumi/lumi-track-turq-sprite.webp?v=20261227p61"
 ];
 
 function isFreshAsset(req) {
