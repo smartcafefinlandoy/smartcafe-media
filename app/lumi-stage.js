@@ -180,7 +180,7 @@
   function syncVoiceCapabilities() {
     var B = window.SCLumiBrain;
     var hasSR = B ? B.hasSpeechRecognition() : !!(window.SpeechRecognition || window.webkitSpeechRecognition);
-    var hasTTS = B ? B.hasSpeechSynthesis() : !!(window.speechSynthesis && typeof window.SpeechSynthesisUtterance === "function");
+    var hasTTS = B ? B.hasNeuralVoice() : typeof window.Audio === "function";
     var mb = $("lfMicBtn");
     if (mb) { mb.hidden = !hasSR; mb.style.display = hasSR ? "" : "none"; }
     var mute = $("lfMute");
@@ -210,7 +210,7 @@
     st.lastSpokenText = String(text || "");
     st.lastSpokenLang = lg;
     var B = window.SCLumiBrain;
-    var hasTTS = B ? B.hasSpeechSynthesis() : !!(window.speechSynthesis && typeof window.SpeechSynthesisUtterance === "function");
+    var hasTTS = B ? B.hasNeuralVoice() : typeof window.Audio === "function";
     var neuralOk = !!(B && typeof B.neuralKeyFor === "function" && B.neuralKeyFor(text, lg));
     if (st.muted || !text || (!hasTTS && !neuralOk)) {
       setMode("idle");
@@ -231,17 +231,6 @@
     var side = st.persona === "pink" ? "pink" : "turquoise";
     if (B && typeof B.speak === "function") {
       B.speak(text, { lang: lg, side: side, onEnd: finishSpeak });
-    } else if (window.speechSynthesis) {
-      try {
-        window.speechSynthesis.cancel();
-        var u = new SpeechSynthesisUtterance(text);
-        u.lang = lg === "fi" ? "fi-FI" : "en-US";
-        /* PR #34 Muse voice: slower, clearer, warm adult delivery */
-        u.pitch = side === "pink" ? 1.04 : 0.95;
-        u.rate = lg === "fi" ? 0.91 : 0.90;
-        u.onend = u.onerror = finishSpeak;
-        window.speechSynthesis.speak(u);
-      } catch (e) {}
     }
     st.speakTimer = setTimeout(finishSpeak, est);
   }
@@ -392,7 +381,7 @@
 
   function endCall() {
     stopMic();
-    if (window.SCLumiBrain && typeof window.SCLumiBrain.stopSpeech === "function") { try { window.SCLumiBrain.stopSpeech(); } catch (e) {} } if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+    if (window.SCLumiBrain && typeof window.SCLumiBrain.stopSpeech === "function") { try { window.SCLumiBrain.stopSpeech(); } catch (e) {} }
     if (st.speakTimer) { clearTimeout(st.speakTimer); st.speakTimer = null; }
     st.started = false; st.menuOpen = false; st.typeOpen = false;
     $("lfWelcome").hidden = false;
@@ -523,7 +512,7 @@
     } else if (st.listening || st.recog) { return; }
     /* Cancel any active speech synchronously before rec.start() to avoid an audio-session conflict */
     if (st.speakTimer) { clearTimeout(st.speakTimer); st.speakTimer = null; }
-    if (window.SCLumiBrain && typeof window.SCLumiBrain.stopSpeech === "function") { try { window.SCLumiBrain.stopSpeech(); } catch (e) {} } if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+    if (window.SCLumiBrain && typeof window.SCLumiBrain.stopSpeech === "function") { try { window.SCLumiBrain.stopSpeech(); } catch (e) {} }
     try {
       var amb = window.SCAmbientMusic && window.SCAmbientMusic.audio;
       if (amb && !amb.paused) amb.pause();
@@ -616,7 +605,7 @@
     $("lfStart").addEventListener("click", function () { startConversation(false); });
     $("lfMicBtn").addEventListener("click", function () { startMic(); });
     $("lfEndBtn").addEventListener("click", function () { st.talkingMode = false; st.silentTurns = 0; closeRecommender(); endCall(); });
-    if ($("lfStopBtn")) { $("lfStopBtn").addEventListener("click", function () { st.talkingMode = false; st.silentTurns = 0; stopMic(); if (window.SCLumiBrain) window.SCLumiBrain.stopSpeech(); else if (window.speechSynthesis) try { window.speechSynthesis.cancel(); } catch (e) {} setMode("idle"); }); }
+    if ($("lfStopBtn")) { $("lfStopBtn").addEventListener("click", function () { st.talkingMode = false; st.silentTurns = 0; stopMic(); if (window.SCLumiBrain) window.SCLumiBrain.stopSpeech(); setMode("idle"); }); }
     if ($("lfListenBtn")) { $("lfListenBtn").addEventListener("click", function () { st.muted = false; refresh(); var txt = st.lastSpokenText || st.subtitle || L().intro; speak(txt, st.lastSpokenLang || lang()); }); }
     $("lfVoiceBtn").addEventListener("click", function () { setPersona(st.persona === "pink" ? "turq" : "pink"); });
     $("lfMenuBtn").addEventListener("click", function () { setMenu(!st.menuOpen); });
@@ -624,7 +613,7 @@
     $("lfTypeBtn").addEventListener("click", function () { setType(!st.typeOpen, true); });
     $("lfMute").addEventListener("click", function () {
       st.muted = !st.muted;
-      if (window.SCLumiBrain && typeof window.SCLumiBrain.stopSpeech === "function") { try { window.SCLumiBrain.stopSpeech(); } catch (e) {} } if (st.muted && window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+      if (window.SCLumiBrain && typeof window.SCLumiBrain.stopSpeech === "function") { try { window.SCLumiBrain.stopSpeech(); } catch (e) {} }
       refresh();
     });
     document.querySelectorAll("#lfCard .lf-side-btn").forEach(function (b) { b.addEventListener("click", function () { setPersona(b.dataset.persona); }); });
@@ -1069,6 +1058,12 @@
     if (fab) fab.onclick = function () { var n = document.querySelector('.nav-btn[data-tab="lumi"]'); if (n) n.click(); };
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+
+  /* Barge-in: clip stopped by customer tap/typing/speech -> clear speaking state immediately */
+  window.addEventListener("sc:lumibargein", function () {
+    if (st.speakTimer) { clearTimeout(st.speakTimer); st.speakTimer = null; }
+    if (st.mode === "speaking") setMode("idle");
+  });
 
   window.SCLumiStage = { refresh: refresh, end: endCall };
 })();

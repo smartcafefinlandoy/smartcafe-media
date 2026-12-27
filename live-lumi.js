@@ -165,11 +165,6 @@
     }
   };
 
-  /* Strictly natural adult voices: filter out novelty/baby/kids/cartoon/robot voices */
-  var BLOCK_VOICE = /(child|kid|baby|junior|toddler|cartoon|chipmunk|novelty|whisper|bells|boing|bubbles|cellos|good news|bad news|hysterical|organ|trinoids|zarvox|albert|bahh|fred|ralph|superstar|wobble|jester|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley)/i;
-  var FEMALE_HINT = /(female|nainen|woman|samantha|karen|moira|tessa|fiona|victoria|zira|susan|serena|alice|anna|heidi|elsa|satu|noora|emma|ava|allison|kate|martha|stephanie|aria|jenny|sonia|libby)/i;
-  var MALE_HINT = /(male|mies|man\b|daniel|alex|oliver|thomas|arthur|gordon|david|mark|george|james|matti|onni|harri|ryan|guy|christopher|eric|roger|liam|brian)/i;
-
   var state = {
     open: false,
     lang: "en",
@@ -183,7 +178,6 @@
     canvasIsMatches: false,
     detailId: null,
     greeted: false,
-    voices: [],
     speakTimer: null,
     blinkTimer: null,
     rafId: 0,
@@ -223,55 +217,6 @@
 
   function getPageTheme() {
     return document.documentElement.getAttribute("data-theme") === "turquoise" ? "turquoise" : "pink";
-  }
-
-  function loadVoices() {
-    try {
-      state.voices = window.speechSynthesis ? window.speechSynthesis.getVoices() || [] : [];
-    } catch (e) {
-      state.voices = [];
-    }
-  }
-
-  var lockedAdultVoices = {};
-
-  function pickAdultVoice(lang, side) {
-    loadVoices();
-    var lockKey = (lang === "fi" ? "fi" : "en") + ":" + (side === "pink" ? "pink" : "turquoise");
-    if (lockedAdultVoices[lockKey]) {
-      var lv = lockedAdultVoices[lockKey];
-      if (!state.voices.length || state.voices.some(function (v) { return v && v.name === lv.name && v.lang === lv.lang; })) return lv;
-    }
-    var chosen = pickAdultVoiceUncached(lang, side);
-    if (chosen && state.voices.length) lockedAdultVoices[lockKey] = chosen;
-    return chosen;
-  }
-
-  function pickAdultVoiceUncached(lang, side) {
-    var code = SC_G ? SC_G.normalize(lang) : (lang === "fi" ? "fi" : "en");
-    var clean = state.voices.filter(function (v) {
-      var n = (v.name || "") + " " + (v.voiceURI || "");
-      return !BLOCK_VOICE.test(n);
-    });
-    var vlang = function (v) { return (v.lang || "").toLowerCase().replace("_", "-"); };
-    /* English fallback prefers British English adult voices */
-    var pool = clean.filter(function (v) {
-      return code === "fi" ? vlang(v).indexOf("fi") === 0 : vlang(v).indexOf("en-gb") === 0;
-    });
-    if (!pool.length) {
-      pool = clean.filter(function (v) { return vlang(v).indexOf(code) === 0; });
-    }
-    if (!pool.length) pool = clean;
-    if (!pool.length) return null;
-    var want = side === "pink" ? FEMALE_HINT : MALE_HINT;
-    var avoid = side === "pink" ? MALE_HINT : FEMALE_HINT;
-    for (var i = 0; i < pool.length; i++) {
-      if (want.test(pool[i].name || "")) return pool[i];
-    }
-    for (var j = 0; j < pool.length; j++) {
-      if (!avoid.test(pool[j].name || "")) return pool[j];
-    }
-    return pool[0];
   }
 
   function byId(id) {
@@ -806,9 +751,6 @@
     if (window.SCLumiBrain && typeof window.SCLumiBrain.stopSpeech === "function") {
       try { window.SCLumiBrain.stopSpeech(); } catch (e) {}
     }
-    if (window.speechSynthesis) {
-      try { window.speechSynthesis.cancel(); } catch (e) {}
-    }
     if (!keepRecog) stopRecognition();
     state.speakPulse = 0;
     if (state.mode === "speaking" || (!keepRecog && state.mode === "listening")) {
@@ -819,7 +761,7 @@
   function syncVoiceCapabilities() {
     var B = window.SCLumiBrain;
     var hasSR = B ? B.hasSpeechRecognition() : !!(window.SpeechRecognition || window.webkitSpeechRecognition);
-    var hasTTS = B ? B.hasSpeechSynthesis() : !!(window.speechSynthesis && typeof window.SpeechSynthesisUtterance === "function");
+    var hasTTS = B ? B.hasNeuralVoice() : typeof window.Audio === "function";
     if (micBtn) {
       micBtn.hidden = !hasSR;
       micBtn.style.display = hasSR ? "" : "none";
@@ -855,7 +797,7 @@
     state.lastSpokenText = String(text || "");
     state.lastSpokenLang = lang;
     var B = window.SCLumiBrain;
-    var hasTTS = B ? B.hasSpeechSynthesis() : !!(window.speechSynthesis && typeof window.SpeechSynthesisUtterance === "function");
+    var hasTTS = B ? B.hasNeuralVoice() : typeof window.Audio === "function";
     var neuralOk = !!(B && typeof B.neuralKeyFor === "function" && B.neuralKeyFor(text, lang));
     if (state.muted || !text || (!hasTTS && !neuralOk)) {
       setMode("idle");
@@ -894,20 +836,6 @@
         onBoundary: function () { state.speakPulse = 0.65 + Math.random() * 0.35; if (!speakDone) armSpeakTimer(); },
         onEnd: finishSpeak
       });
-    } else if (window.speechSynthesis && typeof window.SpeechSynthesisUtterance === "function") {
-      try {
-        var ut = new SpeechSynthesisUtterance(text);
-        ut.lang = lang === "fi" ? "fi-FI" : "en-GB";
-        var v = pickAdultVoice(lang, state.side);
-        if (v) ut.voice = v;
-        /* PR #34 Muse voice: slower, clearer, warm adult delivery */
-        ut.pitch = state.side === "pink" ? 1.15 : 0.90;
-        ut.rate = 0.92;
-        ut.onstart = function () { setMode("speaking"); state.speakPulse = 0.9; };
-        ut.onboundary = function () { state.speakPulse = 0.65 + Math.random() * 0.35; if (!speakDone) armSpeakTimer(); };
-        ut.onend = ut.onerror = finishSpeak;
-        window.speechSynthesis.speak(ut);
-      } catch (e) {}
     }
 
     armSpeakTimer();
@@ -999,9 +927,6 @@
     }
     if (window.SCLumiBrain && typeof window.SCLumiBrain.stopSpeech === "function") {
       try { window.SCLumiBrain.stopSpeech(); } catch (e) {}
-    }
-    if (window.speechSynthesis) {
-      try { window.speechSynthesis.cancel(); } catch (e) {}
     }
     /* Avoid an audio-session conflict with background music: pause it synchronously */
     pauseAmbientForMic();
@@ -1414,12 +1339,12 @@
     if (typeBtn) typeBtn.setAttribute("aria-pressed", state.typeOpen ? "true" : "false");
   }
 
-  /* Unlock speechSynthesis inside the user tap (iOS Safari requirement) */
+  /* Unlock natural clip playback inside the user tap (iPhone Safari requirement) */
   function unlockSpeech() {
-    if (!window.speechSynthesis || typeof window.SpeechSynthesisUtterance !== "function") return;
-    try {
-      if (window.speechSynthesis.paused) window.speechSynthesis.resume();
-    } catch (e) {}
+    var B = window.SCLumiBrain;
+    if (B && typeof B.unlockNeuralAudio === "function") {
+      try { B.unlockNeuralAudio(); } catch (e) {}
+    }
   }
 
   function startConversation() {
@@ -1594,7 +1519,7 @@
       ctx.stroke();
     }
 
-    /* Speaking: animated audio halo bars synced while speechSynthesis is speaking */
+    /* Speaking: animated audio halo bars synced while a natural voice clip plays */
     if (state.mode === "speaking") {
       var bars = 56;
       var inner = baseR + 16 * dpr;
@@ -2264,12 +2189,45 @@
     if (burstIt) setTimeout(function () { homeVfx.burst(); }, 120);
   }
 
+  /* Barge-in: when the customer taps, types or starts speaking, the brain stops the clip;
+     clear the speaking state and pending speech timers right away so the UI follows. */
+  /* While speaking, the call bar shows the Stop button; switching to idle hides it and
+     moves Type/End. If that reflow happened between pointerdown and click, the click
+     would land on End and close Lumi. So on a pointer barge-in the clip stops at once,
+     but the speaking -> idle UI switch waits until the click has been delivered. */
+  var bargePointerDown = false;
+  var bargeUiDeferred = false;
+  function applyBargeUi() {
+    bargeUiDeferred = false;
+    if (state.speakTimer) { clearTimeout(state.speakTimer); state.speakTimer = null; }
+    if (state.subtitleTimer) { clearTimeout(state.subtitleTimer); state.subtitleTimer = null; }
+    state.speakPulse = 0;
+    if (state.mode === "speaking") setMode("idle");
+  }
+  function flushBargeUi() {
+    if (!bargeUiDeferred) return;
+    bargePointerDown = false;
+    setTimeout(applyBargeUi, 0);
+  }
+  document.addEventListener("pointerdown", function () { bargePointerDown = true; }, true);
+  document.addEventListener("touchstart", function () { bargePointerDown = true; }, true);
+  document.addEventListener("pointerup", flushBargeUi, true);
+  document.addEventListener("pointercancel", flushBargeUi, true);
+  document.addEventListener("touchend", flushBargeUi, true);
+  document.addEventListener("touchcancel", flushBargeUi, true);
+  document.addEventListener("click", flushBargeUi, false);
+  window.addEventListener("sc:lumibargein", function () {
+    if (bargePointerDown || window.__scLumiPointerHeld) {
+      bargeUiDeferred = true;
+      /* Safety net if no pointerup/click arrives */
+      setTimeout(function () { if (bargeUiDeferred) { bargePointerDown = false; applyBargeUi(); } }, 700);
+      return;
+    }
+    applyBargeUi();
+  });
+
   function boot() {
     buildUI();
-    loadVoices();
-    if (window.speechSynthesis && window.speechSynthesis.addEventListener) {
-      window.speechSynthesis.addEventListener("voiceschanged", loadVoices);
-    }
     new MutationObserver(function () {
       if (panel && panel.getAttribute("data-ll-mounted") === "1") {
         var pt = getPageTheme();

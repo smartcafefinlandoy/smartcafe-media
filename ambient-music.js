@@ -224,11 +224,8 @@
 
   /* ---------- Duck / pause while Lumi speaks ---------- */
   var voiceAudios = [];
-  var utterActive = [];
 
   function lumiSpeaking(){
-    if (utterActive.length) return true;
-    try { if (window.speechSynthesis && window.speechSynthesis.speaking && !window.speechSynthesis.paused) return true; } catch(e){}
     for (var i = 0; i < voiceAudios.length; i++) { var a = voiceAudios[i]; if (!a.paused && !a.ended) return true; }
     if (document.querySelector('.scv9-lumi-corner[data-speaking="true"], [data-speaking="true"].scv9-lumi-corner')) return true;
     return false;
@@ -279,37 +276,10 @@
     };
   }
 
-  function hookSpeech(){
-    var ss = window.speechSynthesis;
-    if (!ss || ss.__scAmbHooked) return;
-    ss.__scAmbHooked = true;
-    var origSpeak = ss.speak;
-    ss.speak = function(u){
-      try {
-        if (u && utterActive.indexOf(u) < 0) {
-          utterActive.push(u);
-          var fin = function(){ var i = utterActive.indexOf(u); if (i >= 0) utterActive.splice(i, 1); setTimeout(syncDuck, 30); };
-          u.addEventListener("end", fin);
-          u.addEventListener("error", fin);
-          setTimeout(syncDuck, 0);
-        }
-      } catch(e){}
-      return origSpeak.apply(this, arguments);
-    };
-    var origCancel = ss.cancel;
-    ss.cancel = function(){
-      var r = origCancel.apply(this, arguments);
-      utterActive.length = 0;
-      setTimeout(syncDuck, 60);
-      return r;
-    };
-  }
-
   function boot(){
     injectCss();
     if (!audio.isConnected) (document.body || document.documentElement).appendChild(audio);
     hookMedia();
-    hookSpeech();
     place();
     addGesture();
     // Keep the button mounted if the host re-renders, follow language changes, and catch speaking-state flips.

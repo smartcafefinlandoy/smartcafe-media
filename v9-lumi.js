@@ -48,9 +48,6 @@
     if (player) {
       try { player.pause(); player.currentTime = 0; } catch(e){}
     }
-    if (window.speechSynthesis) {
-      try { window.speechSynthesis.cancel(); } catch(e){}
-    }
     setSpeakingState(false);
   }
 
