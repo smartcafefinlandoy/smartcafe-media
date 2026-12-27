@@ -18,11 +18,6 @@
   var currentDrink = null;
   var custom = { temp: "hot", sugar: "std", milk: "whole", syrup: "none" };
   var greeted = false;
-  var voicesReady = [];
-
-  var BLOCK_VOICE = /alex|fred|daniel|mikko|male|man\b|robot|espeak|compact|microsoft david|microsoft mark|google uk english male|cellos|junior|ralph|bruce|albert|bahh|bells|boing|bubbles|deranged|good news|hysterical|pipe organ|trinoids|whisper|zarvox|bad news/i;
-  var PREFER_VOICE = ["samantha", "nora", "satu", "noora", "enhanced", "natural", "premium", "female", "woman", "satu"];
-
   function t(key) { return (SC.I18N[store.lang] && SC.I18N[store.lang][key]) || SC.I18N.en[key] || key; }
   function euro(n) {
     return store.lang === "fi" ? n.toFixed(2).replace(".", ",") + " €" : "€" + n.toFixed(2);
@@ -316,48 +311,14 @@
     $("lumiLog").scrollTop = $("lumiLog").scrollHeight;
   }
 
-  function loadVoices() {
-    if (!window.speechSynthesis) return;
-    voicesReady = window.speechSynthesis.getVoices() || [];
-  }
-
-  function scoreVoice(voice, lang) {
-    var name = (voice.name || "") + " " + (voice.voiceURI || "");
-    if (BLOCK_VOICE.test(name)) return -1;
-    var score = 0;
-    var lower = name.toLowerCase();
-    PREFER_VOICE.forEach(function (token, i) {
-      if (lower.indexOf(token) !== -1) score += 40 - i;
-    });
-    if (voice.lang && voice.lang.toLowerCase().indexOf(lang) === 0) score += 25;
-    if (/female|woman|samantha|nora|satu|noora/i.test(name)) score += 20;
-    if (voice.localService) score += 2;
-    return score;
-  }
-
-  function pickVoice() {
-    loadVoices();
-    var lang = store.lang === "fi" ? "fi" : "en";
-    var ranked = voicesReady
-      .map(function (v) { return { v: v, s: scoreVoice(v, lang) }; })
-      .filter(function (x) { return x.s >= 0; })
-      .sort(function (a, b) { return b.s - a.s; });
-    var femaleish = ranked.filter(function (x) { return x.s >= 20; });
-    return (femaleish[0] || ranked[0] || {}).v || null;
-  }
-
   function speak(text, clipHint) {
     if (!store.voice) return;
-    if (window.SCLumiVoice && window.SCLumiVoice.play(clipHint || text, text)) return;
-    if (!window.speechSynthesis) return;
-    window.speechSynthesis.cancel();
-    var u = new SpeechSynthesisUtterance(text);
-    u.rate = 0.95;
-    u.pitch = 1.18;
-    u.lang = G ? G.getBcp47(store.lang) : (store.lang === "fi" ? "fi-FI" : "en-US");
-    var voice = pickVoice();
-    if (voice) u.voice = voice;
-    window.speechSynthesis.speak(u);
+    if (window.SCLumiBrain && typeof window.SCLumiBrain.speak === "function") {
+      var side = document.documentElement.getAttribute("data-theme") === "turquoise" ? "turquoise" : "pink";
+      window.SCLumiBrain.speak(text, { lang: store.lang === "fi" ? "fi" : "en", side: side });
+      return;
+    }
+    if (window.SCLumiVoice) window.SCLumiVoice.play(clipHint || text, text);
   }
 
   function answer(text) {
@@ -406,7 +367,7 @@
     $("lumiPanel").classList.remove("open");
     $("lumiPanel").hidden = true;
     if (window.SCLumiVoice) window.SCLumiVoice.stop();
-    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    if (window.SCLumiBrain && typeof window.SCLumiBrain.stopSpeech === "function") window.SCLumiBrain.stopSpeech();
   }
 
   function openBag() {
@@ -478,7 +439,7 @@
     localStorage.setItem("sc-voice", store.voice ? "1" : "0");
     $("voiceToggle").textContent = store.voice ? t("lumiVoiceOn") : t("lumiVoiceOff");
     if (window.SCLumiVoice) window.SCLumiVoice.setMuted(!store.voice);
-    if (!store.voice && window.speechSynthesis) window.speechSynthesis.cancel();
+    if (!store.voice && window.SCLumiBrain && typeof window.SCLumiBrain.stopSpeech === "function") window.SCLumiBrain.stopSpeech();
   });
 
   $("lumiForm").addEventListener("submit", function (e) {
@@ -489,10 +450,6 @@
     askLumi(val, true);
   });
 
-  if (window.speechSynthesis) {
-    loadVoices();
-    window.speechSynthesis.addEventListener("voiceschanged", loadVoices);
-  }
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {

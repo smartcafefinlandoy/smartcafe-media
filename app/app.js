@@ -372,23 +372,9 @@ function copyReferral() {
 
 
 function speakLumi(text) {
-  if (window.SCLumiBrain) { window.SCLumiBrain.speak(text, { lang: state.lang, side: state.voicePersona === "pink" ? "pink" : "turquoise" }); return; }
-  if (!state.voiceEnabled) return;
-  try {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = SC_G ? SC_G.getBcp47(state.lang) : (state.lang === "fi" ? "fi-FI" : "en-US");
-    utter.pitch = state.voicePersona === "pink" ? 1.12 : 0.86;
-    utter.rate = 0.98;
-    const voices = window.speechSynthesis.getVoices() || [];
-    const langPrefix = state.lang === "fi" ? "fi" : "en";
-    const match = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(langPrefix));
-    if (match) utter.voice = match;
-    window.speechSynthesis.speak(utter);
-  } catch (_) {
-    // Graceful no-op fallback if speech synthesis is unavailable
-  }
+  if (!window.SCLumiBrain || typeof window.SCLumiBrain.speak !== "function") return;
+  if (state.voiceEnabled === false) return;
+  window.SCLumiBrain.speak(text, { lang: state.lang, side: state.voicePersona === "pink" ? "pink" : "turquoise" });
 }
 
 function renderTextBindings() {
