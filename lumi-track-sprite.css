@@ -1,0 +1,76 @@
+/* Smart Cafe Interactive Lumi Cursor & Touch-Tracking Sprite Component (PR #61) */
+.sc-lumi-track {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  pointer-events: none;
+  flex-shrink: 0;
+}
+
+.sc-lumi-track-viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.sc-lumi-track-strip {
+  display: block;
+  width: 2700% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: fill !important;
+  transform: translate3d(calc(var(--lumi-frame, 10) * -100% / 27), 0, 0);
+  will-change: transform;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* 1. Ask Lumi Duo Card (matches original .duo img exact dimensions & drop-shadow, zero CLS) */
+.scx-lumi .duo .sc-lumi-track--duo {
+  height: clamp(150px, 19cqw, 260px);
+  aspect-ratio: 210 / 308;
+  width: auto;
+}
+.scx-lumi .duo .sc-lumi-track--duo .sc-lumi-track-strip {
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.36));
+}
+
+.scx-lumi .duo .sc-lumi-track--duo + .sc-lumi-track--duo {
+  margin-left: -4%;
+}
+
+/* 2. Floating Desktop #scv9LumiCorner Launcher (769px+ ONLY; <=768px stays hidden via live-lumi.css) */
+.scv9-lumi-corner .scv9-lumi-body.sc-lumi-track-mounted #scv9LumiImg,
+.scv9-lumi-corner .scv9-lumi-body.sc-lumi-track-mounted .scv9-eye-host,
+.scv9-lumi-corner .scv9-lumi-body.sc-lumi-track-mounted .scv9-lumi-blink {
+  display: none !important;
+}
+
+.scv9-lumi-corner .sc-lumi-track--corner {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35));
+}
+
+.scv9-lumi-corner .sc-lumi-track--corner .sc-lumi-track-viewport {
+  position: absolute;
+  left: -3%;
+  top: -2%;
+  width: 106%;
+  height: auto;
+  aspect-ratio: 210 / 308;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-lumi-track-strip {
+    will-change: auto;
+  }
+}
