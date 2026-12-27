@@ -219,6 +219,10 @@
       pillBox: "Matte-black box · {size}",
       dragCue: "DRAG TO EXPLORE",
       boxSelectedSummary: "Selected box: {size} ({dim}) · Posti {region} {ship} (paid at Stripe Checkout)",
+      boxMatched: "Matched to this product",
+      boxForS: "For 250 g pouches",
+      boxForM: "For 500 g & Trio",
+      boxForL: "For 1 kg / B2B",
       prevItem: "Previous item",
       nextItem: "Next item",
       rulerAriaSku: "Choose coffee bag 01 to 06",
@@ -250,6 +254,10 @@
       pillBox: "Mattamusta laatikko · {size}",
       dragCue: "VEDÄ TUTKIAKSESI",
       boxSelectedSummary: "Valittu laatikko: {size} ({dim}) · Posti {region} {ship} (maksetaan Stripe-kassalla)",
+      boxMatched: "Valittu tälle tuotteelle",
+      boxForS: "250 g pusseille",
+      boxForM: "500 g & Trio",
+      boxForL: "1 kg / B2B",
       prevItem: "Edellinen tuote",
       nextItem: "Seuraava tuote",
       rulerAriaSku: "Valitse kahvipussi 01–06",
@@ -331,6 +339,7 @@
   var BACK_IMG = "assets/pouch-back-matte-black.webp";
 
   function syncBoxRadio() {
+    return; /* showcase carousel is browse-only */
     var boxRadio = document.querySelector('#storeBoxPicker .box-option[data-box-size="' + st.box + '"]');
     if (boxRadio && boxRadio.getAttribute("aria-checked") !== "true") {
       boxRadio.click();
@@ -513,27 +522,42 @@
         '<button type="button" class="ss-opt" data-sheet-region="' + r.key + '" aria-pressed="' + (on ? "true" : "false") + '">' +
           '<span class="ss-check" aria-hidden="true">✓</span>' +
           '<span>' + esc(r[l] || r.en) + '</span>' +
-          '<small>' + esc(money(postiRateCents(r.key, st.box))) + '</small>' +
+          '<small>' + esc(money(postiRateCents(r.key, sku.defaultBox))) + '</small>' +
         '</button>'
       );
     }).join("");
 
+    /* Box selection is locked to the SKU's matched box (sku.defaultBox): the other
+       sizes are informational only, so the sheet can never disagree with Stripe. */
     var boxCards = BOXES.map(function (b) {
-      var on = b.key === st.box;
+      var on = b.key === sku.defaultBox;
       var shipShort = "Posti " + money(postiRateCents(st.region, b.key));
+      var hint = on ? t("boxMatched") : t("boxFor" + b.key);
+      if (on) {
+        return (
+          '<button type="button" class="ss-opt ss-opt--box-matched" data-sheet-box="' + b.key + '" data-box-matched="true" aria-pressed="true">' +
+            '<span class="ss-check" aria-hidden="true">✓</span>' +
+            '<span>' + esc(b[l] || b.en) + '</span>' +
+            '<small>' + esc(b.dim) + ' · ' + esc(shipShort) + '</small>' +
+            '<small class="ss-box-hint ss-box-hint--matched">✓ ' + esc(hint) + '</small>' +
+          '</button>'
+        );
+      }
       return (
-        '<button type="button" class="ss-opt" data-sheet-box="' + b.key + '" aria-pressed="' + (on ? "true" : "false") + '">' +
-          '<span class="ss-check" aria-hidden="true">✓</span>' +
+        '<button type="button" class="ss-opt ss-opt--box-locked" data-sheet-box="' + b.key + '" data-box-matched="false" aria-pressed="false" disabled aria-disabled="true" tabindex="-1" style="opacity:.55;cursor:default;pointer-events:none">' +
+          '<span class="ss-check" aria-hidden="true" style="visibility:hidden">✓</span>' +
           '<span>' + esc(b[l] || b.en) + '</span>' +
           '<small>' + esc(b.dim) + ' · ' + esc(shipShort) + '</small>' +
+          '<small class="ss-box-hint">' + esc(hint) + '</small>' +
         '</button>'
       );
     }).join("");
 
-    var selShip = money(selBoxShipCents);
+    var matchedBox = BOXES.filter(function (b) { return b.key === sku.defaultBox; })[0] || BOXES[0];
+    var selShip = money(skuShipCents);
     var boxSummaryLine = t("boxSelectedSummary")
-      .replace("{size}", box.key)
-      .replace("{dim}", box.dim)
+      .replace("{size}", matchedBox.key)
+      .replace("{dim}", matchedBox.dim)
       .replace("{region}", regionLabel(st.region, l))
       .replace("{ship}", selShip);
 
@@ -727,10 +751,11 @@
       return;
     }
     if (btn.hasAttribute("data-sheet-box")) {
-      st.box = btn.getAttribute("data-sheet-box");
-      st.boxManual = true;
+      /* Locked: only the matched box is selectable; it just opens the box view. */
+      if (btn.disabled || btn.getAttribute("aria-disabled") === "true") return;
+      st.box = currentSku().defaultBox;
+      st.boxManual = false;
       st.view = "box";
-      syncBoxRadio();
       render();
       return;
     }
@@ -750,17 +775,7 @@
   host.addEventListener("click", onClick);
   sticky.addEventListener("click", onClick);
 
-  /* Keep store-sheet synced if visitor clicks lower #storeBoxPicker directly */
-  document.addEventListener("click", function (e) {
-    var bo = e.target && e.target.closest ? e.target.closest("#storeBoxPicker .box-option") : null;
-    if (!bo) return;
-    var sz = bo.getAttribute("data-box-size");
-    if (sz && sz !== st.box) {
-      st.box = sz;
-      st.boxManual = true;
-      render();
-    }
-  });
+  /* The lower #storeBoxPicker showcase is browse-only and does not change the sheet's matched box. */
 
   var lastLang = getLang();
   var lastTheme = document.documentElement.getAttribute("data-theme");
