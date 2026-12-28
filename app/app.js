@@ -57,7 +57,7 @@ const I18N = {
     storeChip1: "Worldwide shipping",
     storeChip2: "13.5% FI Food VAT",
     storeTitle: "Smart Café Coffee Store",
-    storeLead: "Unified coffee bag showcase powered by our single product catalog. Prices are confirmed on pre-order. Payment methods: Paytrail, Stripe, PayPal Business, Apple Pay, Google Pay, MobilePay and cards.",
+    storeLead: "Unified coffee bag showcase powered by our single product catalog. Prices are confirmed on pre-order. Stripe checkout is live with cards, Apple Pay, Link and Klarna. Google Pay is not enabled. Paytrail and PayPal Business are not available yet.",
     storeBagSub: "Pre-order reservation · No live charges",
     storeCheckoutBtn: "Reserve pre-order",
     storeAddBtn: "Add to pre-order",
@@ -65,7 +65,7 @@ const I18N = {
     storeCheckoutTitle: "Payment methods",
     storeCheckoutChip: "Pre-order · No live charges",
     storeCheckoutConfirm: "Reserve pre-order",
-    storeCheckoutDone: "Pre-order reservation only: no payment was charged and no data left your device. When online checkout opens, physical coffee bags use Paytrail, Stripe, PayPal Business, Apple Pay, Google Pay, MobilePay and cards, with 13.5% Finnish food VAT.",
+    storeCheckoutDone: "Pre-order reservation only: no payment was charged and no data left your device. Stripe checkout is live with cards, Apple Pay, Link and Klarna. Google Pay is not enabled. Paytrail and PayPal Business are not available yet. Finnish food VAT is 13.5%.",
     baristaConceptBadge: "Concept / vision visual",
     baristaPilotBadge: "0 open locations · Uusimaa",
     baristaTitle: "Smart Café Barista",
@@ -192,7 +192,7 @@ const I18N = {
     storeChip1: "Toimitus maailmanlaajuisesti",
     storeChip2: "13,5 % elintarvike-ALV",
     storeTitle: "Smart Café Kauppa",
-    storeLead: "Yhtenäinen kahvipussivalikoima yhdestä tuotekatalogista. Hinnat vahvistetaan ennakkotilauksessa. Maksutavat: Paytrail, Stripe, PayPal Business, Apple Pay, Google Pay, MobilePay ja kortit.",
+    storeLead: "Yhtenäinen kahvipussivalikoima yhdestä tuotekatalogista. Hinnat vahvistetaan ennakkotilauksessa. Stripe-kassa on käytössä: kortit, Apple Pay, Link ja Klarna. Google Pay ei ole käytössä. Paytrail ja PayPal Business eivät ole vielä käytettävissä.",
     storeBagSub: "Ennakkotilausvaraus · Ei veloituksia",
     storeCheckoutBtn: "Varaa ennakkotilaus",
     storeAddBtn: "Lisää ennakkotilaukseen",
@@ -200,7 +200,7 @@ const I18N = {
     storeCheckoutTitle: "Maksutavat",
     storeCheckoutChip: "Ennakkotilaus · Ei veloituksia",
     storeCheckoutConfirm: "Varaa ennakkotilaus",
-    storeCheckoutDone: "Vain ennakkotilausvaraus: maksua ei veloitettu eikä tietoja lähetetty. Kun verkkomaksu avautuu, fyysiset kahvipussit maksetaan Paytraililla, Stripellä, PayPal Businessilla, Apple Paylla, Google Paylla, MobilePaylla ja korteilla (13,5 % elintarvike-ALV).",
+    storeCheckoutDone: "Vain ennakkotilausvaraus: maksua ei veloitettu eikä tietoja lähetetty. Stripe-kassa on käytössä: kortit, Apple Pay, Link ja Klarna. Google Pay ei ole käytössä. Paytrail ja PayPal Business eivät ole vielä käytettävissä. Elintarvike-ALV on 13,5 %.",
     baristaConceptBadge: "Konsepti- / visiokuva",
     baristaPilotBadge: "0 avointa sijaintia · Uusimaa",
     baristaTitle: "Smart Café Barista",
@@ -714,8 +714,8 @@ function getLumiReply(q) {
   }
   if (s.includes("store") || s.includes("kauppa") || s.includes("bag") || s.includes("pussi") || s.includes("paytrail")) {
     return fi
-      ? "Kahvikauppamme esittelee 100 % Arabica -kahvipussit (250 g, 500 g ja 1 kg). Hinnat vahvistetaan julkaisussa (13,5 % elintarvike-ALV) ja kun verkkomaksu avautuu, maksutapoina ovat Paytrail, Stripe, PayPal Business, Apple Pay, Google Pay, MobilePay ja kortit."
-      : "Our Coffee Store offers our 100% Arabica coffee bags (250 g, 500 g, and 1 kg). Retail prices are confirmed at launch (13.5% Finnish food VAT) with payment by Paytrail, Stripe, PayPal Business, Apple Pay, Google Pay, MobilePay and cards once online checkout opens.";
+      ? "Kahvikauppamme esittelee 100 % Arabica -kahvipussit (250 g, 500 g ja 1 kg). Hinnat vahvistetaan julkaisussa (13,5 % elintarvike-ALV). Stripe-kassa on käytössä: kortit, Apple Pay, Link ja Klarna. Google Pay ei ole käytössä. Paytrail ja PayPal Business eivät ole vielä käytettävissä."
+      : "Our Coffee Store offers our 100% Arabica coffee bags (250 g, 500 g, and 1 kg). Retail prices are confirmed at launch (13.5% Finnish food VAT). Stripe checkout is live with cards, Apple Pay, Link and Klarna. Google Pay is not enabled. Paytrail and PayPal Business are not available yet.";
   }
   if (s.includes("allergen") || s.includes("allergeen") || s.includes("1169") || s.includes("milk") || s.includes("maito")) {
     return fi

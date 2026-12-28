@@ -1202,8 +1202,8 @@
         ids: [],
         bags: [],
         text: fi
-          ? "Suomessa ja Pohjoismaissa yhtenäinen maksutapavalikoimamme kattaa Paytrailin (suomalaiset verkkopankit, MobilePay, Apple Pay, Visa ja Mastercard) sekä lähimaksun pisteillämme (Apple Pay, MobilePay ja lähimaksukortit). Maailmanlaajuisesti tuemme Stripea (kansainväliset Visa- ja Mastercard-kortit, Apple Pay ja Google Pay) sekä PayPal Businessia. Verkkomaksun aktivointi on vielä kesken — siihen asti ennakkotilausvaraukset ovat maksuttomia ja sitoumuksettomia."
-          : "In Finland and the Nordics, our unified payment setup covers Paytrail (Finnish online banks, MobilePay, Apple Pay, Visa and Mastercard) plus walk-up contactless with Apple Pay, MobilePay and contactless cards at our kiosks. Worldwide, we support Stripe (global Visa, Mastercard, Apple Pay and Google Pay) and PayPal Business. Online checkout activation is pending — until live payments open, pre-order reservations are free and without obligation."
+          ? "Stripe-kassa on käytössä kahvikaupassamme. Stripellä voi maksaa korteilla, Apple Paylla, Linkillä ja Klarnalla. Bancontact, EPS, MB WAY ja Satispay näkyvät, kun ne ovat asiakkaalle saatavilla. Google Pay ei ole käytössä Stripessä. Paytrail-kassan käyttöönotto on vielä kesken. PayPal Business avautuu heti, kun PayPal Business -kassan vahvistus on valmis. Lähimaksu pisteillämme kattaa Apple Payn, MobilePayn ja lähimaksukortit."
+          : "Stripe checkout is live in our coffee store. Stripe accepts cards, Apple Pay, Link and Klarna. Bancontact, EPS, MB WAY and Satispay appear when they are available for the customer. Google Pay is not enabled on Stripe. Paytrail checkout activation is still pending. PayPal Business opens as soon as PayPal Business checkout verification is complete. Walk-up contactless with Apple Pay, MobilePay and contactless cards is listed for our kiosks."
       };
     }
 

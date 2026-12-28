@@ -15,7 +15,7 @@
   var T = {
     en: {
       walkTitle: "No app required — walk up & tap to pay",
-      walkBody: "Tap Apple Pay, Google Pay, MobilePay or card at the kiosk.",
+      walkBody: "Tap Apple Pay, MobilePay or card at the kiosk.",
       lrKicker: "Meet Lumi",
       lrTitle: 'Your friendly <span>Smart Café host</span>',
       lrLead: "Lumi welcomes every guest in Sakura Pink or Nordic Turquoise style. Tap Lumi in the corner any time to ask about the menu in your language.",
@@ -31,7 +31,7 @@
     },
     fi: {
       walkTitle: "Ei sovelluspakkoa — tule ja lähimaksa",
-      walkBody: "Lähimaksa kioskilla Apple Paylla, Google Paylla, MobilePaylla tai kortilla.",
+      walkBody: "Lähimaksa kioskilla Apple Paylla, MobilePaylla tai kortilla.",
       lrKicker: "Tapaa Lumi",
       lrTitle: 'Ystävällinen <span>Smart Café -isäntäsi</span>',
       lrLead: "Lumi toivottaa jokaisen vieraan tervetulleeksi Sakura Pink- tai Nordic Turquoise -tyyliin. Napauta kulman Lumia milloin tahansa ja kysy menusta omalla kielelläsi.",
@@ -47,7 +47,7 @@
     },
     sv: {
       walkTitle: "Ingen app krävs — kom fram och blippa",
-      walkBody: "Betala kontaktlöst vid kiosken med Apple Pay, Google Pay, MobilePay eller kort.",
+      walkBody: "Betala kontaktlöst vid kiosken med Apple Pay, MobilePay eller kort.",
       lrKicker: "Möt Lumi",
       lrTitle: 'Din vänliga <span>Smart Café-värd</span>',
       lrLead: "Lumi välkomnar varje gäst i Sakura Pink- eller Nordic Turquoise-stil. Tryck på Lumi i hörnet när som helst och fråga om menyn på ditt språk.",
@@ -62,7 +62,7 @@
     },
     de: {
       walkTitle: "Keine App nötig — einfach herantreten & kontaktlos zahlen",
-      walkBody: "Am Kiosk einfach mit Apple Pay, Google Pay, MobilePay oder Karte zahlen.",
+      walkBody: "Am Kiosk einfach mit Apple Pay, MobilePay oder Karte zahlen.",
       lrKicker: "Lerne Lumi kennen",
       lrTitle: 'Dein freundlicher <span>Smart Café-Gastgeber</span>',
       lrLead: "Lumi begrüßt jeden Gast im Stil Sakura Pink oder Nordic Turquoise. Tippe jederzeit auf Lumi in der Ecke, um Fragen zum Menü in deiner Sprache zu stellen.",
@@ -77,7 +77,7 @@
     },
     fr: {
       walkTitle: "Sans application — approchez et payez sans contact",
-      walkBody: "Payez au kiosque avec Apple Pay, Google Pay, MobilePay ou carte.",
+      walkBody: "Payez au kiosque avec Apple Pay, MobilePay ou carte.",
       lrKicker: "Découvrez Lumi",
       lrTitle: 'Votre hôte <span>Smart Café</span> attentionné',
       lrLead: "Lumi accueille chaque invité en style Sakura Pink ou Nordic Turquoise. Touchez Lumi dans le coin à tout moment pour poser vos questions sur le menu dans votre langue.",
@@ -92,7 +92,7 @@
     },
     es: {
       walkTitle: "Sin app — acércate y paga sin contacto",
-      walkBody: "Paga en el kiosco con Apple Pay, Google Pay, MobilePay o tarjeta.",
+      walkBody: "Paga en el kiosco con Apple Pay, MobilePay o tarjeta.",
       lrKicker: "Conoce a Lumi",
       lrTitle: 'Tu anfitrión de <span>Smart Café</span>',
       lrLead: "Lumi da la bienvenida a cada invitado en estilo Sakura Pink o Nordic Turquoise. Toca a Lumi en la esquina cuando quieras para preguntar por el menú en tu idioma.",
@@ -107,7 +107,7 @@
     },
     ja: {
       walkTitle: "アプリ不要 — そのまま近づいてタッチ決済",
-      walkBody: "キオスクでApple Pay、Google Pay、MobilePay、またはカードでタッチ決済。",
+      walkBody: "キオスクでApple Pay、MobilePay、またはカードでタッチ決済。",
       lrKicker: "Lumiに会う",
       lrTitle: '親しみやすい <span>Smart Caféホスト</span>',
       lrLead: "LumiはSakura PinkまたはNordic Turquoiseスタイルで皆さまをお迎えします。画面のLumiをタップして、メニューについてお好みの言語でお尋ねください。",
@@ -122,7 +122,7 @@
     },
     ko: {
       walkTitle: "앱 설치 불필요 — 바로 다가가 터치 결제",
-      walkBody: "키오스크에서 Apple Pay, Google Pay, MobilePay 또는 카드로 간편하게 결제하세요.",
+      walkBody: "키오스크에서 Apple Pay, MobilePay 또는 카드로 간편하게 결제하세요.",
       lrKicker: "Lumi 만나기",
       lrTitle: '친근한 <span>Smart Café 호스트</span>',
       lrLead: "Lumi가 Sakura Pink 또는 Nordic Turquoise 스타일로 모든 고객을 맞이합니다. 화면 모서리의 Lumi를 눌러 원하는 언어로 메뉴를 물어보세요.",
@@ -137,7 +137,7 @@
     },
     zh: {
       walkTitle: "无需下载应用 — 走近一碰即付",
-      walkBody: "在自助咖啡站使用 Apple Pay、Google Pay、MobilePay 或银行卡一碰支付。",
+      walkBody: "在自助咖啡站使用 Apple Pay、MobilePay 或银行卡一碰支付。",
       lrKicker: "认识 Lumi",
       lrTitle: '亲切的 <span>Smart Café 东道主</span>',
       lrLead: "Lumi 以樱花粉或北欧松石绿风格迎接每位客人。随时轻触角落的 Lumi，用您的语言了解菜单。",
@@ -152,7 +152,7 @@
     },
     ar: {
       walkTitle: "لا حاجة لتطبيق — اقترب وادفع باللمس",
-      walkBody: "ادفع في الكشك عبر Apple Pay أو Google Pay أو MobilePay أو البطاقة.",
+      walkBody: "ادفع في الكشك عبر Apple Pay أو MobilePay أو البطاقة.",
       lrKicker: "تعرّف على Lumi",
       lrTitle: 'مضيفك الودود في <span>Smart Café</span>',
       lrLead: "يرحّب Lumi بكل ضيف بأسلوب ساكورا الوردي أو الفيروزي الشمالي. انقر على Lumi في الزاوية في أي وقت للسؤال عن القائمة بلغتك.",
