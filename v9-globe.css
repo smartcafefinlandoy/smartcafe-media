@@ -120,11 +120,15 @@
 }
 .scv9-canvas-wrap{
   position:relative;
-  min-height:360px;
-  aspect-ratio:1/1;
-  max-height:460px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-start;
+  gap:10px;
+  min-height:0;
   width:100%;
   margin:0 auto;
+  padding:12px 12px 14px;
   border-radius:24px;
   background:
     radial-gradient(circle at 50% 42%,rgba(255,166,201,0.16) 0%,transparent 42%),
@@ -146,13 +150,109 @@
   box-shadow:inset 0 0 48px rgba(0,201,210,.14),0 0 28px rgba(0,201,210,.14);
 }
 .scv9-canvas-wrap:active{cursor:grabbing}
+.scv9-crystal-stage{
+  position:relative;
+  z-index:1;
+  width:min(100%, 460px);
+  aspect-ratio:1/1;
+  margin:0 auto;
+  perspective:1100px;
+  transform-style:preserve-3d;
+}
+.scv9-crystal-tilt{
+  position:absolute;
+  inset:0;
+  transform-style:preserve-3d;
+  transform:rotateX(8deg) rotateY(0deg);
+  will-change:transform;
+}
+.scv9-crystal-coin{
+  position:absolute;
+  inset:5%;
+  transform-style:preserve-3d;
+}
+.scv9-crystal-face{
+  position:absolute;
+  inset:0;
+  border-radius:50%;
+  overflow:hidden;
+  transform-style:preserve-3d;
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
+  box-shadow:0 0 16px var(--scv9-g-aura),0 14px 28px rgba(0,0,0,.32);
+  background:transparent;
+}
+.scv9-crystal-face.is-front{transform:translateZ(9px)}
+.scv9-crystal-face.is-back{transform:rotateY(180deg) translateZ(9px)}
+.scv9-crystal-art{
+  position:absolute;
+  left:-8.4%;
+  top:-8.4%;
+  width:116.8%;
+  height:116.8%;
+  max-width:none;
+  object-fit:cover;
+  opacity:0;
+  transition:opacity 600ms ease;
+  pointer-events:none;
+  user-select:none;
+  -webkit-user-drag:none;
+  filter:none;
+}
+.scv9-crystal-art.is-on{opacity:1}
+.scv9-crystal-edge{
+  position:absolute;
+  inset:0;
+  border-radius:50%;
+  border:1px solid var(--scv9-g-rim);
+  box-shadow:0 0 8px var(--scv9-g-aura);
+  pointer-events:none;
+  transform:translateZ(var(--z,0px));
+  opacity:.72;
+}
+.scv9-crystal-sheen{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+  mix-blend-mode:screen;
+  opacity:0;
+  border-radius:50%;
+  transition:opacity 180ms ease;
+}
+.scv9-crystal-stage.is-tilting .scv9-crystal-sheen{opacity:.38}
+.scv9-crystal-snow{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:2;
+  pointer-events:none;
+}
+.scv9-crystal-stage.is-pulse::after{
+  content:"";
+  position:absolute;
+  inset:7%;
+  border-radius:50%;
+  border:2px solid var(--scv9-g-accent);
+  box-shadow:0 0 22px var(--scv9-g-aura);
+  animation:scv9OrbPulse .7s ease-out;
+  pointer-events:none;
+}
+@keyframes scv9OrbPulse{
+  from{transform:scale(.92);opacity:.9}
+  to{transform:scale(1.06);opacity:0}
+}
 @media(max-width:860px){
-  .scv9-canvas-wrap{min-height:310px;max-height:360px}
+  .scv9-crystal-stage{width:min(100%, 340px)}
 }
 .scv9-canvas-wrap canvas{display:block;width:100%;height:100%}
 .scv9-drag-hint{
-  position:absolute;
-  left:12px;bottom:12px;
+  position:relative;
+  z-index:3;
+  left:auto;bottom:auto;
+  align-self:center;
   padding:5px 11px;
   border-radius:999px;
   background:rgba(255,255,255,0.12);
@@ -165,8 +265,10 @@
   pointer-events:none;
 }
 .scv9-hud-badge{
-  position:absolute;
-  top:12px;left:12px;
+  position:relative;
+  z-index:3;
+  top:auto;left:auto;
+  align-self:center;
   padding:5px 11px;
   border-radius:999px;
   background:rgba(10,12,22,0.62);
@@ -244,6 +346,24 @@
   background:var(--scv9-g-accent);
   box-shadow:0 0 10px var(--scv9-g-accent);
 }
+.scv9-city-btn[data-kind="lapland"] .scv9-city-dot{
+  background:#FFC857;
+  box-shadow:0 0 10px #FFC857;
+}
+.scv9-city-btn.active .scv9-city-dot{
+  animation:scv9PillPulse 1.4s ease-out infinite;
+}
+@keyframes scv9PillPulse{
+  0%{box-shadow:0 0 0 0 var(--scv9-g-aura)}
+  100%{box-shadow:0 0 0 8px rgba(255,255,255,0)}
+}
+@media(max-width:420px){
+  .scv9-hud-badge,.scv9-drag-hint{max-width:calc(100% - 8px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+@media (prefers-reduced-motion:reduce){
+  .scv9-crystal-art,.scv9-crystal-sheen{transition:none}
+  .scv9-crystal-stage.is-pulse::after,.scv9-city-btn.active .scv9-city-dot{animation:none}
+}
 .scv9-globe-cta{
   display:inline-flex;align-items:center;justify-content:center;gap:8px;
   width:100%;padding:12px 16px;border-radius:999px;
@@ -256,7 +376,7 @@
 }
 .scv9-globe-cta:hover{filter:brightness(1.08);transform:translateY(-1px)}
 @media (prefers-reduced-motion:reduce){
-  .scv9-gtab,.scv9-city-btn,.scv9-globe-cta{transition:none}
+  .scv9-gtab,.scv9-city-btn,.scv9-globe-cta,.scv9-crystal-art{transition:none}
 }
 
 /* Finland aurora journey map */

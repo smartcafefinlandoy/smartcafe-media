@@ -1,4 +1,4 @@
-const CACHE = "smartcafe-v20261228-globe4-barista-ambience2";
+const CACHE = "smartcafe-v20261228-globe8-crystal";
 const SHELL = [
   "./",
   "./index.html",
@@ -34,6 +34,10 @@ const SHELL = [
   "./assets/foam-print-lumi-pink.webp",
   "./assets/smart-cafe-ambient.mp3",
   "./assets/finland-map-3d.webp",
+  "./assets/globe-crystal-turquoise.jpg",
+  "./assets/globe-crystal-pink.jpg",
+  "./assets/lower/lumi-mascot-cut.webp",
+  "./assets/lower/lumi-mascot-pink-cut.webp",
   "./assets/smart-cafe-logo-round.svg",
   "./assets/smart-cafe-logo-vector.svg",
   "./assets/smart-cafe-logo-mark-gradient.svg",
