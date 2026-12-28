@@ -152,6 +152,7 @@
 .scv9-canvas-wrap:active{cursor:grabbing}
 .scv9-crystal-stage{
   position:relative;
+  z-index:1;
   width:min(100%, 460px);
   aspect-ratio:1/1;
   margin:0 auto;
@@ -159,19 +160,38 @@
   transform-style:preserve-3d;
 }
 .scv9-crystal-tilt{
-  position:relative;
-  width:100%;
-  height:100%;
-  transform-style:preserve-3d;
-  transform:rotateX(4deg) rotateY(-6deg);
-  will-change:transform;
-}
-.scv9-crystal-art{
   position:absolute;
   inset:0;
-  width:100%;
-  height:100%;
-  object-fit:contain;
+  transform-style:preserve-3d;
+  transform:rotateX(8deg) rotateY(0deg);
+  will-change:transform;
+}
+.scv9-crystal-coin{
+  position:absolute;
+  inset:5%;
+  transform-style:preserve-3d;
+}
+.scv9-crystal-face{
+  position:absolute;
+  inset:0;
+  border-radius:50%;
+  overflow:hidden;
+  transform-style:preserve-3d;
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
+  box-shadow:0 0 16px var(--scv9-g-aura),0 14px 28px rgba(0,0,0,.32);
+  background:transparent;
+}
+.scv9-crystal-face.is-front{transform:translateZ(9px)}
+.scv9-crystal-face.is-back{transform:rotateY(180deg) translateZ(9px)}
+.scv9-crystal-art{
+  position:absolute;
+  left:-8.4%;
+  top:-8.4%;
+  width:116.8%;
+  height:116.8%;
+  max-width:none;
+  object-fit:cover;
   opacity:0;
   transition:opacity 600ms ease;
   pointer-events:none;
@@ -180,21 +200,36 @@
   filter:none;
 }
 .scv9-crystal-art.is-on{opacity:1}
-.scv9-crystal-sheen,
-.scv9-crystal-snow{
+.scv9-crystal-edge{
+  position:absolute;
+  inset:0;
+  border-radius:50%;
+  border:1px solid var(--scv9-g-rim);
+  box-shadow:0 0 8px var(--scv9-g-aura);
+  pointer-events:none;
+  transform:translateZ(var(--z,0px));
+  opacity:.72;
+}
+.scv9-crystal-sheen{
   position:absolute;
   inset:0;
   width:100%;
   height:100%;
   pointer-events:none;
-}
-.scv9-crystal-sheen{
   mix-blend-mode:screen;
   opacity:0;
   border-radius:50%;
   transition:opacity 180ms ease;
 }
-.scv9-crystal-stage.is-tilting .scv9-crystal-sheen{opacity:.42}
+.scv9-crystal-stage.is-tilting .scv9-crystal-sheen{opacity:.38}
+.scv9-crystal-snow{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:2;
+  pointer-events:none;
+}
 .scv9-crystal-stage.is-pulse::after{
   content:"";
   position:absolute;
@@ -215,6 +250,7 @@
 .scv9-canvas-wrap canvas{display:block;width:100%;height:100%}
 .scv9-drag-hint{
   position:relative;
+  z-index:3;
   left:auto;bottom:auto;
   align-self:center;
   padding:5px 11px;
@@ -230,6 +266,7 @@
 }
 .scv9-hud-badge{
   position:relative;
+  z-index:3;
   top:auto;left:auto;
   align-self:center;
   padding:5px 11px;

@@ -28,10 +28,16 @@
   ];
   var PILL_IDS = ["rovaniemi", "oulu", "tampere", "vantaa", "turku", "espoo", "helsinki"];
   var PRESET_TILT = {
-    finland: { rx: 4, ry: -6 },
-    nordics: { rx: 2, ry: -3 },
-    global:  { rx: -2, ry: 5 }
+    finland: { rx: 8, ry: 0 },
+    nordics: { rx: 5, ry: 0 },
+    global:  { rx: -4, ry: 0 }
   };
+  var DEG = Math.PI / 180;
+  var RAD = 180 / Math.PI;
+  var DRAG_GAIN = 0.007;
+  var AUTO_SPIN = 0.0032;
+  var INERTIA_DECAY = 0.92;
+  var INERTIA_STOP = 0.0002;
 
   function getLang(){
     var l = (document.documentElement.getAttribute("lang") || "").toLowerCase();
@@ -70,13 +76,26 @@
       '</div>' +
       '<div class="scv9-globe-grid">' +
         '<div class="scv9-canvas-wrap" id="scv9CanvasWrap">' +
+          '<canvas class="scv9-crystal-snow" id="scv9GlobeCanvas" aria-hidden="true"></canvas>' +
           '<div class="scv9-hud-badge" data-g="hud"></div>' +
           '<div class="scv9-crystal-stage" id="scv9CrystalStage">' +
             '<div class="scv9-crystal-tilt" id="scv9CrystalTilt">' +
-              '<img class="scv9-crystal-art" data-edition="turquoise" src="assets/globe-crystal-turquoise.jpg" alt="Smart Café frosted-crystal globe, Nordic Turquoise edition" width="1024" height="1024" decoding="async">' +
-              '<img class="scv9-crystal-art" data-edition="pink" src="assets/globe-crystal-pink.jpg" alt="Smart Café frosted-crystal globe, Sakura Pink edition" width="1024" height="1024" decoding="async">' +
-              '<div class="scv9-crystal-sheen" id="scv9CrystalSheen" aria-hidden="true"></div>' +
-              '<canvas class="scv9-crystal-snow" id="scv9GlobeCanvas" aria-hidden="true"></canvas>' +
+              '<div class="scv9-crystal-coin" id="scv9CrystalCoin">' +
+                '<div class="scv9-crystal-face is-front">' +
+                  '<img class="scv9-crystal-art" data-edition="turquoise" src="assets/globe-crystal-turquoise.jpg" alt="Smart Café frosted-crystal globe, Nordic Turquoise edition" width="1024" height="1024" decoding="async">' +
+                  '<img class="scv9-crystal-art" data-edition="pink" src="assets/globe-crystal-pink.jpg" alt="Smart Café frosted-crystal globe, Sakura Pink edition" width="1024" height="1024" decoding="async">' +
+                  '<div class="scv9-crystal-sheen" id="scv9CrystalSheen" aria-hidden="true"></div>' +
+                '</div>' +
+                '<div class="scv9-crystal-face is-back" aria-hidden="true">' +
+                  '<img class="scv9-crystal-art" data-edition="turquoise" src="assets/globe-crystal-turquoise.jpg" alt="" width="1024" height="1024" decoding="async">' +
+                  '<img class="scv9-crystal-art" data-edition="pink" src="assets/globe-crystal-pink.jpg" alt="" width="1024" height="1024" decoding="async">' +
+                '</div>' +
+                '<i class="scv9-crystal-edge" style="--z:-6px" aria-hidden="true"></i>' +
+                '<i class="scv9-crystal-edge" style="--z:-3px" aria-hidden="true"></i>' +
+                '<i class="scv9-crystal-edge" style="--z:0px" aria-hidden="true"></i>' +
+                '<i class="scv9-crystal-edge" style="--z:3px" aria-hidden="true"></i>' +
+                '<i class="scv9-crystal-edge" style="--z:6px" aria-hidden="true"></i>' +
+              '</div>' +
             '</div>' +
           '</div>' +
           '<div class="scv9-drag-hint" data-g="drag"></div>' +
@@ -115,14 +134,14 @@
 
     var selectedCity = CITIES[0];
     var activePreset = "finland";
-    var tiltX = PRESET_TILT.finland.rx;
-    var tiltY = PRESET_TILT.finland.ry;
-    var targetTiltX = tiltX;
-    var targetTiltY = tiltY;
+    var pitch = PRESET_TILT.finland.rx * DEG;
+    var yaw = PRESET_TILT.finland.ry * DEG;
+    var targetPitch = pitch;
     var sheenX = 50;
     var sheenY = 38;
+    var autoSpin = true;
     var dragging = false;
-    var lastX = 0, lastY = 0;
+    var lastX = 0, lastY = 0, velX = 0, velY = 0;
     var pulseTimer = 0;
     var flakes = [];
     var snowRaf = 0;
@@ -138,12 +157,14 @@
     }
 
     function applyTilt(){
-      tilt.style.transform = "rotateX(" + tiltX.toFixed(2) + "deg) rotateY(" + tiltY.toFixed(2) + "deg)";
+      var rx = pitch * RAD;
+      var ry = yaw * RAD;
+      tilt.style.transform = "rotateX(" + rx.toFixed(2) + "deg) rotateY(" + ry.toFixed(2) + "deg)";
+      sheenX = 50 + Math.sin(yaw) * 28;
+      sheenY = 42 - Math.sin(pitch) * 18;
       sheen.style.background =
         "radial-gradient(circle at " + sheenX.toFixed(1) + "% " + sheenY.toFixed(1) + "%, rgba(255,255,255,0.28), rgba(255,255,255,0.06) 28%, rgba(255,255,255,0) 58%)";
-      var live = dragging || Math.abs(tiltX - (PRESET_TILT[activePreset] || PRESET_TILT.finland).rx) > 0.35
-        || Math.abs(tiltY - (PRESET_TILT[activePreset] || PRESET_TILT.finland).ry) > 0.35;
-      stage.classList.toggle("is-tilting", live);
+      stage.classList.toggle("is-tilting", dragging || Math.abs(velX) > INERTIA_STOP || Math.abs(Math.cos(yaw)) < 0.92);
     }
 
     function pulseStage(){
@@ -167,7 +188,7 @@
         tabNord: fi ? "Pohjoismaat" : "Nordics",
         tabGlob: fi ? "Globaali visio" : "Global Vision",
         hud: fi ? "PILOTTI: UUSIMAA · 0 AVOINTA PISTETTÄ" : "PILOT: UUSIMAA · 0 OPEN LOCATIONS",
-        drag: fi ? "Liikuta tai kallista 3D-karttaa" : "Drag or tilt 3D crystal globe",
+        drag: fi ? "↻ Vedä pyörittääksesi 3D-kristallipalloa" : "↻ Drag to spin 3D crystal globe",
         stOpen: fi ? "Avoimia pisteitä nyt" : "Open locations yet",
         stPilot: fi ? "1. pilottialue, Suomi" : "1st pilot, Finland",
         stTarget: fi ? "Automaattiset Baristat" : "Self-Automated Baristas",
@@ -195,8 +216,8 @@
       if (tab) {
         activePreset = tab.getAttribute("data-preset");
         var pr = PRESET_TILT[activePreset] || PRESET_TILT.finland;
-        targetTiltX = pr.rx;
-        targetTiltY = pr.ry;
+        targetPitch = pr.rx * DEG;
+        autoSpin = true;
         wrap.querySelectorAll(".scv9-gtab").forEach(function(b){ b.classList.toggle("active", b === tab); });
       }
       var cbtn = e.target.closest("[data-city]");
@@ -207,57 +228,38 @@
       }
     });
 
-    function pointFromEvent(e){
-      var r = stage.getBoundingClientRect();
-      var x = ((e.clientX - r.left) / Math.max(1, r.width)) * 2 - 1;
-      var y = ((e.clientY - r.top) / Math.max(1, r.height)) * 2 - 1;
-      return {
-        x: Math.max(-1, Math.min(1, x)),
-        y: Math.max(-1, Math.min(1, y))
-      };
-    }
-    function tiltFromPoint(pt){
-      targetTiltY = pt.x * 10;
-      targetTiltX = -pt.y * 8;
-      sheenX = 50 + pt.x * 28;
-      sheenY = 42 + pt.y * 22;
-    }
-
+    /* Pointer drag with inertia — same gains as the previous circular 3D globe */
     cWrap.addEventListener("pointerdown", function(e){
       dragging = true;
+      autoSpin = false;
       lastX = e.clientX;
       lastY = e.clientY;
-      tiltFromPoint(pointFromEvent(e));
+      velX = 0;
+      velY = 0;
       cWrap.setPointerCapture && cWrap.setPointerCapture(e.pointerId);
     });
     window.addEventListener("pointermove", function(e){
-      if (!dragging) {
-        if (e.pointerType === "mouse" && cWrap.contains(e.target)) {
-          tiltFromPoint(pointFromEvent(e));
-        }
-        return;
-      }
+      if (!dragging) return;
+      var dx = e.clientX - lastX;
+      var dy = e.clientY - lastY;
       lastX = e.clientX;
       lastY = e.clientY;
-      tiltFromPoint(pointFromEvent(e));
+      velX = dx * DRAG_GAIN;
+      velY = dy * DRAG_GAIN;
+      yaw += velX;
+      pitch = Math.max(-72 * DEG, Math.min(75 * DEG, pitch + velY));
+      targetPitch = pitch;
     });
-    window.addEventListener("pointerup", function(){
+    function endDrag(){
+      if (!dragging) return;
       dragging = false;
-      var pr = PRESET_TILT[activePreset] || PRESET_TILT.finland;
-      targetTiltX = pr.rx;
-      targetTiltY = pr.ry;
-    });
-    cWrap.addEventListener("pointerleave", function(){
-      if (dragging) return;
-      var pr = PRESET_TILT[activePreset] || PRESET_TILT.finland;
-      targetTiltX = pr.rx;
-      targetTiltY = pr.ry;
-      sheenX = 50;
-      sheenY = 38;
-    });
+      autoSpin = !prefersReducedMotion();
+    }
+    window.addEventListener("pointerup", endDrag);
+    window.addEventListener("pointercancel", endDrag);
 
     function resizeSnow(){
-      var rect = stage.getBoundingClientRect();
+      var rect = cWrap.getBoundingClientRect();
       var dpr = Math.min(2, window.devicePixelRatio || 1);
       var w = Math.max(220, Math.round(rect.width));
       var h = Math.max(220, Math.round(rect.height));
@@ -310,8 +312,9 @@
       }
     }
     function snowVisible(){
-      var rc = stage.getBoundingClientRect();
-      return rc.bottom > -40 && rc.top < (window.innerHeight || 800) + 40 && rc.width > 0;
+      var rc = cWrap.getBoundingClientRect();
+      var vh = window.innerHeight || 800;
+      return rc.bottom > -160 && rc.top < vh + 160 && rc.width > 0;
     }
     function snowStep(t){
       snowRaf = 0;
@@ -329,8 +332,23 @@
           if (f.y - f.r * 3 > sz.h) flakes[i] = makeFlake(sz.w, sz.h, false);
         }
       }
-      tiltX += (targetTiltX - tiltX) * (reduce ? 1 : 0.12);
-      tiltY += (targetTiltY - tiltY) * (reduce ? 1 : 0.12);
+      var frames = reduce ? 1 : Math.max(0.5, Math.min(2.5, dt * 60));
+      if (!dragging) {
+        if (Math.abs(velX) > INERTIA_STOP || Math.abs(velY) > INERTIA_STOP) {
+          yaw += velX * frames;
+          pitch = Math.max(-72 * DEG, Math.min(75 * DEG, pitch + velY * frames));
+          targetPitch = pitch;
+          velX *= Math.pow(INERTIA_DECAY, frames);
+          velY *= Math.pow(INERTIA_DECAY, frames);
+        } else {
+          velX = 0;
+          velY = 0;
+          if (autoSpin && !reduce) yaw -= AUTO_SPIN * frames;
+          var restPitch = ((PRESET_TILT[activePreset] || PRESET_TILT.finland).rx) * DEG;
+          pitch += (restPitch - pitch) * (reduce ? 1 : 0.07 * frames);
+          targetPitch = restPitch;
+        }
+      }
       applyTilt();
       drawSnow(sz.w, sz.h);
       snowRaf = requestAnimationFrame(snowStep);
@@ -345,7 +363,7 @@
       new IntersectionObserver(function(entries){
         snowOn = entries[0].isIntersecting;
         if (snowOn) queueSnow();
-      }, { rootMargin: "80px" }).observe(stage);
+      }, { rootMargin: "160px" }).observe(cWrap);
     }
     document.addEventListener("visibilitychange", function(){ if (!document.hidden) queueSnow(); });
     window.addEventListener("scroll", function(){ if (snowVisible()) queueSnow(); }, { passive: true });
