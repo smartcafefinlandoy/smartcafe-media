@@ -167,11 +167,34 @@
     box.querySelector(".sc-analytics-accept").textContent = c.accept;
     box.querySelector(".sc-analytics-decline").textContent = c.decline;
     if (!existing) document.body.appendChild(box);
+    placeBanner(box);
+  }
+
+  function headerBottom() {
+    var header = document.querySelector(".site-header, .topbar, header");
+    if (!header) return 72;
+    var r = header.getBoundingClientRect();
+    return Math.max(0, Math.round(r.bottom));
+  }
+
+  function placeBanner(box) {
+    if (!box) return;
+    var top = headerBottom();
+    document.documentElement.style.setProperty("--sc-consent-top", top + "px");
+    document.documentElement.classList.add("sc-consent-visible");
+    var h = Math.ceil(box.getBoundingClientRect().height);
+    document.documentElement.style.setProperty("--sc-consent-space", (h + 16) + "px");
+  }
+
+  function clearBannerSpace() {
+    document.documentElement.classList.remove("sc-consent-visible");
+    document.documentElement.style.removeProperty("--sc-consent-space");
   }
 
   function hideBanner() {
     var box = document.getElementById("scAnalyticsConsent");
     if (box) box.remove();
+    clearBannerSpace();
   }
 
   document.addEventListener("click", function (e) {
@@ -254,4 +277,8 @@
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
+  window.addEventListener("resize", function () {
+    var box = document.getElementById("scAnalyticsConsent");
+    if (box) placeBanner(box);
+  });
 })();
