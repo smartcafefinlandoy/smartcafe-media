@@ -1,11 +1,24 @@
 /* Smart Café Finland Oy — Poincaré disk hyperbolic clock (€0, zero-dependency) */
 
 .sc-hc-section {
+  --sc-hc-accent: #ff6fa5;
+  --sc-hc-accent-rgb: 255, 111, 165;
+  --sc-hc-dark: #160a12;
+  --sc-hc-canvas-bg: #120b10;
+  --sc-hc-ink: #160a12;
   position: relative;
   z-index: 2;
   margin: 8px auto 28px;
   max-width: 100%;
   overflow-x: clip;
+}
+
+html[data-theme="turquoise"] .sc-hc-section {
+  --sc-hc-accent: #00c9d2;
+  --sc-hc-accent-rgb: 0, 201, 210;
+  --sc-hc-dark: #07161c;
+  --sc-hc-canvas-bg: #041014;
+  --sc-hc-ink: #07161c;
 }
 
 .sc-hc-shell {
@@ -25,7 +38,7 @@
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--sc-se-accent, #ff6fa5);
+  color: var(--sc-hc-accent);
 }
 
 .sc-hc-title {
@@ -55,7 +68,7 @@
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  background: #070b12;
+  background: var(--sc-hc-canvas-bg);
 }
 
 .sc-hc-eq {
@@ -98,16 +111,16 @@
 
 .sc-hc-pill-light {
   background: #f8fafc;
-  color: #0b0f17;
-  border: 1.5px solid rgba(0, 201, 210, 0.7);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35), 0 8px 18px rgba(0, 201, 210, 0.12);
+  color: var(--sc-hc-ink);
+  border: 1.5px solid rgba(var(--sc-hc-accent-rgb), 0.78);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35), 0 0 16px rgba(var(--sc-hc-accent-rgb), 0.28), 0 8px 18px rgba(var(--sc-hc-accent-rgb), 0.14);
 }
 
 .sc-hc-pill-dark {
-  background: #0b0f17;
+  background: var(--sc-hc-dark);
   color: #f8fafc;
-  border: 1.5px solid rgba(255, 111, 165, 0.7);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 8px 18px rgba(255, 111, 165, 0.12);
+  border: 1.5px solid rgba(var(--sc-hc-accent-rgb), 0.78);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 0 16px rgba(var(--sc-hc-accent-rgb), 0.28), 0 8px 18px rgba(var(--sc-hc-accent-rgb), 0.14);
 }
 
 .sc-hc-op {

@@ -8,9 +8,6 @@
   if (!host) return;
 
   var LIGHT = "#F8FAFC";
-  var DARK = "#0B0F17";
-  var PINK = "#FF6FA5";
-  var TURQ = "#00C9D2";
   var EDGE_R = Math.SQRT2 - 1;
   var HALF_D = Math.log((1 + EDGE_R) / (1 - EDGE_R));
   var TWO_PI = Math.PI * 2;
@@ -20,7 +17,7 @@
     en: {
       kicker: "Live Helsinki time",
       title: "Poincaré disk hyperbolic clock",
-      lead: "Ideal hyperbolic squares carry a clock in every tile. The Sakura second hand sweeps the disk while the camera travels one minute through the tiling.",
+      lead: "Ideal hyperbolic squares carry a clock in every tile. The glowing second hand sweeps the disk while the camera travels one minute through the tiling.",
       clock: "the clock",
       mirror: "in the mirror",
       always: "always",
@@ -29,7 +26,7 @@
     fi: {
       kicker: "Helsingin aika nyt",
       title: "Poincarén kiekon hyperbolinen kello",
-      lead: "Jokaisessa ideaalisessa hyperbolisessa ruudussa on kello. Sakuran sekuntiosoitin kiertää kiekkoa, ja kamera kulkee minuutin tessellaation läpi.",
+      lead: "Jokaisessa ideaalisessa hyperbolisessa ruudussa on kello. Hohtava sekuntiosoitin kiertää kiekkoa, ja kamera kulkee minuutin tessellaation läpi.",
       clock: "kello",
       mirror: "peilissä",
       always: "aina",
@@ -100,6 +97,43 @@
   function langCode() {
     var lang = (document.documentElement.lang || "en").toLowerCase();
     return lang.indexOf("fi") === 0 ? "fi" : "en";
+  }
+
+  function currentTheme() {
+    return document.documentElement.getAttribute("data-theme") === "turquoise" ? "turquoise" : "pink";
+  }
+
+  function palette() {
+    if (currentTheme() === "turquoise") {
+      return {
+        light: LIGHT,
+        dark: "#07161C",
+        inkOnLight: "#07161C",
+        inkOnDark: "#F4FFFE",
+        accent: "#00C9D2",
+        accentGlow: "rgba(0, 201, 210, 0.92)",
+        ringA: "#00C9D2",
+        ringB: "#FFFFFF",
+        ringC: "#9AF4F8",
+        canvasBg: "#041014",
+        strokeDark: "rgba(244, 255, 254, 0.3)",
+        strokeLight: "rgba(7, 22, 28, 0.28)"
+      };
+    }
+    return {
+      light: LIGHT,
+      dark: "#160A12",
+      inkOnLight: "#160A12",
+      inkOnDark: "#FFF7FB",
+      accent: "#FF6FA5",
+      accentGlow: "rgba(255, 111, 165, 0.92)",
+      ringA: "#FF6FA5",
+      ringB: "#FFFFFF",
+      ringC: "#FFD0E4",
+      canvasBg: "#120B10",
+      strokeDark: "rgba(255, 247, 251, 0.3)",
+      strokeLight: "rgba(22, 10, 18, 0.28)"
+    };
   }
 
   function copy() {
@@ -334,7 +368,8 @@
     var numeralR = HALF_D * 0.62;
     var hourAng = ((time.h % 12) + time.m / 60 + time.frac / 3600) / 12 * TWO_PI;
     var minAng = (time.m + time.frac / 60) / 60 * TWO_PI;
-    var ink = tile.dark ? LIGHT : DARK;
+    var colors = palette();
+    var ink = tile.dark ? colors.inkOnDark : colors.inkOnLight;
     var n;
 
     if (size * radius > 26) {
@@ -375,17 +410,18 @@
     var minuteFrac = time.frac / 60;
     var travel = reducedMotion ? 0 : minuteFrac * 4 * HALF_D;
     var a = C(Math.tanh(travel / 2), 0);
+    var colors = palette();
     var i;
     var e;
 
-    ctx.fillStyle = "#070b12";
+    ctx.fillStyle = colors.canvasBg;
     ctx.fillRect(0, 0, w, w);
 
     ctx.save();
     ctx.beginPath();
     ctx.arc(cx, cy, radius, 0, TWO_PI);
     ctx.clip();
-    ctx.fillStyle = DARK;
+    ctx.fillStyle = colors.dark;
     ctx.fillRect(0, 0, w, w);
 
     var drawn = [];
@@ -410,9 +446,9 @@
         drawPath(arc, a, cx, cy, radius, e === 0);
       }
       ctx.closePath();
-      ctx.fillStyle = item.tile.dark ? DARK : LIGHT;
+      ctx.fillStyle = item.tile.dark ? colors.dark : colors.light;
       ctx.fill();
-      ctx.strokeStyle = item.tile.dark ? "rgba(248,250,252,0.22)" : "rgba(11,15,23,0.22)";
+      ctx.strokeStyle = item.tile.dark ? colors.strokeDark : colors.strokeLight;
       ctx.lineWidth = 0.9;
       ctx.stroke();
     }
@@ -428,24 +464,24 @@
     ctx.beginPath();
     ctx.moveTo(cx - sx * radius, cy - sy * radius);
     ctx.lineTo(cx + sx * radius, cy + sy * radius);
-    ctx.strokeStyle = PINK;
+    ctx.strokeStyle = colors.accent;
     ctx.lineWidth = Math.max(1.6, w * 0.006);
     ctx.lineCap = "round";
-    ctx.shadowColor = "rgba(255,111,165,0.85)";
+    ctx.shadowColor = colors.accentGlow;
     ctx.shadowBlur = 10;
     ctx.stroke();
     ctx.shadowBlur = 0;
 
     ctx.beginPath();
     ctx.arc(cx, cy, Math.max(3.2, w * 0.012), 0, TWO_PI);
-    ctx.fillStyle = PINK;
+    ctx.fillStyle = colors.accent;
     ctx.fill();
     ctx.restore();
 
     var glow = ctx.createLinearGradient(cx - radius, cy - radius, cx + radius, cy + radius);
-    glow.addColorStop(0, TURQ);
-    glow.addColorStop(0.5, "#ffffff");
-    glow.addColorStop(1, PINK);
+    glow.addColorStop(0, colors.ringA);
+    glow.addColorStop(0.5, colors.ringB);
+    glow.addColorStop(1, colors.ringC);
     ctx.beginPath();
     ctx.arc(cx, cy, radius + 1.2, 0, TWO_PI);
     ctx.strokeStyle = glow;
@@ -523,10 +559,26 @@
   window.addEventListener("sc:langchange", function () {
     applyCopy();
   });
-  new MutationObserver(applyCopy).observe(document.documentElement, {
+  function syncTheme() {
+    host.setAttribute("data-hc-theme", currentTheme());
+    drawDisk(currentTime());
+  }
+
+  new MutationObserver(function () {
+    applyCopy();
+    syncTheme();
+  }).observe(document.documentElement, {
     attributes: true,
-    attributeFilter: ["lang"]
+    attributeFilter: ["lang", "data-theme"]
   });
+
+  document.addEventListener("click", function (e) {
+    if (e.target && e.target.closest && e.target.closest("[data-theme-set]")) {
+      window.setTimeout(syncTheme, 0);
+    }
+  });
+
+  syncTheme();
 
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(function (entries) {
