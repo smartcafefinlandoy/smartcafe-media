@@ -790,3 +790,41 @@ body.bag-drawer-open { overflow: hidden; }
   }
   .preorder .panel.tray { padding-right: 18px; }
 }
+
+
+/* SCTL-85: full Turquoise / Turkoosi theme label on mobile store header. */
+.theme-seg button[data-store-theme="turquoise"] { white-space: nowrap; }
+@media (max-width: 520px) {
+  .topbar { gap: 6px; padding-left: 8px; padding-right: 8px; }
+  .top-tools { gap: 4px; }
+  .theme-seg button { padding: 4px 6px; font-size: 10.5px; }
+}
+
+@media (max-width: 680px) {
+  .topbar { flex-wrap: nowrap; align-items: center; }
+  .top-tools { flex-wrap: nowrap; flex: 0 1 auto; min-width: 0; }
+  .top-tools .store-header-lumi,
+  .theme-seg button,
+  .cart-badge { padding-left: 6px; padding-right: 6px; }
+  .theme-seg { padding-left: 2px; padding-right: 2px; }
+}
+@media (max-width: 390px) {
+  .topbar { gap: 4px; }
+  .top-tools { gap: 3px; }
+  .theme-seg button { font-size: 10px; padding-left: 5px; padding-right: 5px; }
+  .cart-badge { font-size: 12px; }
+}
+
+@media (max-width: 380px) {
+  .topbar .brand img { width: 30px; height: 30px; }
+  .topbar .back { padding-left: 2px; padding-right: 2px; min-width: 18px; }
+  .top-tools { gap: 2px; }
+  .theme-seg button { font-size: 9.5px; padding-left: 4px; padding-right: 4px; }
+  .store-header-lumi { padding-left: 5px; padding-right: 5px; font-size: 11px; }
+  .cart-badge { padding-left: 6px; padding-right: 6px; font-size: 11px; }
+}
+
+@media (max-width: 380px) {
+  .topbar { flex-wrap: wrap; row-gap: 6px; }
+  .top-tools { flex-wrap: nowrap; margin-left: auto; }
+}
