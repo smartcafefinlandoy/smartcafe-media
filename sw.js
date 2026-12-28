@@ -1,4 +1,4 @@
-const CACHE = "smartcafe-v20261227-pr64";
+const CACHE = "smartcafe-v20261228-hc2";
 const SHELL = [
   "./",
   "./index.html",
@@ -7,6 +7,8 @@ const SHELL = [
   "./menu-customizer.js",
   "./sensory-experience.css",
   "./sensory-experience.js",
+  "./hyperbolic-clock.css",
+  "./hyperbolic-clock.js",
   "./logo-gradient.css",
   "./verse.css",
   "./showcase.css",
