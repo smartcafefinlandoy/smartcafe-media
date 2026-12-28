@@ -29,6 +29,10 @@
     [[114,-22],[129,-14],[142,-11],[153,-26],[149,-38],[136,-35],[115,-34],[114,-22]]
   ];
 
+  /* Dedicated Finland silhouette so the pilot region reads as luminous glass, not a coarse Nordic blob */
+  var FINLAND = [[20.55,60.12],[21.35,59.78],[22.85,59.74],[24.15,59.92],[25.55,60.18],[26.75,60.42],[27.95,60.52],[29.05,61.22],[30.12,62.62],[29.92,63.95],[29.28,64.62],[29.88,65.78],[29.12,66.22],[28.48,67.12],[28.05,68.52],[27.25,69.12],[25.55,69.42],[24.05,69.08],[22.75,68.52],[21.45,68.12],[20.85,66.62],[21.42,65.48],[20.95,64.08],[21.52,62.98],[20.95,61.78],[20.45,60.82],[20.55,60.12]];
+  var UUSIMAA = [[22.45,59.76],[23.55,59.70],[24.95,59.96],[26.15,60.24],[26.62,60.50],[25.75,60.78],[24.25,60.82],[22.95,60.42],[22.45,59.76]];
+
   /* Generate crisp surface dot-matrix points inside continent polygons */
   function pointInPoly(lon, lat, poly){
     var inside = false;
@@ -96,6 +100,37 @@
   }
   function getTheme(){
     return document.documentElement.getAttribute("data-theme") === "turquoise" ? "turquoise" : "pink";
+  }
+  function prefersReducedMotion(){
+    return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
+  function globePalette(turq){
+    if (turq) {
+      return {
+        oceanHi: "#0A3D4C", oceanMid: "#072B36", oceanDeep: "#041820",
+        rim: "#00C9D2", rimRgb: "0,201,210", coast: "#00E5EE",
+        land: "rgba(28,138,148,0.82)", landEdge: "rgba(0,229,238,0.78)",
+        finland: "rgba(120,242,246,0.78)", finlandCore: "rgba(232,255,254,0.46)",
+        uusimaa: "rgba(255,255,255,0.72)",
+        auroraA: "rgba(0,201,210,0.42)", auroraB: "rgba(125,249,255,0.34)", auroraC: "rgba(255,111,165,0.16)",
+        pin: "#00C9D2", pinHi: "#F2FFFF", pinRgb: "0,201,210",
+        arc: "rgba(0,201,210,0.78)", arcHi: "rgba(255,255,255,0.62)",
+        grid: "rgba(125,249,255,0.11)", star: "186,255,252",
+        labelBg: "rgba(4,24,32,0.86)", space: "#03141b"
+      };
+    }
+    return {
+      oceanHi: "#421532", oceanMid: "#2E0F23", oceanDeep: "#1A0814",
+      rim: "#FF6FA5", rimRgb: "255,111,165", coast: "#FFA6C9",
+      land: "rgba(148,52,92,0.84)", landEdge: "rgba(255,166,201,0.78)",
+      finland: "rgba(255,176,206,0.80)", finlandCore: "rgba(255,232,240,0.48)",
+      uusimaa: "rgba(255,255,255,0.72)",
+      auroraA: "rgba(255,111,165,0.44)", auroraB: "rgba(255,166,201,0.32)", auroraC: "rgba(0,201,210,0.12)",
+      pin: "#FF6FA5", pinHi: "#FFF0F6", pinRgb: "255,111,165",
+      arc: "rgba(255,166,201,0.82)", arcHi: "rgba(255,255,255,0.62)",
+      grid: "rgba(255,166,201,0.11)", star: "255,214,230",
+      labelBg: "rgba(26,8,20,0.86)", space: "#14060f"
+    };
   }
 
   function mountGlobe(host){
@@ -257,6 +292,90 @@
       return { x: cx + x0 * R, y: cy - y1 * R, z: z1 };
     }
 
+    function densifyPoly(poly, step){
+      var out = [];
+      for (var i = 0; i < poly.length; i++) {
+        var a = poly[i], b = poly[(i + 1) % poly.length];
+        var dlon = b[0] - a[0], dlat = b[1] - a[1];
+        if (dlon > 180) dlon -= 360;
+        if (dlon < -180) dlon += 360;
+        var n = Math.max(1, Math.ceil(Math.max(Math.abs(dlon), Math.abs(dlat)) / step));
+        for (var k = 0; k < n; k++) {
+          var t = k / n;
+          out.push([a[0] + dlon * t, a[1] + dlat * t]);
+        }
+      }
+      return out;
+    }
+    var DENSE_LAND = CONTINENTS.map(function(poly){ return densifyPoly(poly, 3.6); });
+    var DENSE_FINLAND = densifyPoly(FINLAND, 1.8);
+    var DENSE_UUSIMAA = densifyPoly(UUSIMAA, 1.2);
+    function lerpHorizon(a, b){
+      var t = a.z / ((a.z - b.z) || 1e-9);
+      t = Math.max(0, Math.min(1, t));
+      return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: 0 };
+    }
+    function visiblePoly(dens, R, cx, cy){
+      var proj = [];
+      for (var i = 0; i < dens.length; i++) proj.push(project(dens[i][0], dens[i][1], R, cx, cy));
+      var out = [];
+      var n = proj.length;
+      for (var j = 0; j < n; j++) {
+        var p = proj[j], q = proj[(j + 1) % n];
+        var pin = p.z >= 0, qin = q.z >= 0;
+        if (pin) out.push(p);
+        if (pin !== qin) out.push(lerpHorizon(p, q));
+      }
+      return out;
+    }
+    function traceVisiblePoly(pts, cx, cy, R){
+      if (!pts || pts.length < 3) return false;
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (var i = 1; i < pts.length; i++) {
+        var a = pts[i - 1], b = pts[i];
+        if (a.z <= 0.001 && b.z <= 0.001) {
+          var a0 = Math.atan2(a.y - cy, a.x - cx);
+          var a1 = Math.atan2(b.y - cy, b.x - cx);
+          var diff = a1 - a0;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          ctx.arc(cx, cy, R, a0, a1, diff < 0);
+        } else {
+          ctx.lineTo(b.x, b.y);
+        }
+      }
+      var first = pts[0], last = pts[pts.length - 1];
+      if (last.z <= 0.001 && first.z <= 0.001) {
+        var b0 = Math.atan2(last.y - cy, last.x - cx);
+        var b1 = Math.atan2(first.y - cy, first.x - cx);
+        var d2 = b1 - b0;
+        while (d2 > Math.PI) d2 -= Math.PI * 2;
+        while (d2 < -Math.PI) d2 += Math.PI * 2;
+        ctx.arc(cx, cy, R, b0, b1, d2 < 0);
+      }
+      ctx.closePath();
+      return true;
+    }
+    function fillLand(dens, R, cx, cy, fill, stroke, width, glow){
+      var pts = visiblePoly(dens, R, cx, cy);
+      if (!traceVisiblePoly(pts, cx, cy, R)) return;
+      ctx.fillStyle = fill;
+      ctx.fill();
+      if (glow) {
+        ctx.strokeStyle = glow;
+        ctx.lineWidth = (width || 1.2) + 5;
+        ctx.globalAlpha = 0.28;
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+      if (stroke) {
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = width || 1.2;
+        ctx.stroke();
+      }
+    }
+
     function drawOrbitRing(cx, cy, R, tiltX, tiltZ, phase, color, frontPass){
       var steps = 96;
       var rx = R * 1.24;
@@ -295,23 +414,62 @@
       }
     }
 
-    function drawArc(c1, c2, R, cx, cy, color){
+    function drawArc(c1, c2, R, cx, cy, color, hi, dashOff){
       var pts = [];
-      for (var t = 0; t <= 16; t++) {
-        var k = t / 16;
+      for (var t = 0; t <= 22; t++) {
+        var k = t / 22;
         var lon = c1.lon + (c2.lon - c1.lon) * k;
         var lat = c1.lat + (c2.lat - c1.lat) * k;
-        var lift = 1 + Math.sin(k * Math.PI) * 0.09;
+        var lift = 1 + Math.sin(k * Math.PI) * 0.11;
         var p = project(lon, lat, R * lift, cx, cy);
         if (p.z > 0.05) pts.push(p);
       }
       if (pts.length < 2) return;
+      ctx.save();
       ctx.beginPath();
       ctx.moveTo(pts[0].x, pts[0].y);
       for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 1.25;
+      ctx.strokeStyle = hi || color;
+      ctx.lineWidth = 3.2;
+      ctx.globalAlpha = 0.28;
       ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.setLineDash([2.4, 6.2]);
+      ctx.lineDashOffset = dashOff || 0;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.55;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawAuroraBands(cx, cy, R, t, pal, reduce){
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, R * 0.995, 0, Math.PI * 2);
+      ctx.clip();
+      var phase = reduce ? 8 : t * 0.018;
+      var bands = [
+        { lat: 67.5, amp: 2.4, color: pal.auroraA, w: 11 },
+        { lat: 70.2, amp: 1.8, color: pal.auroraB, w: 8 },
+        { lat: 64.8, amp: 2.1, color: pal.auroraC, w: 7 }
+      ];
+      for (var b = 0; b < bands.length; b++) {
+        ctx.beginPath();
+        var started = false;
+        for (var lon = -28; lon <= 48; lon += 2) {
+          var wobble = Math.sin((lon + phase + b * 18) * 0.16) * bands[b].amp;
+          var p = project(lon, bands[b].lat + wobble, R, cx, cy);
+          if (p.z > 0.04) {
+            if (!started) { ctx.moveTo(p.x, p.y); started = true; }
+            else ctx.lineTo(p.x, p.y);
+          } else started = false;
+        }
+        ctx.strokeStyle = bands[b].color;
+        ctx.lineWidth = bands[b].w;
+        ctx.lineCap = "round";
+        ctx.stroke();
+      }
+      ctx.restore();
     }
 
     function resize(){
@@ -344,20 +502,23 @@
         if (globeOnScreen) queueGlobe();
       }, { rootMargin: "80px" }).observe(canvas);
     }
-    document.addEventListener("visibilitychange", function(){ if (!document.hidden && globeOnScreen) queueGlobe(); });
+    document.addEventListener("visibilitychange", function(){ if (!document.hidden) queueGlobe(); });
+    window.addEventListener("scroll", function(){ if (globeVisible()) queueGlobe(); }, { passive: true });
+    window.addEventListener("resize", function(){ if (globeVisible()) queueGlobe(); }, { passive: true });
 
     function frame(t){
-      if (document.hidden || !globeOnScreen || !globeVisible()) { globeOnScreen = globeVisible() && !document.hidden; return; }
+      if (document.hidden || !globeVisible()) { globeOnScreen = false; return; }
+      globeOnScreen = true;
       var sz = resize();
       var w = sz.w, h = sz.h;
       var cx = w * 0.5, cy = h * 0.52;
       var turq = getTheme() === "turquoise";
-      var accent = turq ? "#00C9D2" : "#FF6BA9";
-      var accentRgb = turq ? "0,201,210" : "255,107,169";
-      var secRgb = turq ? "255,107,169" : "0,201,210";
+      var pal = globePalette(turq);
+      var reduce = prefersReducedMotion();
+      wrap.classList.toggle("scv9-turq", turq);
 
       if (!dragging) {
-        if (autoSpin) {
+        if (autoSpin && !reduce) {
           targetYaw -= 0.0032;
         }
         if (Math.abs(velX) > 0.0002 || Math.abs(velY) > 0.0002) {
@@ -374,44 +535,63 @@
       var R = Math.min(w, h) * 0.34 * zoom;
       ctx.clearRect(0, 0, w, h);
 
-      /* Subtle starfield */
-      for (var s = 0; s < 28; s++) {
+      var space = ctx.createRadialGradient(cx, cy * 0.9, R * 0.2, cx, cy, Math.max(w, h) * 0.72);
+      space.addColorStop(0, pal.oceanMid);
+      space.addColorStop(1, pal.space);
+      ctx.fillStyle = space;
+      ctx.fillRect(0, 0, w, h);
+
+      /* Soft starfield matching the Finland journey map */
+      for (var s = 0; s < 34; s++) {
         var sx = ((s * 97.3) % w);
         var sy = ((s * 61.7) % h);
-        ctx.fillStyle = "rgba(255,255,255," + (0.12 + 0.16 * Math.sin(t * 0.0018 + s)) + ")";
-        ctx.fillRect(sx, sy, 1.5, 1.5);
+        var twinkle = reduce ? 0.28 : (0.14 + 0.18 * Math.sin(t * 0.0018 + s));
+        ctx.fillStyle = "rgba(" + pal.star + "," + twinkle + ")";
+        ctx.beginPath();
+        ctx.arc(sx, sy, s % 5 === 0 ? 1.4 : 0.9, 0, Math.PI * 2);
+        ctx.fill();
       }
 
       /* Back half of 2 tilted orbital rings */
-      drawOrbitRing(cx, cy, R, 0.38, -0.32, t * 0.0008, "rgba(" + accentRgb + ",0.35)", false);
-      drawOrbitRing(cx, cy, R * 1.07, -0.45, 0.42, -t * 0.00055 + 2.1, "rgba(" + secRgb + ",0.28)", false);
+      var ringPhase = reduce ? 0.4 : t * 0.0008;
+      drawOrbitRing(cx, cy, R, 0.38, -0.32, ringPhase, "rgba(" + pal.rimRgb + ",0.38)", false);
+      drawOrbitRing(cx, cy, R * 1.07, -0.45, 0.42, reduce ? 2.1 : -t * 0.00055 + 2.1, "rgba(255,255,255,0.22)", false);
 
-      /* Atmospheric outer halo */
-      var halo = ctx.createRadialGradient(cx, cy, R * 0.82, cx, cy, R * 1.28);
-      halo.addColorStop(0, "rgba(" + accentRgb + ",0.22)");
-      halo.addColorStop(0.55, "rgba(" + accentRgb + ",0.08)");
+      /* Atmospheric outer halo / frosted rim */
+      var halo = ctx.createRadialGradient(cx, cy, R * 0.78, cx, cy, R * 1.34);
+      halo.addColorStop(0, "rgba(" + pal.rimRgb + ",0.28)");
+      halo.addColorStop(0.55, "rgba(" + pal.rimRgb + ",0.10)");
       halo.addColorStop(1, "rgba(0,0,0,0)");
       ctx.fillStyle = halo;
       ctx.beginPath();
-      ctx.arc(cx, cy, R * 1.28, 0, Math.PI * 2);
+      ctx.arc(cx, cy, R * 1.34, 0, Math.PI * 2);
       ctx.fill();
 
-      /* Globe sphere body */
-      var sph = ctx.createRadialGradient(cx - R * 0.32, cy - R * 0.32, R * 0.1, cx, cy, R);
-      sph.addColorStop(0, "#1c2240");
-      sph.addColorStop(0.58, "#0e1226");
-      sph.addColorStop(1, "#060812");
+      /* Luminous ocean sphere */
+      var sph = ctx.createRadialGradient(cx - R * 0.32, cy - R * 0.34, R * 0.08, cx, cy, R);
+      sph.addColorStop(0, pal.oceanHi);
+      sph.addColorStop(0.55, pal.oceanMid);
+      sph.addColorStop(1, pal.oceanDeep);
       ctx.fillStyle = sph;
       ctx.beginPath();
       ctx.arc(cx, cy, R, 0, Math.PI * 2);
       ctx.fill();
 
-      /* Graticule (lat/lon grid) */
       ctx.save();
       ctx.beginPath();
       ctx.arc(cx, cy, R, 0, Math.PI * 2);
       ctx.clip();
-      ctx.strokeStyle = "rgba(255,255,255,0.065)";
+
+      /* Soft ocean sheen */
+      var sheen = ctx.createRadialGradient(cx - R * 0.28, cy - R * 0.36, R * 0.05, cx, cy, R);
+      sheen.addColorStop(0, "rgba(255,255,255,0.16)");
+      sheen.addColorStop(0.35, "rgba(" + pal.rimRgb + ",0.08)");
+      sheen.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = sheen;
+      ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+
+      /* Graticule */
+      ctx.strokeStyle = pal.grid;
       ctx.lineWidth = 0.7;
       for (var glat = -60; glat <= 60; glat += 30) {
         ctx.beginPath();
@@ -436,56 +616,63 @@
         ctx.stroke();
       }
 
-      /* Landmass dot-matrix */
+      /* Filled luminous landmasses */
+      for (var ci = 0; ci < DENSE_LAND.length; ci++) {
+        fillLand(DENSE_LAND[ci], R, cx, cy, pal.land, pal.landEdge, ci === 0 ? 1.35 : 0.95, ci === 0 ? pal.coast : null);
+      }
+      fillLand(DENSE_FINLAND, R, cx, cy, pal.finland, pal.coast, 2.2, "#ffffff");
+      fillLand(DENSE_FINLAND, R, cx, cy, pal.finlandCore, "rgba(255,255,255,0.55)", 1.1, null);
+      fillLand(DENSE_UUSIMAA, R, cx, cy, pal.uusimaa, "#ffffff", 1.45, pal.rim);
+
+      /* Frosted land sparkle */
       for (var d = 0; d < LAND_DOTS.length; d++) {
         var ld = LAND_DOTS[d];
         var p = project(ld[0], ld[1], R, cx, cy);
-        if (p.z > 0.02) {
-          var alpha = 0.22 + p.z * 0.68;
+        if (p.z > 0.04) {
+          var alpha = 0.10 + p.z * 0.22;
           ctx.fillStyle = ld[2] === 1
-            ? "rgba(" + accentRgb + "," + Math.min(1, alpha + 0.18) + ")"
-            : "rgba(210,224,255," + (alpha * 0.72) + ")";
-          var rad = ld[2] === 1 ? 1.85 : 1.3;
+            ? "rgba(255,255,255," + Math.min(0.55, alpha + 0.16) + ")"
+            : "rgba(255,255,255," + (alpha * 0.7) + ")";
+          var rad = ld[2] === 1 ? 1.35 : 1.05;
           ctx.fillRect(p.x - rad * 0.5, p.y - rad * 0.5, rad, rad);
         }
       }
 
-      /* Crisp continent outlines */
-      for (var ci = 0; ci < CONTINENTS.length; ci++) {
-        var poly = CONTINENTS[ci];
-        ctx.beginPath();
-        var startedC = false;
-        for (var pi = 0; pi < poly.length; pi++) {
-          var cp = project(poly[pi][0], poly[pi][1], R, cx, cy);
-          if (cp.z > 0.02) {
-            if (!startedC) { ctx.moveTo(cp.x, cp.y); startedC = true; } else ctx.lineTo(cp.x, cp.y);
-          } else startedC = false;
-        }
-        ctx.strokeStyle = ci === 0 ? "rgba(" + accentRgb + ",0.88)" : "rgba(180,210,255,0.3)";
-        ctx.lineWidth = ci === 0 ? 1.4 : 0.85;
-        ctx.stroke();
-      }
+      drawAuroraBands(cx, cy, R, t, pal, reduce);
 
-      /* Geodesic arcs from Uusimaa to planned Finland cities */
+      /* Luminous route arcs from Uusimaa to planned cities */
+      var dashOff = reduce ? 0 : -(t * 0.018);
       var pilot = CITIES[0];
       for (var a = 1; a <= 5; a++) {
-        drawArc(pilot, CITIES[a], R, cx, cy, "rgba(" + secRgb + ",0.46)");
+        drawArc(pilot, CITIES[a], R, cx, cy, pal.arc, pal.arcHi, dashOff);
+      }
+      if (activePreset !== "finland") {
+        drawArc(pilot, CITIES[6], R, cx, cy, pal.arc, pal.arcHi, dashOff);
+      }
+      if (activePreset === "global") {
+        drawArc(pilot, CITIES[7], R, cx, cy, pal.arc, pal.arcHi, dashOff);
+        drawArc(pilot, CITIES[8], R, cx, cy, pal.arc, pal.arcHi, dashOff);
       }
       ctx.restore();
 
-      /* Sphere rim highlight */
+      /* Frosted-glass atmospheric rim */
       ctx.beginPath();
       ctx.arc(cx, cy, R, 0, Math.PI * 2);
-      ctx.strokeStyle = "rgba(" + accentRgb + ",0.46)";
-      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = "rgba(" + pal.rimRgb + ",0.72)";
+      ctx.lineWidth = 2.1;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx, cy, R + 3.2, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(255,255,255,0.22)";
+      ctx.lineWidth = 1.1;
       ctx.stroke();
 
       /* Front half of 2 tilted orbital rings */
-      drawOrbitRing(cx, cy, R, 0.38, -0.32, t * 0.0008, "rgba(" + accentRgb + ",0.72)", true);
-      drawOrbitRing(cx, cy, R * 1.07, -0.45, 0.42, -t * 0.00055 + 2.1, "rgba(" + secRgb + ",0.55)", true);
+      drawOrbitRing(cx, cy, R, 0.38, -0.32, ringPhase, "rgba(" + pal.rimRgb + ",0.78)", true);
+      drawOrbitRing(cx, cy, R * 1.07, -0.45, 0.42, reduce ? 2.1 : -t * 0.00055 + 2.1, "rgba(255,255,255,0.42)", true);
 
-      /* 3D City Beacons */
-      var pulse = (t * 0.0016) % 1;
+      /* Glowing radial halo pins */
+      var pulse = reduce ? 0.35 : ((t * 0.0016) % 1);
       var fi = getLang() === "fi";
       for (var k = CITIES.length - 1; k >= 0; k--) {
         var city = CITIES[k];
@@ -494,30 +681,44 @@
         if (bp.z <= 0.06) continue;
         var isPilot = city.kind === "pilot";
         var isSel = city.id === selectedCity.id;
+        var haloR = isPilot ? 18 : 11;
 
-        if (isPilot || isSel) {
+        var orb = ctx.createRadialGradient(bp.x, bp.y, 0, bp.x, bp.y, haloR);
+        orb.addColorStop(0, pal.pinHi);
+        orb.addColorStop(0.28, pal.pin);
+        orb.addColorStop(1, "rgba(" + pal.pinRgb + ",0)");
+        ctx.fillStyle = orb;
+        ctx.beginPath();
+        ctx.arc(bp.x, bp.y, haloR, 0, Math.PI * 2);
+        ctx.fill();
+
+        if ((isPilot || isSel) && !reduce) {
           ctx.beginPath();
           ctx.arc(bp.x, bp.y, 6 + pulse * 18, 0, Math.PI * 2);
-          ctx.strokeStyle = "rgba(" + accentRgb + "," + ((1 - pulse) * 0.85) + ")";
+          ctx.strokeStyle = "rgba(" + pal.rimRgb + "," + ((1 - pulse) * 0.85) + ")";
           ctx.lineWidth = 1.8;
           ctx.stroke();
 
           ctx.beginPath();
           ctx.arc(bp.x, bp.y, 4 + ((pulse + 0.5) % 1) * 14, 0, Math.PI * 2);
-          ctx.strokeStyle = "rgba(" + accentRgb + "," + ((1 - ((pulse + 0.5) % 1)) * 0.6) + ")";
+          ctx.strokeStyle = "rgba(" + pal.rimRgb + "," + ((1 - ((pulse + 0.5) % 1)) * 0.6) + ")";
           ctx.lineWidth = 1.2;
           ctx.stroke();
         }
 
         ctx.beginPath();
-        ctx.arc(bp.x, bp.y, isPilot ? 5 : 3.2, 0, Math.PI * 2);
-        ctx.fillStyle = isPilot ? accent : "#8AF3F7";
-        ctx.shadowColor = isPilot ? accent : "#00C9D2";
-        ctx.shadowBlur = isPilot ? 14 : 7;
+        ctx.arc(bp.x, bp.y, isPilot ? 5.2 : 3.4, 0, Math.PI * 2);
+        ctx.fillStyle = pal.pinHi;
         ctx.fill();
-        ctx.shadowBlur = 0;
+        ctx.beginPath();
+        ctx.arc(bp.x, bp.y, isPilot ? 3.3 : 2.2, 0, Math.PI * 2);
+        ctx.fillStyle = pal.pin;
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(bp.x - 1.1, bp.y - 1.2, isPilot ? 1.3 : 0.9, 0, Math.PI * 2);
+        ctx.fillStyle = "#fff";
+        ctx.fill();
 
-        /* Crisp floating callout label for Pilot and selected/major cities */
         if (isPilot || isSel) {
           var label = isPilot
             ? (fi ? "Uusimaa · 1. Pilotti" : "Uusimaa · First Pilot")
@@ -527,14 +728,14 @@
           var lx = bp.x + 10;
           var ly = bp.y - (isPilot ? 16 : 6);
           if (lx + tw + 14 > w) lx = bp.x - tw - 20;
-          ctx.fillStyle = isPilot ? "rgba(12,13,24,0.88)" : "rgba(10,12,22,0.74)";
-          ctx.strokeStyle = isPilot ? accent : "rgba(255,255,255,0.22)";
+          ctx.fillStyle = pal.labelBg;
+          ctx.strokeStyle = isPilot ? pal.rim : "rgba(255,255,255,0.28)";
           ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.roundRect(lx, ly - 10, tw + 12, 19, 9);
           ctx.fill();
           ctx.stroke();
-          ctx.fillStyle = isPilot ? "#fff" : "rgba(240,244,255,0.9)";
+          ctx.fillStyle = isPilot ? "#fff" : "rgba(240,244,255,0.92)";
           ctx.fillText(label, lx + 6, ly + 3);
         }
       }
@@ -553,6 +754,7 @@
     });
 
     renderCopy();
+    resize();
     queueGlobe();
   }
 
