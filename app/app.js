@@ -406,7 +406,9 @@ function switchTab(tab) {
   document.querySelectorAll(".nav-btn").forEach((b) => {
     b.classList.toggle("active", b.dataset.tab === tab);
   });
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  var scroller = document.querySelector(".app-scroll");
+  if (scroller) scroller.scrollTo({ top: 0, behavior: "smooth" });
+  else window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 const prefersReducedMotion = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -885,3 +887,23 @@ window.addEventListener("sc:langchange", (ev) => {
   }
 });
 document.addEventListener("DOMContentLoaded", init);
+
+
+/* SCTL-85: move page content into .app-scroll so the bottom dock never overlays cards. */
+(function splitAppScroll() {
+  var shell = document.querySelector(".app-shell");
+  var nav = shell && shell.querySelector(".bottom-nav");
+  if (!shell || !nav || shell.querySelector(".app-scroll")) return;
+  var scroller = document.createElement("div");
+  scroller.className = "app-scroll";
+  while (shell.firstChild && shell.firstChild !== nav) {
+    scroller.appendChild(shell.firstChild);
+  }
+  shell.insertBefore(scroller, nav);
+  document.documentElement.classList.add("sc-app-split");
+  var fab = document.getElementById("lumiFab");
+  if (fab && fab.parentElement === scroller) {
+    shell.appendChild(fab);
+    shell.appendChild(nav);
+  }
+})();

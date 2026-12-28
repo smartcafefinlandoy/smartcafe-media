@@ -1620,3 +1620,86 @@ body > .app-shell {
   position: relative;
   z-index: 2;
 }
+
+
+/* SCTL-85 (2026-12-28): lip-sync host set position:relative and dropped #lumiFab into the story flow.
+   Restore the floating launcher on 769px+ and keep it hidden on <=768px, where the bottom-nav Lumi tab opens Lumi. */
+#lumiFab.lumi-fab,
+#lumiFab.sc-lumi-lipsync-host {
+  position: fixed !important;
+  left: auto !important;
+  right: 12px !important;
+  bottom: calc(82px + var(--safe-bottom)) !important;
+  z-index: 50;
+}
+@media (max-width: 768px) {
+  #lumiFab,
+  #lumiFab.lumi-fab,
+  #lumiFab.sc-lumi-lipsync-host {
+    display: none !important;
+  }
+}
+@media (min-width: 769px) and (max-width: 1359px) {
+  #our-story .scmc-story-card,
+  #view-home .scmc-story-card {
+    padding-right: 148px;
+  }
+}
+
+/* SCTL-85: Sakura Pink hero — remove leftover turquoise wash behind the paper hot cup. */
+html[data-theme="pink"] .hero-card {
+  background:
+    radial-gradient(circle at 86% 18%, rgba(255, 158, 197, 0.28), transparent 46%),
+    radial-gradient(circle at 12% 84%, rgba(255, 111, 165, 0.30), transparent 52%),
+    var(--glass);
+}
+html[data-theme="pink"] .chip:not(.pink) {
+  border-color: rgba(255, 111, 165, 0.45);
+  background: rgba(255, 111, 165, 0.14);
+  color: #FFD5E5;
+}
+
+/* SCTL-85: /app/ bottom dock sits in normal flow under a dedicated scroller, so it never covers cards or language chips. */
+html.sc-app-split,
+html.sc-app-split body {
+  height: 100%;
+  overflow: hidden;
+}
+html.sc-app-split body {
+  height: 100dvh;
+}
+html.sc-app-split .app-shell {
+  height: 100dvh;
+  max-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-bottom: 0;
+}
+html.sc-app-split .app-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 12px;
+}
+html.sc-app-split .bottom-nav {
+  position: relative;
+  left: auto;
+  right: auto;
+  bottom: auto;
+  transform: none;
+  margin: 8px auto calc(10px + var(--safe-bottom));
+  flex: 0 0 auto;
+}
+
+@media (min-width: 769px) and (max-width: 1359px) {
+  #view-home,
+  #view-menu,
+  #view-store,
+  #view-club,
+  #view-barista {
+    padding-right: 140px;
+  }
+}

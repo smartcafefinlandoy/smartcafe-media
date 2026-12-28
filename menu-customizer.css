@@ -952,3 +952,13 @@ html[data-theme="turquoise"] .scmc-story-headline em {
   background: rgba(18, 10, 22, 0.78);
   border-color: rgba(244, 114, 182, 0.72);
 }
+
+
+/* SCTL-85 (2026-12-28): Sakura Pink "Our story" panel stays dark spatial pink, not teal. */
+html[data-theme="pink"] .scmc-story-card {
+  background:
+    radial-gradient(ellipse 60% 50% at 88% 18%, rgba(255, 111, 165, 0.18), transparent 68%),
+    radial-gradient(ellipse 55% 48% at 12% 85%, rgba(255, 143, 184, 0.16), transparent 68%),
+    linear-gradient(180deg, #1c0814 0%, #10040c 100%);
+  border-color: rgba(255, 148, 190, 0.28);
+}

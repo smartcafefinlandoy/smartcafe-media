@@ -62,3 +62,14 @@ html[data-theme="pink"] .sc-analytics-accept {
   background: transparent;
   border: 1px solid rgba(255, 255, 255, 0.35);
 }
+
+
+/* SCTL-85 (2026-12-28): keep the first-visit consent banner below the header, and reserve space so it does not cover hero copy. */
+.sc-analytics-consent {
+  top: calc(var(--sc-consent-top, 84px) + 8px);
+}
+html.sc-consent-visible .app-scroll,
+html.sc-consent-visible body > main,
+html.sc-consent-visible .store-scroll {
+  padding-top: var(--sc-consent-space, 0px);
+}

@@ -1303,3 +1303,47 @@
   else syncStoreCorner();
   new MutationObserver(syncStoreCorner).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "lang"] });
 })();
+
+
+/* SCTL-85: on mobile, keep the sticky checkout below the scrolling content so it cannot cover language-card copy. */
+(function splitStoreScroll() {
+  function apply() {
+    var mobile = window.matchMedia("(max-width: 768px)").matches;
+    var existing = document.querySelector(".store-scroll");
+    if (!mobile) {
+      document.documentElement.classList.remove("sc-store-split");
+      return;
+    }
+    if (!existing) {
+      var main = document.getElementById("main");
+      var bar = document.getElementById("storeStickyBar");
+      if (!main || !bar) return;
+      var scroller = document.createElement("div");
+      scroller.className = "store-scroll";
+      var node = main;
+      var moving = [];
+      while (node && node !== bar) {
+        moving.push(node);
+        node = node.nextSibling;
+      }
+      moving.forEach(function (n) { scroller.appendChild(n); });
+      var footer = document.querySelector("body > footer.foot");
+      if (footer) scroller.appendChild(footer);
+      document.body.insertBefore(scroller, bar);
+    }
+    document.documentElement.classList.add("sc-store-split");
+  }
+  apply();
+  window.addEventListener("resize", apply);
+})();
+
+(function storeThemeLabel() {
+  function sync() {
+    var btn = document.querySelector('[data-store-theme="turquoise"]');
+    if (!btn) return;
+    var lang = document.documentElement.lang || "en";
+    btn.textContent = lang.indexOf("fi") === 0 ? "Turkoosi" : "Turquoise";
+  }
+  sync();
+  document.addEventListener("click", function () { setTimeout(sync, 0); });
+})();
