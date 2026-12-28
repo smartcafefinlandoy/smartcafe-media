@@ -1,4 +1,4 @@
-/* Smart Café Interactive Signature Drink Menu, Customizer & Editorial Story (€0 in-house)
+/* Smart Café Interactive Signature Drink Menu, Customizer & Editorial Story
    Per-drink dynamic accent re-theming, Make it yours customizer, colour-coded grid with + quick-add,
    instant thumbnail switcher + checkmark cards, sticky mobile bottom bar on /app/, dark editorial Our Story. */
 (function () {

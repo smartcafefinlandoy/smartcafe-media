@@ -2,7 +2,7 @@
    Smart Café Finland Oy — Unified 24/7 Digiklinikka-Style Lumi Digital Concierge
    + Real-Time Synchronized Lip-Sync Mouth Overlay (Turquoise & Pink Lumi)
    Mounts directly inside existing Lumi panels (.ll-card on / & /store/, .lf-card on /app/)
-   100% textContent-only DOM, €0 client-side brain, Gate G4 compliant (info@smartcafe.fi)
+   100% textContent-only DOM, client-side brain, Gate G4 compliant (info@smartcafe.fi)
    ========================================================================== */
 (function () {
   "use strict";
