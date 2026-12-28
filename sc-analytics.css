@@ -73,3 +73,11 @@ html.sc-consent-visible body > main,
 html.sc-consent-visible .store-scroll {
   padding-top: var(--sc-consent-space, 0px);
 }
+
+/* SCTL-86 (2026-12-28): on /app/ the top bar sits inside .app-scroll, so padding-top on the scroller pushed the header down and left the fixed consent banner over the status pill and hero. Keep the header in place and reserve the banner space below it instead. */
+html.sc-consent-visible .app-scroll {
+  padding-top: 0;
+}
+html.sc-consent-visible .app-scroll > .topbar + .status-pill {
+  margin-top: var(--sc-consent-space, 0px);
+}

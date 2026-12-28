@@ -277,9 +277,8 @@
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
-})();
-
   window.addEventListener("resize", function () {
     var box = document.getElementById("scAnalyticsConsent");
     if (box) placeBanner(box);
   });
+})();
