@@ -1,4 +1,4 @@
-const CACHE = "smartcafe-v20261228-globe4-hc2";
+const CACHE = "smartcafe-v20261228-globe4-barista-ambience2";
 const SHELL = [
   "./",
   "./index.html",
@@ -18,7 +18,7 @@ const SHELL = [
   "./v9-lumi.css",
   "./app.js",
   "./verse.js",
-  "./showcase.js?v=20261227p61",
+  "./showcase.js?v=20261228bp",
   "./v9-globe.js",
   "./v9-lumi.js",
   "./lumi-brain.js",
