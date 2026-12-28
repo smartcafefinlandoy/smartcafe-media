@@ -150,6 +150,30 @@
   .scv9-canvas-wrap{min-height:310px;max-height:360px}
 }
 .scv9-canvas-wrap canvas{display:block;width:100%;height:100%}
+.scv9-journey-copy{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:3px;
+  margin:0 0 12px;
+  text-align:center;
+  pointer-events:none;
+}
+.scv9-journey-sub{
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.16em;
+  color:var(--scv9-g-soft);
+  white-space:nowrap;
+}
+.scv9-journey-tag{
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.14em;
+  color:rgba(255,255,255,.88);
+  white-space:nowrap;
+}
 .scv9-drag-hint{
   position:absolute;
   left:12px;bottom:12px;
@@ -243,6 +267,16 @@
 .scv9-city-btn[data-kind="pilot"] .scv9-city-dot{
   background:var(--scv9-g-accent);
   box-shadow:0 0 10px var(--scv9-g-accent);
+}
+.scv9-city-btn[data-kind="lapland"] .scv9-city-dot{
+  background:#FFC857;
+  box-shadow:0 0 10px #FFC857;
+}
+@media(max-width:420px){
+  .scv9-journey-copy{margin-bottom:10px}
+  .scv9-journey-sub{font-size:10px;letter-spacing:.12em}
+  .scv9-journey-tag{font-size:9px;letter-spacing:.1em}
+  .scv9-hud-badge{max-width:calc(100% - 24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
 .scv9-globe-cta{
   display:inline-flex;align-items:center;justify-content:center;gap:8px;
