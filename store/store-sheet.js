@@ -1,4 +1,4 @@
-/* Smart Café Store — Homepage-Style Drag-to-Explore Carousel + Interactive S/M/L Box Selector (€0 in-house)
+/* Smart Café Store — Homepage-Style Drag-to-Explore Carousel + Interactive S/M/L Box Selector
    Keeps all 6 live Stripe Payment Links 1-to-1 with STRIPE_CATALOG_LIVE.json,
    100% still grounded pouches & boxes, zero artificial motion, EN & FI parity, Turq & Pink themes. */
 (function () {

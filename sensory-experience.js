@@ -1,4 +1,4 @@
-/* Smart Café Sensory Day-to-Night Experience (€0 in-house)
+/* Smart Café Sensory Day-to-Night Experience
    1. Scroll-triggered day-to-night lighting transition + live clock (full 24-hour cycle, 00:00 -> 24:00)
    2. Subtle ambient light over 100% still, grounded canonical cups
    3. Interactive tap-to-view menu (#sc-tap-menu)
