@@ -1,6 +1,6 @@
 /* Smart Café App — Coffee Store / Shop tab.
    Worldwide multi-size 100% matte-black coffee collection + pre-order reservations.
-   Static, no external calls. Prices are never invented: shown as "Price confirmed on pre-order". */
+   Static, no external calls. Bag prices match the live store catalog. */
 (function () {
   "use strict";
 
@@ -34,7 +34,7 @@
 
   var PRODUCTS = [
     {
-      id: "metallic-duo-edition-250g", flagship: true, accent: "duo",
+      id: "metallic-duo-edition-250g", priceCents: 1390, flagship: true, accent: "duo",
       img: "assets/store/bag-metallic-duo-edition-250g.webp", weight: "250 g",
       name: { en: "Metallic Duo Edition — 250 g", fi: "Metallic Duo Edition — 250 g" },
       badge: { en: "Flagship · 250 g", fi: "Lippulaiva · 250 g" },
@@ -45,7 +45,7 @@
       }
     },
     {
-      id: "nordic-turquoise-250g", accent: "turq",
+      id: "nordic-turquoise-250g", priceCents: 1290, accent: "turq",
       img: "assets/store/bag-metallic-turquoise-250g.webp", weight: "250 g",
       name: { en: "Nordic Turquoise — 250 g", fi: "Nordic Turquoise — 250 g" },
       badge: { en: "Signature · 250 g", fi: "Signature · 250 g" },
@@ -56,7 +56,7 @@
       }
     },
     {
-      id: "sakura-pink-250g", accent: "pink",
+      id: "sakura-pink-250g", priceCents: 1290, accent: "pink",
       img: "assets/store/bag-metallic-pink-250g.webp", weight: "250 g",
       name: { en: "Sakura Pink — 250 g", fi: "Sakura Pink — 250 g" },
       badge: { en: "Gift edition · 250 g", fi: "Lahjaerä · 250 g" },
@@ -67,7 +67,7 @@
       }
     },
     {
-      id: "lumi-duo-reserve-500g", accent: "duo",
+      id: "lumi-duo-reserve-500g", priceCents: 1490, accent: "duo",
       img: "assets/store/bag-metallic-duo-500g.webp", weight: "500 g",
       name: { en: "Lumi Duo Reserve — 500 g", fi: "Lumi Duo Reserve — 500 g" },
       badge: { en: "Home & gifts · 500 g", fi: "Koti & lahjat · 500 g" },
@@ -78,7 +78,7 @@
       }
     },
     {
-      id: "office-blend-1kg", accent: "duo",
+      id: "office-blend-1kg", priceCents: 3490, accent: "duo",
       img: "assets/store/bag-office-blend-1kg.webp", weight: "1 kg",
       name: { en: "Office Blend — 1 kg", fi: "Office Blend — 1 kg" },
       badge: { en: "Offices & B2B · 1 kg", fi: "Toimistot & B2B · 1 kg" },
@@ -91,7 +91,7 @@
   ];
 
   var BUNDLE = {
-    id: "nordic-trio-discovery-box", accent: "duo",
+    id: "nordic-trio-discovery-box", priceCents: 3490, accent: "duo",
     imgs: ["assets/store/bag-metallic-duo-edition-250g.webp", "assets/store/bag-metallic-turquoise-250g.webp", "assets/store/bag-metallic-pink-250g.webp"],
     weight: "3 × 250 g",
     name: { en: "The Nordic Trio Discovery Box", fi: "Nordic Trio -tutustumislaatikko" },
@@ -129,7 +129,7 @@
   var T = {
     en: {
       lead: "Five 100% matte-black coffee pouches in 250 g, 500 g and 1 kg, plus The Nordic Trio Discovery Box. Choose whole bean or filter ground and reserve with a no-obligation pre-order — shipped from Finland to the world.",
-      price: "Price confirmed on pre-order",
+      price: "",
       vatChip: "13.5% VAT",
       vatExport: "0% Finnish VAT · Tax-Free Export",
       vatExportShort: "0% Finnish VAT · Tax-Free Export",
@@ -156,7 +156,7 @@
       boxGroup: "Choose shipping box size", boxSelected: "Selected", boxTap: "Tap to choose",
       boxAdd: "Add selected box to pre-order", boxAdded: "Added to pre-order",
       boxItem: "Matte-Black Shipping Box", boxLine: "Shipping box", boxChange: "Change box size", boxRemove: "Remove",
-      boxPrice: "Price confirmed on pre-order",
+      boxPrice: "",
       brewEyebrow: "Scan & Brew with Live Lumi",
       brewTitle: "Every box connects to Face-to-Face Lumi",
       brewText: "Scan the code on your Smart Café box and Lumi greets you face to face, guiding you step by step to brew your coffee — hot in a paper cup or iced in a clear cup, in English or Finnish.",
@@ -207,7 +207,7 @@
     },
     fi: {
       lead: "Viisi 100 % mattamustaa kahvipussia koossa 250 g, 500 g ja 1 kg sekä Nordic Trio -tutustumislaatikko. Valitse kokopapu tai suodatinjauhatus ja tee sitoumukseton ennakkotilausvaraus — toimitamme Suomesta koko maailmaan.",
-      price: "Hinta vahvistetaan ennakkotilauksessa",
+      price: "",
       vatChip: "ALV 13,5 %",
       vatExport: "ALV 0 % · Veroton vienti EU:n ulkopuolelle",
       vatExportShort: "ALV 0 % · Veroton vienti EU:n ulkopuolelle",
@@ -234,7 +234,7 @@
       boxGroup: "Valitse lähetyslaatikon koko", boxSelected: "Valittu", boxTap: "Napauta valitaksesi",
       boxAdd: "Lisää valittu laatikko ennakkotilaukseen", boxAdded: "Lisätty ennakkotilaukseen",
       boxItem: "Mattamusta lähetyslaatikko", boxLine: "Lähetyslaatikko", boxChange: "Vaihda laatikon koko", boxRemove: "Poista",
-      boxPrice: "Hinta vahvistetaan ennakkotilauksessa",
+      boxPrice: "",
       brewEyebrow: "Skannaa ja valmista Live Lumin kanssa",
       brewTitle: "Jokainen laatikko yhdistää sinut kasvokkain Lumiin",
       brewText: "Skannaa Smart Café -laatikon koodi, niin Lumi tervehtii sinua kasvokkain ja opastaa kahvin valmistuksessa vaihe vaiheelta — kuumana kartonkikupissa tai jäillä kirkkaassa kupissa, suomeksi tai englanniksi.",
@@ -303,6 +303,11 @@
   var SC_G = window.SC_I18N_GLOBAL;
   if (SC_G) SC_G.extendStoreI18n(T, GRINDS);
   function t(k) { return (T[lang] && T[lang][k]) || T.en[k] || k; }
+  function money(cents) {
+    var euros = (Number(cents) / 100).toFixed(2);
+    return lang === "fi" ? euros.replace(".", ",") + " €" : "€" + euros;
+  }
+  function priceText(p) { return money(p && p.priceCents); }
   function L(o) { return (o && (o[lang] !== undefined ? o[lang] : o.en)) || ""; }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function find(id) { for (var i = 0; i < ALL.length; i++) if (ALL[i].id === id) return ALL[i]; return null; }
@@ -445,7 +450,7 @@
     return '<div class="tray-box" id="trayShipBox">' +
       '<div class="tray-box-head"><span class="tray-box-kicker">' + esc(t("boxLine")) + '</span>' +
         '<button type="button" class="tray-rm" data-box-rm="1" aria-label="' + esc(t("boxRemove")) + '">×</button></div>' +
-      '<span class="tray-name tray-box-name">' + esc(boxItemName(shipBox.size)) + '<small>× ' + shipBox.qty + ' · ' + esc(t("boxPrice")) + '</small></span>' +
+      '<span class="tray-name tray-box-name">' + esc(boxItemName(shipBox.size)) + '<small>× ' + shipBox.qty + '</small></span>' +
       '<div class="tray-box-change"><span class="tray-box-change-label" id="trayBoxChangeLabel">' + esc(t("boxChange")) + '</span>' +
         '<div class="tray-box-sizes" role="radiogroup" aria-labelledby="trayBoxChangeLabel">' +
           BOX_ORDER.map(function (s) {
@@ -572,7 +577,7 @@
       '<div class="shop-body">' +
         '<div class="badge-row"><span class="chip ' + (p.accent === "pink" ? "pink" : "") + '">' + esc(L(p.badge)) + '</span><span class="chip vat-chip">' + esc(vatChipText()) + '</span>' + bestPill(p.id) + '</div>' +
         '<h3>' + esc(L(p.name)) + '</h3>' +
-        '<p class="shop-price">' + esc(t("price")) + '</p>' +
+        '<p class="shop-price">' + esc(priceText(p)) + '</p>' +
         '<div class="shop-controls">' + grindButtons(p) + qtyControl(p) + '</div>' +
         '<div class="shop-actions">' +
           '<button type="button" class="btn-secondary btn-sm" data-detail="' + p.id + '">' + esc(t("details")) + '</button>' +
@@ -599,7 +604,7 @@
         '<div class="badge-row"><span class="chip pink">' + esc(L(b.badge)) + '</span><span class="chip">' + esc(t("giftTitle")) + '</span><span class="chip vat-chip">' + esc(vatChipText()) + '</span>' + bestPill(b.id) + '</div>' +
         '<h3>' + esc(L(b.name)) + '</h3>' +
         '<p class="muted bundle-desc">' + esc(L(b.desc)) + '</p>' +
-        '<p class="shop-price">' + esc(t("price")) + '</p>' +
+        '<p class="shop-price">' + esc(priceText(b)) + '</p>' +
         '<div class="shop-controls">' + grindButtons(b) + qtyControl(b) + '</div>' +
         '<div class="shop-actions">' +
           '<button type="button" class="btn-secondary btn-sm" data-detail="' + b.id + '">' + esc(t("details")) + '</button>' +
@@ -841,7 +846,7 @@
       '<div class="trans-block"><div class="trans-label">' + esc(t("sWeight")) + '</div><div class="trans-text">' + esc(p.weight + t("weightNote")) + '</div></div>' +
       '<div class="trans-block"><div class="trans-label">' + esc(t("sStore")) + '</div><div class="trans-text">' + esc(t("vStore")) + '</div></div>' +
       '<div class="trans-block"><div class="trans-label">' + esc(t("sVat")) + '</div><div class="trans-text">' + esc(detailVat()) + '</div></div>' +
-      '<div class="trans-block"><div class="trans-label">' + esc(t("priceLbl")) + '</div><div class="trans-text">' + esc(t("price")) + '</div></div>' +
+      '<div class="trans-block"><div class="trans-label">' + esc(t("priceLbl")) + '</div><div class="trans-text">' + esc(priceText(p)) + '</div></div>' +
       '<button type="button" class="btn-primary" data-add="' + p.id + '" data-close-after="1">' + esc(t("add")) + '</button>';
     openSheet();
   }

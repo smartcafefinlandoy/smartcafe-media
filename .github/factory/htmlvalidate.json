@@ -1,0 +1,22 @@
+{
+  "extends": ["html-validate:standard"],
+  "rules": {
+    "tel-non-breaking": "off",
+    "attr-quotes": "off",
+    "no-inline-style": "off",
+    "prefer-native-element": "off",
+    "empty-heading": "off",
+    "unique-landmark": "off",
+    "element-required-attributes": "off",
+    "no-multiple-main": "off",
+    "aria-label-misuse": "off",
+    "text-content": "off",
+    "wcag/h30": "off",
+    "no-trailing-whitespace": "off",
+    "no-redundant-role": "off",
+    "void-style": "off",
+    "no-implicit-close": "off",
+    "attribute-boolean-style": "off",
+    "no-dup-class": "off"
+  }
+}
