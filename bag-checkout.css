@@ -109,6 +109,7 @@
   color: #fff;
 }
 
+.sc-bag-express-btn:disabled,
 .sc-bag-express-btn[aria-disabled="true"],
 .sc-bag-checkout-btn:disabled,
 .sc-bag-pay-btn[aria-disabled="true"] {
@@ -407,10 +408,35 @@ html[data-theme="turquoise"] .sc-bag-continue {
   .sc-bag-line-price { margin-left: 0; width: 100%; }
 }
 
+.sc-bag-status {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fff4e5;
+  color: #6b3e00;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.sc-bag-mobile-bar { flex-wrap: wrap; }
+.sc-bag-mobile-status { flex: 1 0 100%; margin: 0 0 8px; order: -1; }
+
 @media (max-width: 768px) {
   .sc-bag-shell {
     width: min(980px, calc(100% - 24px));
     padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px));
+  }
+  /* Keep the delivery note fully readable above the sticky Check Out bar (360-430 px). */
+  .sc-bag-scroll {
+    scroll-padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  }
+  .sc-bag-summary,
+  .sc-bag-ship-note {
+    scroll-margin-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  }
+  .sc-bag-shell::after {
+    content: "";
+    display: block;
+    height: calc(24px + env(safe-area-inset-bottom, 0px));
   }
   .sc-bag-mobile-bar {
     display: flex;

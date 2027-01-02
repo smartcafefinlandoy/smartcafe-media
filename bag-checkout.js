@@ -1,10 +1,14 @@
-/* Apple-style bag + one-page checkout. Client-side only. Uses existing Stripe Payment Links. */
+/* Apple-style bag + one-page checkout. Check Out and Apple Pay / Google Pay create ONE Stripe
+     Checkout Session for the whole basket via the checkout API. If that endpoint is unavailable (503),
+     the previous per-coffee Stripe Payment Link behaviour is used instead. */
 (function () {
   "use strict";
 
   var MAX_QTY = 10;
+  var CHECKOUT_API = "https://smartcafe-bag-preview.vercel.app/api/checkout";
   var root = null;
   var mode = "bag";
+  var payState = { busy: false, fallback: false, message: "" };
   var formMemo = {
     email: "", phone: "", name: "", address: "", postal: "", city: "", country: ""
   };
@@ -27,7 +31,7 @@
       deliveryCalc: "Calculated at checkout",
       checkout: "Check Out",
       express: "Apple Pay / Google Pay",
-      expressNote: "Opens Stripe Checkout, where Apple Pay and Google Pay appear with the other live methods.",
+      expressNote: "Opens one Stripe Checkout for your whole bag, where Apple Pay and Google Pay appear with the other payment methods.",
       shipNote: "Official Posti shipping for your selected region is added on Stripe Checkout.",
       checkoutTitle: "Checkout",
       checkoutLead: "Enter your details, then pay securely on Stripe Checkout.",
@@ -58,7 +62,12 @@
       ePostFi: "Please enter a 5-digit Finnish postal code.",
       eCountry: "Please choose the delivery country.",
       eBag: "Please add at least one coffee bag to your bag.",
-      privacy: "These details stay in your browser. Payment details are entered on Stripe Checkout."
+      privacy: "These details stay in your browser. Payment details are entered on Stripe Checkout.",
+      payOne: "Pay securely",
+      onePayNote: "One Stripe Checkout for your whole bag, including delivery. Apple Pay and Google Pay appear there.",
+      unavailable: "One-payment checkout is not available yet. You can still pay with the Stripe Checkout for each coffee below.",
+      redirecting: "Opening secure checkout…",
+      unsupported: "Online checkout is not available for this delivery country yet."
     },
     fi: {
       bagTitle: "Kassisi",
@@ -77,7 +86,7 @@
       deliveryCalc: "Lasketaan kassalla",
       checkout: "Siirry kassalle",
       express: "Apple Pay / Google Pay",
-      expressNote: "Avaa Stripe-kassan, jossa Apple Pay ja Google Pay näkyvät muiden käytössä olevien maksutapojen kanssa.",
+      expressNote: "Avaa yhden Stripe-kassan koko kassillesi, jossa Apple Pay ja Google Pay näkyvät muiden maksutapojen kanssa.",
       shipNote: "Valitsemasi alueen virallinen Posti-toimitus lisätään Stripe-kassalla.",
       checkoutTitle: "Kassa",
       checkoutLead: "Täytä tietosi ja maksa turvallisesti Stripe-kassalla.",
@@ -108,7 +117,12 @@
       ePostFi: "Anna 5-numeroinen suomalainen postinumero.",
       eCountry: "Valitse toimitusmaa.",
       eBag: "Lisää vähintään yksi kahvipussi kassiin.",
-      privacy: "Nämä tiedot pysyvät selaimessasi. Maksutiedot annetaan Stripe-kassalla."
+      privacy: "Nämä tiedot pysyvät selaimessasi. Maksutiedot annetaan Stripe-kassalla.",
+      payOne: "Maksa turvallisesti",
+      onePayNote: "Yksi Stripe-kassa koko kassillesi, toimitus mukaan lukien. Apple Pay ja Google Pay näkyvät siellä.",
+      unavailable: "Yhden maksun kassa ei ole vielä käytössä. Voit silti maksaa alla olevalla Stripe-kassalla kullekin kahville.",
+      redirecting: "Avataan turvallinen kassa…",
+      unsupported: "Verkkomaksu ei ole vielä käytössä tähän toimitusmaahan."
     }
   };
 
@@ -204,7 +218,7 @@
       btn.type = "button";
       btn.id = "bagCheckoutBtn";
       btn.disabled = !lines().length;
-      btn.addEventListener("click", openCheckout);
+      btn.addEventListener("click", function () { if (payState.fallback) openCheckout(); else startOnePayment(btn); });
       host.appendChild(btn);
     }
   }
@@ -272,24 +286,33 @@
 
     var items = lines();
     var expressWrap = el("div", "sc-bag-express");
-    var express = el("a", "sc-bag-express-btn", t("express"));
-    express.id = "bagExpressBtn";
     var g = groups();
-    if (g.length === 1 && g[0].url) {
-      express.href = g[0].url;
-      express.target = "_blank";
-      express.rel = "noopener noreferrer";
+    var express;
+    if (payState.fallback) {
+      express = el("a", "sc-bag-express-btn", t("express"));
+      if (g.length === 1 && g[0].url) {
+        express.href = g[0].url;
+        express.target = "_blank";
+        express.rel = "noopener noreferrer";
+      } else {
+        express.href = "#checkout";
+        express.setAttribute("aria-disabled", items.length ? "false" : "true");
+        express.addEventListener("click", function (ev) {
+          ev.preventDefault();
+          if (items.length) openCheckout();
+        });
+      }
     } else {
-      express.href = "#checkout";
-      express.setAttribute("aria-disabled", items.length ? "false" : "true");
-      express.addEventListener("click", function (ev) {
-        ev.preventDefault();
-        if (items.length) openCheckout();
-      });
+      express = el("button", "sc-bag-express-btn", t("express"));
+      express.type = "button";
+      express.disabled = !items.length || payState.busy;
+      express.addEventListener("click", function () { if (items.length) startOnePayment(express); });
     }
+    express.id = "bagExpressBtn";
     expressWrap.appendChild(express);
     expressWrap.appendChild(el("p", "sc-bag-express-note", t("expressNote")));
-    if (g.length > 1) expressWrap.appendChild(el("p", "sc-bag-express-note", t("payEach")));
+    if (payState.fallback && g.length > 1) expressWrap.appendChild(el("p", "sc-bag-express-note", t("payEach")));
+    if (payState.message) expressWrap.appendChild(statusNode());
     shell.appendChild(expressWrap);
 
     var layout = el("div", "sc-bag-layout");
@@ -321,8 +344,9 @@
     mobileBtn.type = "button";
     mobileBtn.id = "bagCheckoutBtnMobile";
     mobileBtn.disabled = !items.length;
-    mobileBtn.addEventListener("click", openCheckout);
+    mobileBtn.addEventListener("click", function () { if (payState.fallback) openCheckout(); else startOnePayment(mobileBtn); });
     bar.appendChild(mobileBtn);
+    if (payState.message && mode === "bag") bar.appendChild(statusNode("sc-bag-mobile-status"));
   }
 
   function field(id, label, type, auto, value, extra) {
@@ -483,7 +507,20 @@
     var gs = groups();
     if (!gs.length) {
       actions.appendChild(el("p", "sc-bag-pay-note", t("eBag")));
+    } else if (!payState.fallback) {
+      var one = el("button", "sc-bag-pay-btn", t("payOne") + " · " + totalText());
+      one.type = "button";
+      one.id = "checkoutPayOneBtn";
+      one.disabled = payState.busy;
+      one.addEventListener("click", function () {
+        readForm();
+        if (!validateCheckout()) return;
+        startOnePayment(one);
+      });
+      actions.appendChild(one);
+      if (payState.message) actions.appendChild(statusNode());
     } else {
+      if (payState.message) actions.appendChild(statusNode());
       if (gs.length > 1) actions.appendChild(el("p", "sc-bag-pay-note", t("payEach")));
       gs.forEach(function (g) {
         var link = el("a", "sc-bag-pay-btn", t("payStripe") + " — " + g.name + " · " + money(g.lineCents));
@@ -516,6 +553,87 @@
     else renderBag();
     var scroll = document.getElementById("scBagScroll");
     if (scroll) scroll.scrollTop = 0;
+  }
+
+  function statusNode(cls) {
+    var n = el("p", "sc-bag-status" + (cls ? " " + cls : ""), payState.message);
+    n.setAttribute("role", "status");
+    n.setAttribute("aria-live", "polite");
+    return n;
+  }
+
+  function source() {
+    return /^\/app(\/|$)/.test(location.pathname) ? "app" : "store";
+  }
+
+  function checkoutPayload() {
+    var a = adapter();
+    var items = lines().map(function (l) {
+      return { sku: l.id, qty: l.qty, grind: l.grind || "beans" };
+    });
+    var d = formMemo;
+    return {
+      items: items,
+      country: (d.country || (a && a.country ? a.country() : "") || ""),
+      email: d.email || "",
+      lang: lang(),
+      source: source()
+    };
+  }
+
+  function setBusy(btn, busy) {
+    payState.busy = busy;
+    [btn, document.getElementById("bagCheckoutBtn"), document.getElementById("bagCheckoutBtnMobile"), document.getElementById("bagExpressBtn"), document.getElementById("checkoutPayOneBtn")].forEach(function (b) {
+      if (b && "disabled" in b) b.disabled = busy || !lines().length;
+    });
+  }
+
+  function fallback(message) {
+    payState.fallback = true;
+    payState.message = message;
+    payState.busy = false;
+    if (mode !== "checkout") {
+      mode = "checkout";
+      try { history.replaceState(null, "", "#checkout"); } catch (e) {}
+    }
+    show();
+  }
+
+  function startOnePayment(btn) {
+    if (payState.busy || !lines().length) return;
+    if (mode === "checkout") readForm();
+    payState.message = "";
+    setBusy(btn, true);
+    var ctrl = typeof AbortController === "function" ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 15000);
+    var opts = {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(checkoutPayload()),
+      credentials: "omit"
+    };
+    if (ctrl) opts.signal = ctrl.signal;
+    fetch(CHECKOUT_API, opts).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, body: j || {} }; });
+    }).then(function (res) {
+      clearTimeout(timer);
+      var url = res.body && typeof res.body.url === "string" ? res.body.url : "";
+      if (res.status === 200 && /^https:\/\/checkout\.stripe\.com\//.test(url)) {
+        window.location.assign(url);
+        return;
+      }
+      if (res.status === 400 && res.body && res.body.error === "unsupported_destination") {
+        setBusy(btn, false);
+        fallback(t("unsupported"));
+        return;
+      }
+      setBusy(btn, false);
+      fallback(t("unavailable"));
+    }).catch(function () {
+      clearTimeout(timer);
+      setBusy(btn, false);
+      fallback(t("unavailable"));
+    });
   }
 
   function openBag() {

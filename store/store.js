@@ -87,13 +87,19 @@
   };
   function skuDefaultBox(id) { return SKU_DEFAULT_BOX[id] || "S"; }
   function bagShipGroups() { return cartSkuGroups(); }
+  /* One-payment basket, delivery rule (a): ONE parcel per order, charged at the
+     LARGEST box size in the basket, using the existing Posti S / M / L rates. */
+  function bagParcelBox() {
+    var rank = { S: 1, M: 2, L: 3 };
+    var box = "S";
+    bagShipGroups().forEach(function (g) { var b = skuDefaultBox(g.id); if (rank[b] > rank[box]) box = b; });
+    return box;
+  }
   function bagShipCents() {
-    return bagShipGroups().reduce(function (sum, g) { return sum + postiShipCents(region, skuDefaultBox(g.id)); }, 0);
+    return postiShipCents(region, bagParcelBox());
   }
   function bagShipSizeLabel() {
-    var seen = [];
-    bagShipGroups().forEach(function (g) { var b = skuDefaultBox(g.id); if (seen.indexOf(b) < 0) seen.push(b); });
-    return BOX_ORDER.filter(function (b) { return seen.indexOf(b) >= 0; }).join(" + ") || "S";
+    return bagParcelBox();
   }
   function stripeUrlFor(p, reg) {
     var map = p && POSTI_STRIPE_URLS[p.id];
@@ -1295,6 +1301,7 @@
           img: p.img,
           qty: Math.min(MAX_QTY, l.qty),
           priceCents: p.priceCents,
+          grind: l.grind,
           meta: (GRINDS[l.grind][lang] || GRINDS[l.grind].en)
         };
       });

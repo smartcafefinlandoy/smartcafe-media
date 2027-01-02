@@ -103,10 +103,13 @@
   function bagShipCents() {
     var zone = stripeZone();
     if (!zone || !POSTI_RATES[zone]) return null;
-    return cartSkuGroups().reduce(function (sum, g) {
-      var rates = POSTI_RATES[zone];
-      return sum + (rates[skuDefaultBox(g.id)] || rates.S);
-    }, 0);
+    /* One-payment basket, delivery rule (a): ONE parcel per order, charged at the
+       LARGEST box size in the basket, using the existing Posti S / M / L rates. */
+    var rank = { S: 1, M: 2, L: 3 };
+    var box = "S";
+    cartSkuGroups().forEach(function (g) { var b = skuDefaultBox(g.id); if (rank[b] > rank[box]) box = b; });
+    var rates = POSTI_RATES[zone];
+    return rates[box] || rates.S;
   }
   var BOX_KEY = "sc-app-ship-box";
   var BOX_SIZES = {
@@ -1169,6 +1172,7 @@
           img: p.img || (p.imgs && p.imgs[0]) || "",
           qty: Math.min(MAX_QTY, l.qty),
           priceCents: p.priceCents,
+          grind: l.grind,
           meta: (GRINDS[l.grind][lang] || GRINDS[l.grind].en)
         };
       });
