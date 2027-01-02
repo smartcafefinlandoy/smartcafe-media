@@ -1817,3 +1817,5 @@ html[data-theme="pink"] #lumiPanel.ll-active[data-ll-state="thinking"] .ll-dot {
   #lumiPanel.ll-active .ll-subtitle.is-interim .ll-subtitle-text::after,
   #lumiPanel.ll-active[data-ll-state="thinking"] .ll-dot { animation: none; }
 }
+
+@media (max-width: 768px) { #scv9LumiCorner, #scv9LumiCorner.scv9-lumi-corner { display: flex !important; } }
