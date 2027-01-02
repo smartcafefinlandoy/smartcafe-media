@@ -146,7 +146,7 @@
       }
     },
     {
-      id: "nordic-turquoise-250g", priceCents: 1290, stripeUrl: "https://buy.stripe.com/bJe8wO4Od5xJedB2fJ5sA0a", accent: "turq", img: IMG.turq,
+      id: "nordic-turquoise-250g", priceCents: 1190, stripeUrl: "https://buy.stripe.com/bJe8wO4Od5xJedB2fJ5sA0a", accent: "turq", img: IMG.turq,
       name: { en: "Nordic Turquoise — 250 g", fi: "Nordic Turquoise — 250 g" },
       badge: { en: "Signature · 250 g", fi: "Tunnusomainen · 250 g" },
       alt: { en: "Matte charcoal-black metallic coffee pouch with Nordic Turquoise foil accents", fi: "Mattamusta metallinhohtoinen kahvipussi, jossa Nordic Turquoise -folioyksityiskohdat" },
