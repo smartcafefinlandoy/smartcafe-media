@@ -1703,3 +1703,7 @@ html.sc-app-split .bottom-nav {
     padding-right: 140px;
   }
 }
+@media (max-width: 768px) {
+  body.sc-bag-open .bottom-nav { visibility: hidden; }
+}
+}

@@ -23,7 +23,94 @@
   var CART_KEY = "sc-app-preorder";
   var REGION_KEY = "sc-app-region";
   var COUNTRY_KEY = "sc-app-country";
-  var MAX_QTY = 20;
+  var MAX_QTY = 10;
+  var POSTI_RATES = {
+    fi:      { S: 890,  M: 1090, L: 1690 },
+    baltics: { S: 1290, M: 1590, L: 1890 },
+    eu1:     { S: 2190, M: 2290, L: 3190 },
+    eu2:     { S: 2590, M: 2690, L: 3990 }
+  };
+  var POSTI_STRIPE_URLS = {
+      "metallic-duo-edition-250g": {
+          "fi": "https://buy.stripe.com/00w7sKcgFgcnd9xcUn5sA06",
+          "baltics": "https://buy.stripe.com/aFa14m3K90dp1qP3jN5sA07",
+          "eu1": "https://buy.stripe.com/28E4gy6WlbW70mLaMf5sA08",
+          "eu2": "https://buy.stripe.com/8x27sK5Sh7FR6L92fJ5sA09"
+      },
+      "nordic-turquoise-250g": {
+          "fi": "https://buy.stripe.com/bJe8wO4Od5xJedB2fJ5sA0a",
+          "baltics": "https://buy.stripe.com/fZu6oG3K9bW76L94nR5sA0b",
+          "eu1": "https://buy.stripe.com/00w14ma8xbW76L93jN5sA0c",
+          "eu2": "https://buy.stripe.com/00wbJ05Sh3pB9Xl2fJ5sA0d"
+      },
+      "sakura-pink-250g": {
+          "fi": "https://buy.stripe.com/eVqbJ04Od2lxfhFaMf5sA0e",
+          "baltics": "https://buy.stripe.com/7sY7sKbcB9NZ4D15rV5sA0f",
+          "eu1": "https://buy.stripe.com/4gM6oGeoN2lx6L91bF5sA0g",
+          "eu2": "https://buy.stripe.com/cNifZg5Sh8JV6L92fJ5sA0h"
+      },
+      "lumi-duo-reserve-500g": {
+          "fi": "https://buy.stripe.com/14A5kC1C1gcn8ThaMf5sA0i",
+          "baltics": "https://buy.stripe.com/5kQeVceoN1ht8Th4nR5sA0j",
+          "eu1": "https://buy.stripe.com/cNidR81C15xJ5H52fJ5sA0k",
+          "eu2": "https://buy.stripe.com/dRm5kCeoN0dp1qP1bF5sA0l"
+      },
+      "nordic-trio-discovery-box": {
+          "fi": "https://buy.stripe.com/dRmdR8dkJe4f3yX7A35sA0m",
+          "baltics": "https://buy.stripe.com/6oUcN43K90dp0mLg6z5sA0n",
+          "eu1": "https://buy.stripe.com/cNi8wO3K9e4f5H57A35sA0o",
+          "eu2": "https://buy.stripe.com/4gM5kCdkJd0b9Xl7A35sA0p"
+      },
+      "office-blend-1kg": {
+          "fi": "https://buy.stripe.com/dRmcN4dkJ5xJedB4nR5sA0q",
+          "baltics": "https://buy.stripe.com/bJe7sKbcBgcn5H5aMf5sA0r",
+          "eu1": "https://buy.stripe.com/8x26oG1C1d0b8ThcUn5sA0s",
+          "eu2": "https://buy.stripe.com/00w00i5Sh4tFb1p4nR5sA0t"
+      }
+  };
+  var SKU_DEFAULT_BOX = {
+    "metallic-duo-edition-250g": "S",
+    "nordic-turquoise-250g": "S",
+    "sakura-pink-250g": "S",
+    "lumi-duo-reserve-500g": "M",
+    "nordic-trio-discovery-box": "M",
+    "office-blend-1kg": "L"
+  };
+  var EU1 = { se: 1, dk: 1, de: 1, nl: 1, be: 1, lu: 1, at: 1, pl: 1, cz: 1, sk: 1, fr: 1 };
+  function stripeZone() {
+    if (country === "fi" || region === "fi") return "fi";
+    if (country === "ee" || country === "lv" || country === "lt") return "baltics";
+    if (region === "eu") return EU1[country] ? "eu1" : "eu2";
+    return "";
+  }
+  function stripeUrlFor(p) {
+    var zone = stripeZone();
+    var map = p && POSTI_STRIPE_URLS[p.id];
+    if (map && zone && map[zone]) return map[zone];
+    if (map && map.fi) return map.fi;
+    return "";
+  }
+  function skuDefaultBox(id) { return SKU_DEFAULT_BOX[id] || "S"; }
+  function cartSkuGroups() {
+    var order = [];
+    var map = {};
+    cart.forEach(function (l) {
+      if (!map[l.id]) { map[l.id] = 0; order.push(l.id); }
+      map[l.id] += l.qty;
+    });
+    return order.map(function (id) { return { id: id, qty: map[id], product: find(id) }; });
+  }
+  function bagShipCents() {
+    var zone = stripeZone();
+    if (!zone || !POSTI_RATES[zone]) return null;
+    /* One-payment basket, delivery rule (a): ONE parcel per order, charged at the
+       LARGEST box size in the basket, using the existing Posti S / M / L rates. */
+    var rank = { S: 1, M: 2, L: 3 };
+    var box = "S";
+    cartSkuGroups().forEach(function (g) { var b = skuDefaultBox(g.id); if (rank[b] > rank[box]) box = b; });
+    var rates = POSTI_RATES[zone];
+    return rates[box] || rates.S;
+  }
   var BOX_KEY = "sc-app-ship-box";
   var BOX_SIZES = {
     S: { label: "boxSizeS", dim: "220 × 160 × 90 mm", cap: "boxSCap" },
@@ -202,7 +289,8 @@
       mSub: "Monthly coffee subscription & gift-subscription waitlist: yes",
       mSubKind: "Waitlist preference",
       chooseCountry: "Choose delivery country",
-      countryShip: "Delivery country"
+      countryShip: "Delivery country",
+      deliveryCalc: "Calculated at checkout"
     },
     fi: {
       lead: "Viisi 100 % mattamustaa kahvipussia koossa 250 g, 500 g ja 1 kg sekä Nordic Trio -tutustumislaatikko. Valitse kokopapu tai suodatinjauhatus ja tee sitoumukseton ennakkotilausvaraus — toimitamme Suomesta koko maailmaan.",
@@ -279,7 +367,8 @@
       mSub: "Kuukausittaisen kahvitilauksen ja lahjatilauksen jonotuslista: kyllä",
       mSubKind: "Jonotuslistan toive",
       chooseCountry: "Valitse toimitusmaa",
-      countryShip: "Toimitusmaa"
+      countryShip: "Toimitusmaa",
+      deliveryCalc: "Lasketaan kassalla"
     }
   };
 
@@ -687,7 +776,7 @@
       '<h3 class="shop-section-title">' + esc(t("singles")) + '</h3>' +
       '<div class="shop-grid" id="shopGrid">' + PRODUCTS.map(productCard).join("") + '</div>' +
       brewBlock() +
-      '<p class="shop-store-link"><a class="support-pill" href="' + storeHref() + '">' + esc(t("storeLink")) + ' →</a></p>' +
+      '<p class="shop-store-link"><a class="support-pill" href="' + storeHref() + '">' + esc(t("storeLink")) + ' →</a> <button type="button" class="btn-secondary btn-sm" id="shopBagOpenBtn">' + esc(lang === "fi" ? "Avaa kassi" : "Open bag") + '</button></p>' +
       '<div class="shop-bar' + (cart.length ? "" : " hidden") + '" id="shopBar">' +
         '<div><strong id="shopBarCount"></strong><div class="tiny-muted">' + esc(t("barSub")) + '</div></div>' +
         '<button type="button" class="btn-primary btn-sm" id="shopTrayBtn">' + esc(t("review")) + '</button>' +
@@ -752,7 +841,7 @@
     var txt = n > 0 || !shipBox ? n + (lang === "fi" ? " pss " : (n === 1 ? " bag " : " bags ")) + t("barCount") : "";
     if (shipBox) txt += (txt ? " + " : "") + shipBox.qty + " × " + t("boxLine") + (n > 0 ? "" : " · " + t("barCount"));
     $("shopBarCount").textContent = txt;
-    var btn = $("shopTrayBtn"); if (btn) btn.onclick = function () { openTray(); };
+    var btn = $("shopTrayBtn"); if (btn) btn.onclick = function () { if (window.SCBagCheckout) window.SCBagCheckout.openBag(); else openTray(); };
   }
 
   function syncCountrySelects() {
@@ -828,6 +917,8 @@
     cart.forEach(function (l) { if (l.id === id && l.grind === pick.grind) ex = l; });
     if (ex) ex.qty = Math.min(MAX_QTY, ex.qty + pick.qty); else cart.push({ id: id, grind: pick.grind, qty: pick.qty });
     saveCart(); updateBar();
+    if (window.SCBagCheckout) window.SCBagCheckout.refresh();
+    try { window.dispatchEvent(new CustomEvent("sc:shop-bagchange")); } catch (e) {}
   }
 
   /* ---------- Sheet: details, tray/reservation, confirmation ---------- */
@@ -987,6 +1078,7 @@
       var bo = ev.target.closest("#shopRoot .box-option");
       if (bo) { chooseBox(bo.getAttribute("data-box-size")); return; }
       if (ev.target.closest("[data-box-add]")) { addChosenBox(); return; }
+    if (ev.target.closest("#shopBagOpenBtn")) { if (window.SCBagCheckout) window.SCBagCheckout.openBag(); else openTray(); return; }
       var tb = ev.target.closest("[data-box-tray-size]");
       if (tb && shipBox) { shipBox.size = tb.getAttribute("data-box-tray-size"); boxChoice = shipBox.size; saveShipBox(); syncBoxChoice(); updateBar(); renderTray(); return; }
       if (ev.target.closest("[data-box-rm]")) { shipBox = null; saveShipBox(); updateBar(); renderTray(); return; }
@@ -1014,13 +1106,13 @@
     var add = ev.target.closest("[data-add]");
     if (add) {
       addLine(add.getAttribute("data-add"));
-      if (add.getAttribute("data-close-after")) { openTray(); return; }
+      if (add.getAttribute("data-close-after")) { if (window.SCBagCheckout) window.SCBagCheckout.openBag(); else openTray(); return; }
       var old = add.textContent; add.textContent = t("added");
       setTimeout(function () { add.textContent = old; }, 1400);
       return;
     }
     var rm = ev.target.closest("[data-rm]");
-    if (rm) { cart.splice(parseInt(rm.getAttribute("data-rm"), 10), 1); saveCart(); updateBar(); renderTray(); return; }
+    if (rm) { cart.splice(parseInt(rm.getAttribute("data-rm"), 10), 1); saveCart(); updateBar(); renderTray(); if (window.SCBagCheckout) window.SCBagCheckout.refresh(); try { window.dispatchEvent(new CustomEvent("sc:shop-bagchange")); } catch (e) {} return; }
     if (ev.target.closest("[data-open-lumi]")) {
       var nav = document.querySelector('.nav-btn[data-tab="lumi"]'); if (nav) nav.click();
       return;
@@ -1063,6 +1155,62 @@
   document.addEventListener("submit", function (ev) {
     if (ev.target && ev.target.id === "reserveForm") onReserve(ev);
   });
+
+  window.SCBagAdapter = {
+    lang: function () { return lang; },
+    money: money,
+    country: function () { return country; },
+    setCountry: function (code) { if (countryInfo(code)) setCountry(code); },
+    countries: function () { return COUNTRIES; },
+    lines: function () {
+      return cart.map(function (l, i) {
+        var p = find(l.id);
+        return {
+          index: i,
+          id: l.id,
+          name: L(p.name),
+          img: p.img || (p.imgs && p.imgs[0]) || "",
+          qty: Math.min(MAX_QTY, l.qty),
+          priceCents: p.priceCents,
+          grind: l.grind,
+          meta: (GRINDS[l.grind][lang] || GRINDS[l.grind].en)
+        };
+      });
+    },
+    setQty: function (index, qty) {
+      if (!cart[index]) return;
+      cart[index].qty = Math.min(MAX_QTY, Math.max(1, parseInt(qty, 10) || 1));
+      saveCart(); updateBar();
+      try { window.dispatchEvent(new CustomEvent("sc:shop-bagchange")); } catch (e) {}
+      if (window.SCBagCheckout) window.SCBagCheckout.refresh();
+    },
+    remove: function (index) {
+      if (!cart[index]) return;
+      cart.splice(index, 1);
+      saveCart(); updateBar();
+      try { window.dispatchEvent(new CustomEvent("sc:shop-bagchange")); } catch (e) {}
+      if (window.SCBagCheckout) window.SCBagCheckout.refresh();
+    },
+    subtotalCents: cartSubtotalCents,
+    delivery: function () {
+      var cents = bagShipCents();
+      if (!cart.length) return { cents: null, text: "—", note: t("deliveryCalc") };
+      if (typeof cents !== "number") return { cents: null, text: t("deliveryCalc"), note: t("deliveryCalc") };
+      return { cents: cents, text: money(cents), note: lang === "fi" ? "Virallinen Posti-toimitus lisätään Stripe-kassalla." : "Official Posti shipping is added on Stripe Checkout." };
+    },
+    stripeGroups: function () {
+      return cartSkuGroups().map(function (g) {
+        var p = g.product;
+        return {
+          id: p.id,
+          name: L(p.name),
+          qty: g.qty,
+          lineCents: p.priceCents * g.qty,
+          url: stripeUrlFor(p)
+        };
+      });
+    }
+  };
 
   function init() {
     loadCart();
