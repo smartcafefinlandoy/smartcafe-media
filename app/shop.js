@@ -109,19 +109,19 @@
     fi: {
       name: { en: "Finland", fi: "Suomi" },
       transit: { en: "Finland: est. 1–2 days", fi: "Suomi: arviolta 1–2 päivää" },
-      note: { en: "Delivery within Finland. Shipping cost is confirmed on pre-order.", fi: "Toimitus Suomessa. Toimituskulut vahvistetaan ennakkotilauksen yhteydessä." },
+      note: { en: "Delivery within Finland. Shipping cost is confirmed with the pre-order.", fi: "Toimitus Suomessa. Toimituskulut vahvistetaan ennakkotilauksen yhteydessä." },
       vat: { en: "Prices for Finland include 13.5% Finnish VAT (ALV 13,5 %).", fi: "Suomen hinnat sisältävät 13,5 %:n arvonlisäveron (ALV 13,5 %)." }
     },
     eu: {
       name: { en: "Nordics & EU", fi: "Pohjoismaat & EU" },
       transit: { en: "Nordics & EU: est. 2–4 days", fi: "Pohjoismaat & EU: arviolta 2–4 päivää" },
-      note: { en: "Delivery to the Nordic countries and the EU. Shipping cost is confirmed on pre-order.", fi: "Toimitus Pohjoismaihin ja EU-alueelle. Toimituskulut vahvistetaan ennakkotilauksen yhteydessä." },
+      note: { en: "Delivery to the Nordic countries and the EU. Shipping cost is confirmed with the pre-order.", fi: "Toimitus Pohjoismaihin ja EU-alueelle. Toimituskulut vahvistetaan ennakkotilauksen yhteydessä." },
       vat: { en: "Prices for the EU include 13.5% Finnish VAT (ALV 13,5 %).", fi: "EU-alueen hinnat sisältävät 13,5 %:n arvonlisäveron (ALV 13,5 %)." }
     },
     world: {
       name: { en: "Worldwide Express", fi: "Maailmanlaajuinen pikatoimitus" },
       transit: { en: "Worldwide Express: est. 3–5 days from Helsinki", fi: "Maailmanlaajuinen pikatoimitus: arviolta 3–5 päivää Helsingistä" },
-      note: { en: "Express delivery from Helsinki to the rest of the world. Shipping cost, customs duties and import taxes (if any) are confirmed on pre-order.", fi: "Pikatoimitus Helsingistä muualle maailmaan. Toimituskulut sekä mahdolliset tullit ja tuontiverot vahvistetaan ennakkotilauksen yhteydessä." },
+      note: { en: "Express delivery from Helsinki to the rest of the world. Shipping cost, customs duties and import taxes (if any) are confirmed with the pre-order.", fi: "Pikatoimitus Helsingistä muualle maailmaan. Toimituskulut sekä mahdolliset tullit ja tuontiverot vahvistetaan ennakkotilauksen yhteydessä." },
       vat: { en: "0% Finnish VAT (tax-free export outside the EU). Any local import duties or taxes are handled at destination.", fi: "Suomen ALV 0 % (veroton vienti EU:n ulkopuolelle). Mahdolliset paikalliset tullit tai verot hoidetaan kohdemaassa." }
     }
   };
@@ -151,7 +151,7 @@
       boxS: "Small (S)", boxSDim: "220 × 160 × 90 mm", boxSCap: "Fits 1–2 × 250 g pouches",
       boxM: "Medium (M)", boxMDim: "310 × 230 × 125 mm", boxMCap: "Fits 4–6 × 250 g or 2 × 500 g (or Nordic Trio Box)",
       boxL: "Large (L / B2B)", boxLDim: "420 × 320 × 240 mm", boxLCap: "Fits 10–12 × 250 g or 6 × 1 kg",
-      boxPick: "Choose the box size for your pre-order. Shipping cost and delivery time are confirmed on pre-order.",
+      boxPick: "Choose the box size for your pre-order. Shipping cost and delivery time are confirmed with the pre-order.",
       boxSizeS: "Small (S)", boxSizeM: "Medium (M)", boxSizeL: "Large (L / B2B)",
       boxGroup: "Choose shipping box size", boxSelected: "Selected", boxTap: "Tap to choose",
       boxAdd: "Add selected box to pre-order", boxAdded: "Added to pre-order",
@@ -164,7 +164,6 @@
       barCount: "in your pre-order", barSub: "No-obligation reservation · nothing is charged", review: "Review pre-order",
       trayTitle: "Your pre-order", empty: "No bags yet. Choose a coffee bag above.", remove: "Remove",
       bags: "Bags", priceLbl: "Price", region: "Shipping region", transit: "Estimated transit",
-      tbd: "Confirmed on pre-order",
       giftTitle: "Gift from Finland", giftSub: "Mark this pre-order as a worldwide gift sent from Finland",
       giftMsg: "Gift message (optional)", giftPh: "Write a short greeting…",
       giftLumi: "Digital Lumi greeting included",
@@ -181,7 +180,7 @@
       sendEmail: "Send by email", copyBtn: "Copy summary", copied: "Summary copied.", copyFail: "Copying failed — please select the summary text and copy it manually.",
       subject: "Pre-order reservation · Smart Café coffee bags",
       mHead: "Pre-order reservation — Smart Café Finland Oy", mName: "Name", mEmail: "Email", mCountry: "Delivery country", mCity: "Delivery city", mPost: "Postal code",
-      mItems: "Items", mBags: "Total bags", mPrice: "Price: confirmed on pre-order",
+      mItems: "Items", mBags: "Total bags", 
       mGift: "Gift from Finland", mGiftMsg: "Gift message", mGiftLumi: "Digital Lumi greeting: included", yes: "Yes",
       mNote: "This is a no-obligation pre-order reservation. Nothing has been charged.",
       storeLink: "Open the Smart Café Store page",
@@ -242,7 +241,6 @@
       barCount: "ennakkotilauksessasi", barSub: "Sitoumukseton varaus · mitään ei veloiteta", review: "Katso ennakkotilaus",
       trayTitle: "Ennakkotilauksesi", empty: "Ei vielä pusseja. Valitse kahvipussi yllä.", remove: "Poista",
       bags: "Pusseja", priceLbl: "Hinta", region: "Toimitusalue", transit: "Arvioitu toimitusaika",
-      tbd: "Vahvistetaan ennakkotilauksessa",
       giftTitle: "Lahja Suomesta", giftSub: "Merkitse tämä ennakkotilaus Suomesta lähetettäväksi lahjaksi maailmalle",
       giftMsg: "Lahjaviesti (valinnainen)", giftPh: "Kirjoita lyhyt tervehdys…",
       giftLumi: "Digitaalinen Lumi-tervehdys sisältyy",
@@ -259,7 +257,7 @@
       sendEmail: "Lähetä sähköpostilla", copyBtn: "Kopioi yhteenveto", copied: "Yhteenveto kopioitu.", copyFail: "Kopiointi epäonnistui — valitse yhteenvetoteksti ja kopioi se itse.",
       subject: "Ennakkotilausvaraus · Smart Café -kahvipussit",
       mHead: "Ennakkotilausvaraus — Smart Café Finland Oy", mName: "Nimi", mEmail: "Sähköposti", mCountry: "Toimitusmaa", mCity: "Toimituskaupunki", mPost: "Postinumero",
-      mItems: "Tuotteet", mBags: "Pusseja yhteensä", mPrice: "Hinta: vahvistetaan ennakkotilauksessa",
+      mItems: "Tuotteet", mBags: "Pusseja yhteensä", 
       mGift: "Lahja Suomesta", mGiftMsg: "Lahjaviesti", mGiftLumi: "Digitaalinen Lumi-tervehdys: sisältyy", yes: "Kyllä",
       mNote: "Tämä on sitoumukseton ennakkotilausvaraus. Mitään ei ole veloitettu.",
       storeLink: "Avaa Smart Café -kauppasivu",
@@ -461,6 +459,12 @@
     '</div>';
   }
   function totalBags() { return cart.reduce(function (s, l) { return s + l.qty * bagsPer(l.id); }, 0); }
+  function cartSubtotalCents() {
+    return cart.reduce(function (sum, l) {
+      var p = find(l.id);
+      return sum + ((p && p.priceCents) || 0) * l.qty;
+    }, 0);
+  }
 
   function storeHref() {
     var p = location.pathname;
@@ -661,7 +665,7 @@
       '<div class="brew-visual" aria-hidden="true"><span class="brew-ring"></span>' +
         '<img class="brew-lumi" src="' + (document.documentElement.getAttribute("data-theme") === "pink" ? "assets/lumi/lumi-pink.webp" : "assets/lumi/lumi-turquoise.webp") + '" alt="">' +
         '<img class="brew-cup hot" src="assets/cups/hot-latte-cutout.png" alt="">' +
-        '<img class="brew-cup iced" src="assets/cup-iced-pink-cutout.png" alt="">' +
+        '<img class="brew-cup iced" src="assets/cup-iced-pink-cutout.webp" alt="">' +
       '</div>' +
       '<div class="brew-copy">' +
         '<p class="brew-eyebrow">' + esc(t("brewEyebrow")) + '</p>' +
@@ -876,7 +880,7 @@
       lines +
       '<dl class="tray-breakdown">' +
         '<dt>' + esc(t("bags")) + '</dt><dd>' + totalBags() + '</dd>' +
-        '<dt>' + esc(t("priceLbl")) + '</dt><dd>' + esc(t("tbd")) + '</dd>' +
+        (cart.length ? '<dt>' + esc(t("priceLbl")) + '</dt><dd id="trayTotal">' + esc(money(cartSubtotalCents())) + '</dd>' : '') +
         '<dt>' + esc(t("region")) + '</dt><dd>' + esc(L(R.name)) + '</dd>' +
         '<dt>' + esc(t("vatLbl")) + '</dt><dd id="trayVat">' + esc(isWorld() ? t("vatExport") : t("vatChip")) + '</dd>' +
       '</dl>' +
@@ -940,7 +944,9 @@
     var lines = [t("mHead"), "", t("mName") + ": " + v("rsName"), t("mEmail") + ": " + v("rsEmail"), t("mCountry") + ": " + countryLabel(v("rsCountry")), t("mCity") + ": " + v("rsCity"), t("mPost") + ": " + v("rsPost"), "", t("mItems") + ":"];
     cart.forEach(function (l) { lines.push("- " + L(find(l.id).name) + " · " + (GRINDS[l.grind][lang] || GRINDS[l.grind].en) + " · × " + l.qty); });
     if (shipBox) lines.push("- " + boxItemName(shipBox.size) + " · × " + shipBox.qty);
-    lines.push(t("mBags") + ": " + totalBags(), t("mPrice"), t("region") + ": " + L(R.name), t("transit") + ": " + L(R.transit), isWorld() ? t("mVatExport") : t("mVatIncl"));
+    lines.push(t("mBags") + ": " + totalBags());
+    if (cart.length) lines.push(t("priceLbl") + ": " + money(cartSubtotalCents()));
+    lines.push(t("region") + ": " + L(R.name), t("transit") + ": " + L(R.transit), isWorld() ? t("mVatExport") : t("mVatIncl"));
     if (isWorld()) lines.push(t("mExportSave"), t("recipientPays"));
     if (gift.on) {
       lines.push(t("mGift") + ": " + t("yes"));

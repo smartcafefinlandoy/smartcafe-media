@@ -325,6 +325,92 @@ if (!existsSync(paymentsPath)) {
   }
 }
 
+
+
+// --- Lumi online payment answers in client JS ---
+// Online store/app checkout answers must name every method in payments.json,
+// including google_pay. Kiosk/walk-up answers are skipped.
+// Payment answers must not mention Paytrail or say a method is not available yet.
+{
+  const lumiFiles = [
+    "lumi-brain.js",
+    "live-lumi.js",
+    "lumi-concierge.js",
+    "app/lumi-stage.js",
+    "app/app.js",
+  ];
+  const payments = JSON.parse(readFileSync(join(FACTORY, "payments.json"), "utf8"));
+  const required = (payments.methods || []).map((m) => String(m).toLowerCase());
+  const methodNeedles = {
+    card: [/visa\s*(?:&|and|ja)\s*mastercard/i, /cards?\s*\(visa/i, /kortit\s*\(visa/i],
+    apple_pay: [/apple pay/i],
+    google_pay: [/google pay/i],
+    link: [/\blink(?:in)?\b/i],
+    klarna: [/klarna/i],
+    mobilepay: [/mobilepay/i],
+    revolut_pay: [/revolut pay/i],
+    paypal: [/paypal/i],
+  };
+
+  function stringLiterals(text) {
+    const out = [];
+    const re = /"((?:\\.|[^"\\])*)"/g;
+    let m;
+    while ((m = re.exec(text))) out.push(m[1]);
+    return out;
+  }
+
+  function isWalkupAnswer(value) {
+    const low = value.toLowerCase();
+    const walk = /kiosk|walk-up|walk up|lähimaks|pisteillämme/.test(low);
+    const online = /stripe checkout|stripe-kassa/.test(low);
+    return walk && !online;
+  }
+
+  function isOnlinePaymentAnswer(value) {
+    if (value.length < 40 || value.length > 1200) return false;
+    if (value.includes("|")) return false;
+    const low = value.toLowerCase();
+    const online = /stripe checkout|stripe-kassa/.test(low);
+    const methods = /visa|apple pay|paypal|klarna|mobilepay|maksutap|payment method/.test(low);
+    const stale = /paytrail/.test(low) || /not available yet/.test(low) || low.includes("eivät ole vielä käytettävissä");
+    return (online && methods) || (stale && methods && !isWalkupAnswer(value));
+  }
+
+  let foundBrain = 0;
+  let found = 0;
+  for (const rel of lumiFiles) {
+    const file = join(ROOT, rel);
+    if (!existsSync(file)) continue;
+    const text = readFileSync(file, "utf8");
+    for (const lit of stringLiterals(text)) {
+      if (isWalkupAnswer(lit)) continue;
+      if (!isOnlinePaymentAnswer(lit)) continue;
+      found++;
+      if (rel === "lumi-brain.js") foundBrain++;
+      const low = lit.toLowerCase();
+      if (low.includes("paytrail")) {
+        fail("Lumi payment answer in " + rel + " still mentions Paytrail: " + lit.slice(0, 160));
+      }
+      if (low.includes("not available yet") || low.includes("eivät ole vielä käytettävissä")) {
+        fail("Lumi payment answer in " + rel + " still says a method is not available yet: " + lit.slice(0, 160));
+      }
+      for (const id of required) {
+        const needles = methodNeedles[id] || [new RegExp(id.replace(/_/g, " "), "i")];
+        if (!needles.some((re) => re.test(lit))) {
+          fail("Lumi online payment answer in " + rel + " is missing " + id + ": " + lit.slice(0, 180));
+        }
+      }
+    }
+  }
+  if (foundBrain < 2) {
+    fail("Lumi payment rule: expected English and Finnish online payment answers in lumi-brain.js, found " + foundBrain + ".");
+  }
+  if (found === 0) {
+    fail("Lumi payment rule: no online payment answer was found in client JS.");
+  }
+}
+
 if (failures.length) {
   console.error("FACTORY STATIC RULES FAIL (" + failures.length + "):");
   for (const f of failures) console.error(" - " + f);

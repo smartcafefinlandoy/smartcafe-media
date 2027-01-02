@@ -2,8 +2,8 @@
 /**
  * Price check: shown menu, customizer, and store prices must match prices.json.
  */
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(fileURLToPath(new URL(".", import.meta.url)), "../../..");
@@ -190,6 +190,47 @@ for (const file of ["store/store.js", "app/shop.js"]) {
   const text = read(file);
   if (text.includes("Price confirmed on pre-order") || text.includes("Hinta vahvistetaan ennakkotilauksessa")) {
     fail(`Price check: leftover placeholder price text remains in ${file}.`);
+  }
+}
+
+
+// Pre-order placeholder prices must not remain in public JS.
+// The app tray total must be computed from priceCents, which already matches prices.json.
+{
+  const skip = new Set([".git", "node_modules", ".github"]);
+  function walkJs(dir, out = []) {
+    for (const name of readdirSync(dir)) {
+      if (skip.has(name)) continue;
+      const p = join(dir, name);
+      const st = statSync(p);
+      if (st.isDirectory()) walkJs(p, out);
+      else if (name.endsWith(".js")) out.push(p);
+    }
+    return out;
+  }
+  for (const file of walkJs(ROOT)) {
+    const text = readFileSync(file, "utf8");
+    const low = text.toLowerCase();
+    const rel = relative(ROOT, file).replaceAll("\\", "/");
+    if (low.includes("confirmed on pre-order")) {
+      fail("Price check: public JS " + rel + " still contains \"confirmed on pre-order\".");
+    }
+    if (low.includes("vahvistetaan ennakkotilauksessa")) {
+      fail("Price check: public JS " + rel + " still contains \"vahvistetaan ennakkotilauksessa\".");
+    }
+  }
+  const shop = readFileSync(join(ROOT, "app/shop.js"), "utf8");
+  if (!shop.includes("function cartSubtotalCents()")) {
+    fail("Price check: app/shop.js is missing cartSubtotalCents() for the pre-order tray total.");
+  }
+  if (!/priceCents\) \|\| 0\) \* l\.qty/.test(shop) && !shop.includes("p.priceCents) || 0) * l.qty")) {
+    fail("Price check: app/shop.js tray total must sum qty × priceCents.");
+  }
+  if (!shop.includes('id="trayTotal"') || !shop.includes("money(cartSubtotalCents())")) {
+    fail("Price check: app/shop.js tray must show money(cartSubtotalCents()).");
+  }
+  if (shop.includes('t("tbd")') || shop.includes('t("mPrice")')) {
+    fail("Price check: app/shop.js still uses the tbd/mPrice placeholder.");
   }
 }
 
