@@ -215,7 +215,7 @@
     s.innerHTML =
       '<div class="v10-lr-card sc-reveal">' +
         '<div class="v10-lr-media">' +
-          '<video id="v10LrVideo" muted loop playsinline autoplay preload="metadata" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>' +
+          '<video id="v10LrVideo" muted loop playsinline autoplay preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>' +
           '<div class="v10-lr-controls">' +
           '<button type="button" class="v10-lr-toggle" id="v10LrToggle" aria-pressed="false">' +
             '<svg class="ic-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.2" fill="currentColor"/></svg>' +
@@ -240,11 +240,24 @@
     kiosks.parentNode.insertBefore(s, kiosks);
     video = document.getElementById("v10LrVideo");
     video.muted = true; video.defaultMuted = true;
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (en, obs) {
+        en.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          var vr = video.getBoundingClientRect();
+          var vh = window.innerHeight || document.documentElement.clientHeight;
+          if (vr.top > vh + 150 || vr.bottom < -150) return;
+          videoNear = true;
+          obs.disconnect();
+          attachSource();
+        });
+      }, { rootMargin: "150px 0px" }).observe(video);
+    } else { videoNear = true; }
     setSource();
     mqMobile.addEventListener ? mqMobile.addEventListener("change", setSource) : mqMobile.addListener(setSource);
     var btn = document.getElementById("v10LrToggle");
     btn.addEventListener("click", function () {
-      if (video.paused) { userPaused = false; video.play().catch(function () {}); }
+      if (video.paused) { userPaused = false; pendingPlay = true; if (!video.getAttribute("src")) { videoNear = true; attachSource(); } else video.play().catch(function () {}); }
       else { userPaused = true; video.pause(); }
       syncBtn();
     });
@@ -270,6 +283,15 @@
     }
     syncBtn();
   }
+  var videoNear = false;
+  var pendingPlay = false;
+  function attachSource() {
+    if (!video) return;
+    var src = video.getAttribute("data-src");
+    if (!src || video.getAttribute("src") === src) return;
+    video.src = src; video.load();
+    if (pendingPlay && !userPaused) video.play().catch(function () {});
+  }
   function setSource() {
     if (!video) return;
     /* Meet Lumi v6 (2026-12-27): one bright 4:3 Helsinki Cathedral clip for desktop and mobile. */
@@ -277,9 +299,11 @@
     var poster = "design-system/media/lumi-meet-helsinki-poster.jpg";
     if (video.getAttribute("data-src") === src) return;
     var t = video.currentTime || 0, wasPaused = video.paused;
-    video.setAttribute("data-src", src); video.poster = poster; video.src = src; video.load();
-    try { video.currentTime = t; } catch (e) {}
-    if (!wasPaused && !userPaused) video.play().catch(function () {});
+    video.setAttribute("data-src", src); video.poster = poster;
+    /* Load the clip only when the card is near the viewport (poster shows until then). */
+    pendingPlay = !wasPaused && !userPaused;
+    if (videoNear || !("IntersectionObserver" in window)) attachSource();
+    else if (video.getAttribute("src")) { video.removeAttribute("src"); video.load(); }
   }
   function syncMute() {
     var btn = document.getElementById("v10LrMute");

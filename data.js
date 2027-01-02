@@ -13,13 +13,13 @@
     kioskPink: CDN + "kiosk-pink-lumi-v3.webp",
     lumi: CDN + "lumi-mascot.webp",
     lumiPink: CDN + "lumi-mascot-pink.webp",
-    latteTurquoise: CDN + "menu-turquoise-lumi-latte.webp",
-    lattePink: CDN + "menu-pink-lumi-latte.webp",
+    latteTurquoise: "assets/perf/menu-turquoise-lumi-latte.webp",
+    lattePink: "assets/perf/menu-pink-lumi-latte.webp",
     cups: CDN + "smart-cafe-paper-cups-brand-v2-1536.webp",
     matcha: CDN + "smart-cafe-matcha-collection-v1.webp",
     map: CDN + "upcoming-location-map.webp",
-    prep: CDN + "smart-cafe-robot-preparation.png",
-    handoff: CDN + "smart-cafe-robot-handoff.png",
+    prep: "assets/perf/smart-cafe-robot-preparation.webp",
+    handoff: "assets/perf/smart-cafe-robot-handoff.webp",
     storage: CDN + "smart-cafe-cup-storage.png"
   };
 

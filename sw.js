@@ -1,4 +1,4 @@
-const CACHE = "smartcafe-v20270102-pay8";
+const CACHE = "smartcafe-v20270102-sctl89";
 const SHELL = [
   "./",
   "./index.html",

@@ -21,7 +21,7 @@
         { label: "B2B & screen ads", q: "advertise on screens" }
       ],
       rBags: "Our Coffee Store has five 100% matte-black pouches: Metallic Duo Edition 250 g, Nordic Turquoise 250 g, Sakura Pink 250 g, Lumi Duo Reserve 500 g and Office Blend 1 kg — plus The Nordic Trio Discovery Box. Whole bean or filter ground, shipped from Finland worldwide.",
-      rShip: "Choose your shipping region in the Store: Finland, Nordics & EU, or Worldwide Express. Shipping cost and delivery time are confirmed on pre-order.",
+      rShip: "Choose your shipping region in the Store: Finland, Nordics & EU, or Worldwide Express. Shipping cost and delivery time are confirmed with the pre-order.",
       rBrew: "Scan the code on your Smart Café box and I'll guide you face to face — hot coffee in a paper cup, or iced coffee in a clear cup.",
       rMenu: "Our planned menu has 30 drinks, from espresso to matcha lattes, served hot in a paper cup or iced in a clear cup.",
       rAllerg: "Our coffee bags contain 100% roasted Arabica coffee and are naturally free of major allergens. The exact allergen statement is confirmed on the final approved label.",
