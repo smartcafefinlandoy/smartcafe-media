@@ -907,3 +907,5 @@ document.addEventListener("DOMContentLoaded", init);
     shell.appendChild(nav);
   }
 })();
+
+window.speechSynthesis && window.speechSynthesis.getVoices();
