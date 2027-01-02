@@ -1,0 +1,75 @@
+name: Factory enforce
+
+on:
+  pull_request:
+    branches: [gh-pages]
+  push:
+    branches:
+      - cursor/software-factory-9c01
+      - "factory/planted-*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: .github/factory/package-lock.json
+      - name: Install factory tools
+        working-directory: .github/factory
+        run: npm ci
+      - name: HTML validity and JS syntax
+        working-directory: .github/factory
+        run: npm run lint
+
+  static-rules:
+    name: static-rules
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Voice, slogan, privacy, payments, docs
+        run: node .github/factory/scripts/static-rules.mjs
+
+  playwright-smoke:
+    name: playwright-smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: .github/factory/package-lock.json
+      - name: Install factory tools
+        working-directory: .github/factory
+        run: npm ci
+      - name: Install Chromium and WebKit
+        working-directory: .github/factory
+        run: npx playwright install --with-deps chromium webkit
+      - name: Smoke /, /app/, /store/ in EN and FI
+        working-directory: .github/factory
+        run: npm run smoke
+
+  lumi-api:
+    name: lumi-api
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Lumi chat and health smoke
+        run: node .github/factory/scripts/lumi-api.mjs

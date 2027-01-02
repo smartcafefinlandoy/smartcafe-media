@@ -1,0 +1,17 @@
+{
+  "name": "smartcafe-factory",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Software Factory checks for the smartcafe.fi static site. Not served publicly.",
+  "scripts": {
+    "lint": "node scripts/lint.mjs",
+    "static": "node scripts/static-rules.mjs",
+    "smoke": "node tests/smoke.mjs",
+    "lumi-api": "node scripts/lumi-api.mjs",
+    "check": "npm run lint && npm run static && npm run smoke"
+  },
+  "dependencies": {
+    "html-validate": "^9.7.2",
+    "playwright": "^1.49.1"
+  }
+}

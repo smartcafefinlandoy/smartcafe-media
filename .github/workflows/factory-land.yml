@@ -1,0 +1,89 @@
+name: Factory land
+
+on:
+  push:
+    branches: [gh-pages]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: factory-land
+  cancel-in-progress: false
+
+jobs:
+  verify-and-land:
+    name: verify-and-land
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.sha }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: .github/factory/package-lock.json
+
+      - name: Install factory tools
+        working-directory: .github/factory
+        run: npm ci
+
+      - name: Install Chromium and WebKit
+        working-directory: .github/factory
+        run: npx playwright install --with-deps chromium webkit
+
+      - name: Re-run full check suite on this SHA
+        id: checks
+        continue-on-error: true
+        working-directory: .github/factory
+        run: |
+          set -euo pipefail
+          npm run lint
+          npm run static
+          npm run smoke
+          node scripts/lumi-api.mjs
+
+      - name: Record last green SHA
+        if: steps.checks.outcome == 'success'
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -f factory-green "${{ github.sha }}"
+          git push origin refs/tags/factory-green --force
+
+      - name: Restore last green SHA on failure
+        if: steps.checks.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          MSG="$(git log -1 --pretty=%s)"
+          if echo "$MSG" | grep -q '^factory: revert'; then
+            echo "This commit is already a factory revert; refusing to loop."
+            exit 1
+          fi
+          git fetch origin tag factory-green --force || true
+          if git rev-parse -q --verify refs/tags/factory-green >/dev/null; then
+            TARGET="$(git rev-parse refs/tags/factory-green)"
+          else
+            TARGET="$(git rev-parse HEAD~1)"
+          fi
+          if [ "$TARGET" = "${{ github.sha }}" ]; then
+            echo "Last green SHA is this commit; nothing to restore."
+            exit 1
+          fi
+          echo "Checks failed on ${{ github.sha }}; restoring $TARGET"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B factory-revert "${{ github.sha }}"
+          git rm -rf .
+          git checkout "$TARGET" -- .
+          git add -A
+          git commit -m "factory: revert ${{ github.sha }} to ${TARGET}"
+          git push origin HEAD:gh-pages
