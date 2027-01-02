@@ -25,7 +25,14 @@ const EN_SLOGAN = "from the happiest country in the world, finland";
 const FI_SLOGAN = "maailman onnellisimmasta maasta, suomesta";
 
 const METHOD_LABELS = {
-  card: ["card", "kortti", "visa & mastercard", "visa ja mastercard"],
+  card: [
+    "card",
+    "kortti",
+    "visa & mastercard",
+    "visa ja mastercard",
+    "cards (visa & mastercard)",
+    "kortit (visa ja mastercard)",
+  ],
   apple_pay: ["apple pay"],
   google_pay: ["google pay"],
   link: ["link"],
@@ -264,11 +271,18 @@ if (!existsSync(paymentsPath)) {
   if (chipBlock) collect(chipBlock[0]);
   for (const b of listBlocks) collect(b[0]);
 
-  // Also collect FI card label from store.js
+  // Collect live EN/FI card labels from store.js (PR #75 uses payCards).
   const storeJs = readFileSync(join(ROOT, "store/store.js"), "utf8");
-  if (!/payCard:\s*"Kortti"/.test(storeJs) || !/payCard:\s*"Card"/.test(storeJs)) {
-    fail("Payment rule: store UI must expose Card / Kortti labels in EN and FI.");
+  const storeCardLabels = [...storeJs.matchAll(/payCards:\s*"([^"]+)"/g)].map((x) => x[1]);
+  if (
+    !storeCardLabels.includes("Cards (Visa & Mastercard)") ||
+    !storeCardLabels.includes("Kortit (Visa ja Mastercard)")
+  ) {
+    fail(
+      'Payment rule: store UI must expose "Cards (Visa & Mastercard)" / "Kortit (Visa ja Mastercard)" labels in EN and FI.'
+    );
   }
+  for (const label of storeCardLabels) labels.push(label);
 
   function labelToMethod(label) {
     const n = label.toLowerCase().replace(/\s+/g, " ").trim();
