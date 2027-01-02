@@ -1,0 +1,12 @@
+{
+  "methods": [
+    "card",
+    "apple_pay",
+    "google_pay",
+    "link",
+    "klarna",
+    "mobilepay",
+    "revolut_pay",
+    "paypal"
+  ]
+}
