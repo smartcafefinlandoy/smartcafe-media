@@ -907,3 +907,5 @@ document.addEventListener("DOMContentLoaded", init);
     shell.appendChild(nav);
   }
 })();
+
+console.error("planted app console error");
