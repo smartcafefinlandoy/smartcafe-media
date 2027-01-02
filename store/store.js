@@ -104,7 +104,7 @@
   var shipBox = null;
   var REGION_KEY = "sc-store-region";
   var COUNTRY_KEY = "sc-store-country";
-  var MAX_QTY = 20;
+  var MAX_QTY = 10;
 
   var IMG = {
     duo: "assets/bag-metallic-duo-edition-250g.webp",
@@ -922,6 +922,7 @@
     renderStripeCheckout();
     updatePrimaryButton();
     if ($("bagDrawer")) renderBagDrawer();
+    if (window.SCBagCheckout) window.SCBagCheckout.refresh();
   }
 
   function renderSub() {
@@ -1061,7 +1062,7 @@
   document.addEventListener("click", function (ev) {
     if (ev.target && ev.target.closest) {
       var badge = ev.target.closest("#cartBadge");
-      if (badge) { ev.preventDefault(); openBagDrawer(); return; }
+      if (badge) { ev.preventDefault(); if (window.SCBagCheckout) window.SCBagCheckout.openBag(); else openBagDrawer(); return; }
       if (ev.target.closest("[data-bag-close]")) { closeBagDrawer(); return; }
       if (ev.target.closest("[data-bag-clear]")) { clearBag(); return; }
       if (ev.target.closest("[data-bag-checkout]")) {
@@ -1269,6 +1270,67 @@
       renderTray();
     }
   });
+  window.SCBagAdapter = {
+    lang: function () { return lang; },
+    money: money,
+    country: function () { return country; },
+    setCountry: function (code) {
+      if (!countryInfo(code)) return;
+      country = code;
+      saveCountry();
+      setRegionValue(zoneOf(code));
+      renderCountrySelect();
+      renderProducts();
+      renderRegion();
+      renderTray();
+    },
+    countries: function () { return COUNTRIES; },
+    lines: function () {
+      return cart.map(function (l, i) {
+        var p = product(l.id);
+        return {
+          index: i,
+          id: l.id,
+          name: (p.name[lang] || p.name.en),
+          img: p.img,
+          qty: Math.min(MAX_QTY, l.qty),
+          priceCents: p.priceCents,
+          meta: (GRINDS[l.grind][lang] || GRINDS[l.grind].en)
+        };
+      });
+    },
+    setQty: function (index, qty) {
+      var line = cart[index];
+      if (!line) return;
+      line.qty = Math.min(MAX_QTY, Math.max(1, parseInt(qty, 10) || 1));
+      saveCart();
+      renderTray();
+    },
+    remove: function (index) {
+      if (!cart[index]) return;
+      cart.splice(index, 1);
+      saveCart();
+      renderTray();
+    },
+    subtotalCents: cartSubtotalCents,
+    delivery: function () {
+      if (!cart.length) return { cents: null, text: "—", note: t("checkoutShip") };
+      return { cents: bagShipCents(), text: money(bagShipCents()), note: t("checkoutShip") };
+    },
+    stripeGroups: function () {
+      return cartSkuGroups().map(function (g) {
+        var p = g.product;
+        return {
+          id: p.id,
+          name: (p.name[lang] || p.name.en),
+          qty: g.qty,
+          lineCents: p.priceCents * g.qty,
+          url: stripeUrlFor(p)
+        };
+      });
+    }
+  };
+
   loadCart();
   loadShipBox();
   applyLang();

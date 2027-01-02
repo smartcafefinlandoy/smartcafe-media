@@ -489,7 +489,13 @@ function lcSyncBagCount() {
   const el = document.getElementById("navBagCount");
   if (!el) return;
   const api = window.SCMenuCustomizer;
-  el.textContent = String(api && api.bagCount ? api.bagCount() : 0);
+  let coffee = 0;
+  try {
+    const raw = JSON.parse(localStorage.getItem("sc-app-preorder") || "[]");
+    if (Array.isArray(raw)) coffee = raw.reduce((s, l) => s + (parseInt(l && l.qty, 10) || 0), 0);
+  } catch (e) {}
+  const drinks = api && api.bagCount ? api.bagCount() : 0;
+  el.textContent = String(coffee || drinks);
 }
 
 function renderMenu() {
@@ -792,6 +798,11 @@ function init() {
   document.querySelectorAll(".nav-btn").forEach((b) => {
     b.onclick = () => {
       if (b.dataset.tab === "bag") {
+        if (window.SCBagCheckout) {
+          switchTab("store");
+          window.SCBagCheckout.openBag();
+          return;
+        }
         switchTab("menu");
         const api = window.SCMenuCustomizer;
         if (api && api.openBag) api.openBag();
@@ -811,6 +822,7 @@ function init() {
   lcSyncLangPill();
   lcSyncBagCount();
   window.addEventListener("scmc:bagchange", lcSyncBagCount);
+  window.addEventListener("sc:shop-bagchange", lcSyncBagCount);
 
   /* Swap Lumi pose colour when the Turquoise / Pink theme changes (instant, no motion) */
   new MutationObserver(() => {
